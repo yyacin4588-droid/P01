@@ -4,6 +4,8 @@ export * from './services/audit';
 export * from './services/context';
 export * from './services/departments';
 export * from './services/members';
+export * from './services/project-structure';
+export * from './services/projects';
 export * from './services/roles';
 export * from './services/tenants';
 export { syncPermissions } from './seed/permissions';

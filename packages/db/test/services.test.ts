@@ -107,7 +107,7 @@ describe('tenant services', () => {
     expect(departments[0]?.sortOrder).toBe(1);
 
     const permissions = await listPermissions(db, ownerId);
-    expect(permissions).toHaveLength(57);
+    expect(permissions).toHaveLength(59);
 
     const profile = await getTenant(db, tenant.id, ownerId);
     expect(profile.slug).toBe(tenant.slug);
