@@ -43,7 +43,7 @@ services:
       MAX_CLIENT_CONN: '50'
       DEFAULT_POOL_SIZE: '10'
     ports:
-      - '${PGBOUNCER_PORT:-6433}:6432'
+      - '${PGBOUNCER_PORT:-6433}:5432'
 
 volumes:
   p01-postgres:

@@ -100,8 +100,10 @@ jobs:
 
       - name: Start PgBouncer in transaction mode
         run: |
-          docker run -d --name pgbouncer --network host \
-            -e DB_HOST=127.0.0.1 \
+          docker run -d --name pgbouncer \
+            --add-host=host.docker.internal:host-gateway \
+            -p 6432:5432 \
+            -e DB_HOST=host.docker.internal \
             -e DB_PORT=5432 \
             -e DB_USER=app_user \
             -e DB_PASSWORD="$APP_DB_PASSWORD" \
