@@ -1,0 +1,49 @@
+name: p01-dev
+
+services:
+  postgres:
+    image: postgres:18
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-postgres}
+      POSTGRES_DB: postgres
+    ports:
+      - '${POSTGRES_PORT:-5433}:5432'
+    volumes:
+      # PostgreSQL 18 keeps versioned data below /var/lib/postgresql.
+      - p01-postgres:/var/lib/postgresql
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U postgres -d postgres']
+      interval: 5s
+      timeout: 5s
+      retries: 20
+      start_period: 10s
+
+  # Optional transaction-pooling proxy used by the isolation gate.
+  # Start it only after `pnpm db:setup` has created app_user.
+  #   docker compose --env-file .env -f infra/docker/docker-compose.dev.yml --profile pooling up -d pgbouncer
+  # Trust authentication is acceptable here because the port is bound to localhost
+  # and the container is development-only. CI uses the same mode on an isolated network.
+  pgbouncer:
+    image: edoburu/pgbouncer:v1.26.1-p0
+    profiles: ['pooling']
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      DB_HOST: postgres
+      DB_PORT: '5432'
+      DB_USER: app_user
+      DB_PASSWORD: ${APP_DB_PASSWORD:?APP_DB_PASSWORD must be set in .env}
+      DB_NAME: ${APP_DB_NAME:-p01_dev}
+      POOL_MODE: transaction
+      AUTH_TYPE: trust
+      MAX_CLIENT_CONN: '50'
+      DEFAULT_POOL_SIZE: '10'
+    ports:
+      - '${PGBOUNCER_PORT:-6433}:6432'
+
+volumes:
+  p01-postgres:
