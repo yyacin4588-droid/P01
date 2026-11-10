@@ -1,0 +1,50 @@
+{
+  "name": "@p01/db",
+  "version": "0.1.0",
+  "private": true,
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "require": "./dist/index.js",
+      "default": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist",
+    "drizzle"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "dev": "tsc -p tsconfig.json --watch --preserveWatchOutput",
+    "lint": "eslint src test drizzle.config.ts vitest.config.mts --max-warnings=0",
+    "typecheck": "tsc -p tsconfig.test.json --noEmit",
+    "test": "vitest run",
+    "test:coverage": "vitest run --coverage",
+    "test:pgbouncer": "vitest run test/rls-pgbouncer.test.ts",
+    "bootstrap": "tsx src/scripts/bootstrap.ts",
+    "migrate": "tsx src/scripts/migrate.ts",
+    "test:prepare": "tsx src/scripts/test-prepare.ts",
+    "seed": "tsx src/seed/dev.ts",
+    "seed:permissions": "tsx src/scripts/seed-permissions.ts",
+    "generate": "drizzle-kit generate",
+    "clean": "node -e \"require('node:fs').rmSync('dist',{recursive:true,force:true})\""
+  },
+  "dependencies": {
+    "@node-rs/argon2": "2.2.2",
+    "@p01/shared": "workspace:*",
+    "dotenv": "18.0.10",
+    "drizzle-orm": "0.45.4",
+    "pg": "8.23.1",
+    "uuid": "14.0.3"
+  },
+  "devDependencies": {
+    "@types/node": "24.10.1",
+    "@types/pg": "8.15.6",
+    "drizzle-kit": "0.31.11",
+    "tsx": "4.21.0",
+    "typescript": "5.9.3",
+    "vitest": "5.1.0"
+  }
+}
