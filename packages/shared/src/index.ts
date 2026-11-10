@@ -2,6 +2,7 @@ export * from './constants';
 export * from './encryption';
 export * from './errors';
 export * from './ids';
+export * from './notifications';
 export * from './permissions';
 export * from './projects';
 export * from './redact';
