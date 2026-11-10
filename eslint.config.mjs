@@ -22,22 +22,7 @@ export default tseslint.config(
         ...globals.node,
       },
       parserOptions: {
-        projectService: {
-          allowDefaultProject: [
-            '*.config.ts',
-            '*.config.mjs',
-            'scripts/*.mjs',
-            'apps/api/test/*.ts',
-            'apps/api/vitest.config.ts',
-            'packages/db/test/*.ts',
-            'packages/db/drizzle.config.ts',
-            'packages/db/vitest.config.mts',
-            'packages/shared/test/*.ts',
-            'packages/shared/vitest.config.mts',
-            'packages/schemas/test/*.ts',
-            'packages/schemas/vitest.config.mts',
-          ],
-        },
+        projectService: true,
         tsconfigRootDir: import.meta.dirname,
       },
     },
@@ -58,7 +43,26 @@ export default tseslint.config(
     },
   },
   {
-    files: ['**/*.test.ts', '**/*.spec.ts', '**/test/**/*.ts', '**/vitest.config.ts'],
+    files: [
+      '**/*.test.ts',
+      '**/*.spec.ts',
+      '**/test/**/*.ts',
+      '**/vitest.config.ts',
+      '**/vitest.config.mts',
+      '**/drizzle.config.ts',
+    ],
+    languageOptions: {
+      parserOptions: {
+        projectService: false,
+        project: [
+          './apps/api/tsconfig.test.json',
+          './packages/db/tsconfig.test.json',
+          './packages/shared/tsconfig.test.json',
+          './packages/schemas/tsconfig.test.json',
+        ],
+        tsconfigRootDir: import.meta.dirname,
+      },
+    },
     rules: {
       '@typescript-eslint/no-unsafe-assignment': 'off',
       '@typescript-eslint/no-unsafe-argument': 'off',
