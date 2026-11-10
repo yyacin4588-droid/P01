@@ -1,10 +1,7 @@
 import { Body, Controller, Get, Inject, Post, UseGuards } from '@nestjs/common';
 import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
 import { createTenant, listTenantsForUser } from '@p01/db';
-import {
-  createTenantSchema,
-  type CreateTenantInput as CreateTenantPayload,
-} from '@p01/schemas';
+import { createTenantSchema, type CreateTenantInput as CreateTenantPayload } from '@p01/schemas';
 import { CurrentUser, type AuthUser } from '../auth/decorators.js';
 import { SessionGuard } from '../auth/session.guard.js';
 import { ZodValidationPipe } from '../common/zod-validation.pipe.js';

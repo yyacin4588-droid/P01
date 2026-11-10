@@ -11,8 +11,7 @@ export default defineConfig({
   out: './drizzle',
   dbCredentials: {
     url:
-      process.env.MIGRATION_DATABASE_URL ??
-      'postgres://postgres:postgres@127.0.0.1:5433/postgres',
+      process.env.MIGRATION_DATABASE_URL ?? 'postgres://postgres:postgres@127.0.0.1:5433/postgres',
   },
   casing: 'snake_case',
   verbose: true,

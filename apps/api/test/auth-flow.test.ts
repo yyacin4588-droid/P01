@@ -42,11 +42,7 @@ describe('authentication and mandatory TOTP', () => {
     const meAfterEnrollment = await agent.get('/api/v1/me').expect(200);
     expect(meAfterEnrollment.body.user.twoFactorEnabled).toBe(true);
 
-    await agent
-      .post('/api/auth/sign-out')
-      .set('x-forwarded-for', ip)
-      .send({})
-      .expect(200);
+    await agent.post('/api/auth/sign-out').set('x-forwarded-for', ip).send({}).expect(200);
 
     await agent.get('/api/v1/me').expect(401);
 
@@ -80,11 +76,7 @@ describe('authentication and mandatory TOTP', () => {
     await registerUser(agent, { email, name: 'Invalid Code User', ip: invalidIp });
     await enableTotp(agent, invalidIp);
 
-    await agent
-      .post('/api/auth/sign-out')
-      .set('x-forwarded-for', invalidIp)
-      .send({})
-      .expect(200);
+    await agent.post('/api/auth/sign-out').set('x-forwarded-for', invalidIp).send({}).expect(200);
 
     await agent
       .post('/api/auth/sign-in/email')

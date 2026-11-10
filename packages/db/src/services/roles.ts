@@ -53,11 +53,7 @@ function mapRoleRow(row: RoleRow): RoleRecord {
   };
 }
 
-async function loadRole(
-  tx: AppTransaction,
-  tenantId: string,
-  roleId: string,
-): Promise<RoleRecord> {
+async function loadRole(tx: AppTransaction, tenantId: string, roleId: string): Promise<RoleRecord> {
   const result = await tx.execute(sql`
     select
       r.id,
@@ -118,9 +114,7 @@ async function replacePermissions(
 ): Promise<void> {
   await tx
     .delete(rolePermissions)
-    .where(
-      and(eq(rolePermissions.tenantId, tenantId), eq(rolePermissions.roleId, roleId)),
-    );
+    .where(and(eq(rolePermissions.tenantId, tenantId), eq(rolePermissions.roleId, roleId)));
   if (permissionIds.length > 0) {
     await tx.insert(rolePermissions).values(
       permissionIds.map((permissionId) => ({
@@ -161,10 +155,7 @@ export async function listRoles(
   });
 }
 
-export async function listPermissions(
-  db: Database,
-  userId: string,
-): Promise<PermissionRecord[]> {
+export async function listPermissions(db: Database, userId: string): Promise<PermissionRecord[]> {
   return db.withUser(userId, async (tx) => {
     const rows = await tx
       .select({
@@ -241,13 +232,7 @@ export async function updateRole(
     const [role] = await tx
       .select()
       .from(roles)
-      .where(
-        and(
-          eq(roles.tenantId, tenantId),
-          eq(roles.id, roleId),
-          isNull(roles.deletedAt),
-        ),
-      )
+      .where(and(eq(roles.tenantId, tenantId), eq(roles.id, roleId), isNull(roles.deletedAt)))
       .limit(1);
     if (!role) {
       throw new DomainError('ROLE_NOT_FOUND', 'Role not found', 404);
@@ -296,13 +281,7 @@ export async function deleteRole(
     const [role] = await tx
       .select()
       .from(roles)
-      .where(
-        and(
-          eq(roles.tenantId, tenantId),
-          eq(roles.id, roleId),
-          isNull(roles.deletedAt),
-        ),
-      )
+      .where(and(eq(roles.tenantId, tenantId), eq(roles.id, roleId), isNull(roles.deletedAt)))
       .limit(1);
     if (!role) {
       throw new DomainError('ROLE_NOT_FOUND', 'Role not found', 404);
@@ -314,12 +293,7 @@ export async function deleteRole(
     const assignments = await tx
       .select({ membershipId: membershipRoles.membershipId })
       .from(membershipRoles)
-      .where(
-        and(
-          eq(membershipRoles.tenantId, tenantId),
-          eq(membershipRoles.roleId, roleId),
-        ),
-      )
+      .where(and(eq(membershipRoles.tenantId, tenantId), eq(membershipRoles.roleId, roleId)))
       .limit(1);
     if (assignments.length > 0) {
       throw new DomainError(
@@ -336,9 +310,7 @@ export async function deleteRole(
       .where(and(eq(roles.tenantId, tenantId), eq(roles.id, roleId)));
     await tx
       .delete(rolePermissions)
-      .where(
-        and(eq(rolePermissions.tenantId, tenantId), eq(rolePermissions.roleId, roleId)),
-      );
+      .where(and(eq(rolePermissions.tenantId, tenantId), eq(rolePermissions.roleId, roleId)));
 
     await appendAudit(tx, {
       tenantId,

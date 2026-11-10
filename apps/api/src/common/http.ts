@@ -58,10 +58,7 @@ export function toWebRequest(req: Request): globalThis.Request {
   });
 }
 
-export async function sendWebResponse(
-  response: globalThis.Response,
-  res: Response,
-): Promise<void> {
+export async function sendWebResponse(response: globalThis.Response, res: Response): Promise<void> {
   res.status(response.status);
   response.headers.forEach((value, key) => {
     if (key.toLowerCase() !== 'set-cookie') {

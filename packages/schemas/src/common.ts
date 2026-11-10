@@ -2,12 +2,7 @@ import { z } from 'zod';
 
 export const uuidSchema = z.uuid();
 
-export const emailSchema = z
-  .string()
-  .trim()
-  .toLowerCase()
-  .max(254)
-  .pipe(z.email());
+export const emailSchema = z.string().trim().toLowerCase().max(254).pipe(z.email());
 
 export const paginationSchema = z.object({
   page: z.coerce.number().int().min(1).default(1),

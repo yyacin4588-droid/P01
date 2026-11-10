@@ -93,10 +93,7 @@ function isUniqueViolation(error: unknown, constraint: string): boolean {
   return false;
 }
 
-export async function createTenant(
-  db: Database,
-  input: CreateTenantInput,
-): Promise<TenantRecord> {
+export async function createTenant(db: Database, input: CreateTenantInput): Promise<TenantRecord> {
   const slug = input.slug ?? generateTenantSlug(input.name, newId());
   if (!TENANT_SLUG_PATTERN.test(slug)) {
     throw new DomainError('VALIDATION_FAILED', 'Invalid tenant slug', 400);
@@ -116,8 +113,7 @@ export async function createTenant(
         )
       `);
       const createdRow = created.rows[0] as
-        | { tenant_id: string; membership_id: string }
-        | undefined;
+        { tenant_id: string; membership_id: string } | undefined;
       if (!createdRow) {
         throw new Error('Tenant creation function returned no row');
       }
@@ -164,8 +160,7 @@ export async function createTenant(
         if (!role) {
           throw new Error(`Failed to create role ${template.code}`);
         }
-        const keys =
-          template.permissions === 'all' ? ALL_PERMISSION_KEYS : template.permissions;
+        const keys = template.permissions === 'all' ? ALL_PERMISSION_KEYS : template.permissions;
         const assignments = keys.map((key) => {
           const permissionId = permissionIds.get(key);
           if (!permissionId) {

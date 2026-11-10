@@ -50,9 +50,7 @@ export async function registerUser(
     .send({ email: input.email, password: TEST_PASSWORD, name: input.name })
     .expect(200);
 
-  const user = response.body.user as
-    | { id?: unknown; email?: unknown; name?: unknown }
-    | undefined;
+  const user = response.body.user as { id?: unknown; email?: unknown; name?: unknown } | undefined;
   if (
     !user ||
     typeof user.id !== 'string' ||

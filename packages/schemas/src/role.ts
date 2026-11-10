@@ -2,10 +2,12 @@ import { ALL_PERMISSION_KEYS, ROLE_CODE_PATTERN, type PermissionKey } from '@p01
 import { z } from 'zod';
 import { uuidSchema } from './common';
 
-export const permissionKeySchema = z.string().refine(
-  (value): value is PermissionKey => (ALL_PERMISSION_KEYS as readonly string[]).includes(value),
-  'Unknown permission key',
-);
+export const permissionKeySchema = z
+  .string()
+  .refine(
+    (value): value is PermissionKey => (ALL_PERMISSION_KEYS as readonly string[]).includes(value),
+    'Unknown permission key',
+  );
 
 const permissionKeysSchema = z
   .array(permissionKeySchema)

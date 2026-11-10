@@ -2,12 +2,7 @@ import { DomainError, type MembershipStatus } from '@p01/shared';
 import { and, eq, inArray, isNull } from 'drizzle-orm';
 import { sql } from 'drizzle-orm';
 import type { AppTransaction, Database } from '../database';
-import {
-  departments,
-  membershipRoles,
-  memberships,
-  roles,
-} from '../schema';
+import { departments, membershipRoles, memberships, roles } from '../schema';
 import { appendAudit } from './audit';
 import { getMembershipRoleCodes } from './context';
 
@@ -157,11 +152,7 @@ async function resolveRoleIds(
     .select({ id: roles.id, code: roles.code })
     .from(roles)
     .where(
-      and(
-        eq(roles.tenantId, tenantId),
-        inArray(roles.code, uniqueCodes),
-        isNull(roles.deletedAt),
-      ),
+      and(eq(roles.tenantId, tenantId), inArray(roles.code, uniqueCodes), isNull(roles.deletedAt)),
     );
   if (rows.length !== uniqueCodes.length) {
     const found = new Set(rows.map((row) => row.code));
@@ -207,10 +198,7 @@ async function replaceRoles(
   await tx
     .delete(membershipRoles)
     .where(
-      and(
-        eq(membershipRoles.tenantId, tenantId),
-        eq(membershipRoles.membershipId, membershipId),
-      ),
+      and(eq(membershipRoles.tenantId, tenantId), eq(membershipRoles.membershipId, membershipId)),
     );
   if (roleRows.length > 0) {
     await tx.insert(membershipRoles).values(
@@ -256,11 +244,7 @@ export async function addMember(
     `);
     const user = foundUser.rows[0] as { id: string; name: string; email: string } | undefined;
     if (!user) {
-      throw new DomainError(
-        'USER_NOT_FOUND',
-        'No registered user matches this email address',
-        404,
-      );
+      throw new DomainError('USER_NOT_FOUND', 'No registered user matches this email address', 404);
     }
 
     const [existing] = await tx
@@ -363,16 +347,16 @@ export async function updateMember(
     }
 
     const currentRoles = await getMembershipRoleCodes(tx, tenantId, membershipId);
-    const nextRoles = input.roleCodes
-      ? await resolveRoleIds(tx, tenantId, input.roleCodes)
-      : null;
+    const nextRoles = input.roleCodes ? await resolveRoleIds(tx, tenantId, input.roleCodes) : null;
     const nextRoleCodes = nextRoles?.map((role) => role.code) ?? currentRoles;
-    const losesOwnerRole =
-      currentRoles.includes('owner') && !nextRoleCodes.includes('owner');
+    const losesOwnerRole = currentRoles.includes('owner') && !nextRoleCodes.includes('owner');
     const deactivates = input.status !== undefined && input.status !== 'active';
     const isOwner = currentRoles.includes('owner');
 
-    if ((losesOwnerRole || (isOwner && deactivates)) && (await countOtherOwners(tx, tenantId, membershipId)) === 0) {
+    if (
+      (losesOwnerRole || (isOwner && deactivates)) &&
+      (await countOtherOwners(tx, tenantId, membershipId)) === 0
+    ) {
       throw new DomainError(
         'LAST_OWNER_REQUIRED',
         'A tenant must retain at least one active owner',
@@ -464,10 +448,7 @@ export async function removeMember(
     await tx
       .delete(membershipRoles)
       .where(
-        and(
-          eq(membershipRoles.tenantId, tenantId),
-          eq(membershipRoles.membershipId, membershipId),
-        ),
+        and(eq(membershipRoles.tenantId, tenantId), eq(membershipRoles.membershipId, membershipId)),
       );
 
     await appendAudit(tx, {

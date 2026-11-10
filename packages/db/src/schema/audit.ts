@@ -24,11 +24,7 @@ export const auditLog = pgTable(
   (table) => [
     check('audit_log_hash_ck', sql`${table.hash} ~ '^[0-9a-f]{64}$'`),
     index('audit_log_tenant_created_idx').on(table.tenantId, table.createdAt),
-    index('audit_log_tenant_resource_idx').on(
-      table.tenantId,
-      table.resourceType,
-      table.resourceId,
-    ),
+    index('audit_log_tenant_resource_idx').on(table.tenantId, table.resourceType, table.resourceId),
     index('audit_log_actor_idx').on(table.actorUserId),
   ],
 );

@@ -23,11 +23,7 @@ async function quoteLiteral(client: Client, value: string): Promise<string> {
   return literal;
 }
 
-async function ensureRole(
-  client: Client,
-  role: string,
-  password: string,
-): Promise<void> {
+async function ensureRole(client: Client, role: string, password: string): Promise<void> {
   const exists = await client.query('select 1 from pg_roles where rolname = $1', [role]);
   if (exists.rowCount === 0) {
     await client.query(`create role ${role} login`);
@@ -40,16 +36,12 @@ async function ensureRole(
 }
 
 async function ensureDatabase(client: Client, databaseName: string): Promise<void> {
-  const exists = await client.query('select 1 from pg_database where datname = $1', [
-    databaseName,
-  ]);
+  const exists = await client.query('select 1 from pg_database where datname = $1', [databaseName]);
   if (exists.rowCount === 0) {
     await client.query(`create database "${databaseName}" owner postgres`);
   }
   await client.query(`revoke all on database "${databaseName}" from public`);
-  await client.query(
-    `grant connect on database "${databaseName}" to ${APP_ROLE}, ${AUTH_ROLE}`,
-  );
+  await client.query(`grant connect on database "${databaseName}" to ${APP_ROLE}, ${AUTH_ROLE}`);
   await client.query(`alter database "${databaseName}" set timezone to 'UTC'`);
 }
 

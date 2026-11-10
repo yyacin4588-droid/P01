@@ -90,9 +90,7 @@ describe('tenant isolation over HTTP', () => {
   });
 
   it('returns the caller tenant profile and its twenty departments', async () => {
-    const profile = await alpha.agent
-      .get(`/api/v1/tenants/${alpha.tenantId}`)
-      .expect(200);
+    const profile = await alpha.agent.get(`/api/v1/tenants/${alpha.tenantId}`).expect(200);
     expect(profile.body.tenant.id).toBe(alpha.tenantId);
     expect(profile.body.tenant.currency).toBe('MAD');
 
@@ -103,16 +101,12 @@ describe('tenant isolation over HTTP', () => {
   });
 
   it('denies reading another tenant profile', async () => {
-    const denied = await alpha.agent
-      .get(`/api/v1/tenants/${beta.tenantId}`)
-      .expect(403);
+    const denied = await alpha.agent.get(`/api/v1/tenants/${beta.tenantId}`).expect(403);
     expect(denied.body.error.code).toBe('MEMBERSHIP_NOT_FOUND');
   });
 
   it('denies reading members and updating another tenant', async () => {
-    const members = await alpha.agent
-      .get(`/api/v1/tenants/${beta.tenantId}/members`)
-      .expect(403);
+    const members = await alpha.agent.get(`/api/v1/tenants/${beta.tenantId}/members`).expect(403);
     expect(members.body.error.code).toBe('MEMBERSHIP_NOT_FOUND');
 
     const update = await alpha.agent
@@ -121,9 +115,7 @@ describe('tenant isolation over HTTP', () => {
       .expect(403);
     expect(update.body.error.code).toBe('MEMBERSHIP_NOT_FOUND');
 
-    const audit = await alpha.agent
-      .get(`/api/v1/tenants/${beta.tenantId}/audit`)
-      .expect(403);
+    const audit = await alpha.agent.get(`/api/v1/tenants/${beta.tenantId}/audit`).expect(403);
     expect(audit.body.error.code).toBe('MEMBERSHIP_NOT_FOUND');
   });
 

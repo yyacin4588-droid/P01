@@ -70,15 +70,11 @@ export class AllExceptionsFilter implements ExceptionFilter {
             ? candidate.message
             : exception.message || 'Request failed';
         const code =
-          typeof candidate.code === 'string'
-            ? candidate.code
-            : defaultCodeForStatus(status);
+          typeof candidate.code === 'string' ? candidate.code : defaultCodeForStatus(status);
         response.status(status).json(envelope(code, message, candidate.details));
         return;
       }
-      response
-        .status(status)
-        .json(envelope(defaultCodeForStatus(status), exception.message));
+      response.status(status).json(envelope(defaultCodeForStatus(status), exception.message));
       return;
     }
 

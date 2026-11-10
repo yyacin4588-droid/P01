@@ -68,11 +68,7 @@ export default tseslint.config(
     },
   },
   {
-    files: [
-      'packages/db/src/scripts/**/*.ts',
-      'packages/db/src/seed/**/*.ts',
-      'scripts/**/*.mjs',
-    ],
+    files: ['packages/db/src/scripts/**/*.ts', 'packages/db/src/seed/**/*.ts', 'scripts/**/*.mjs'],
     rules: {
       'no-console': 'off',
     },

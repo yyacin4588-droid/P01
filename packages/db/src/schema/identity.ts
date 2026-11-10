@@ -24,11 +24,7 @@ import {
 } from './columns';
 
 export const tenantStatusEnum = pgEnum('tenant_status', ['active', 'suspended', 'archived']);
-export const membershipStatusEnum = pgEnum('membership_status', [
-  'invited',
-  'active',
-  'suspended',
-]);
+export const membershipStatusEnum = pgEnum('membership_status', ['invited', 'active', 'suspended']);
 
 export const users = pgTable(
   'users',

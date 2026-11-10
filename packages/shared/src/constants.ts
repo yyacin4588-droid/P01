@@ -44,5 +44,9 @@ export const DEFAULT_DEPARTMENTS: readonly DefaultDepartment[] = [
   { code: 'reunions', name: 'Réunions et communication', sortOrder: 17 },
   { code: 'ai_innovation', name: 'Intelligence artificielle et innovation', sortOrder: 18 },
   { code: 'exploitation', name: 'Exploitation et maintenance', sortOrder: 19 },
-  { code: 'administration_it', name: 'Administration informatique et cybersécurité', sortOrder: 20 },
+  {
+    code: 'administration_it',
+    name: 'Administration informatique et cybersécurité',
+    sortOrder: 20,
+  },
 ];

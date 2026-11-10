@@ -29,15 +29,11 @@ describe('tenant schemas', () => {
 
   it('rejects invalid tenant input and unknown fields', () => {
     expect(createTenantSchema.safeParse({ name: 'A' }).success).toBe(false);
-    expect(
-      createTenantSchema.safeParse({ name: 'Alpha', currency: 'mad' }).success,
-    ).toBe(false);
-    expect(
-      createTenantSchema.safeParse({ name: 'Alpha', timezone: 'Mars/Olympus' }).success,
-    ).toBe(false);
-    expect(
-      createTenantSchema.safeParse({ name: 'Alpha', unknown: true }).success,
-    ).toBe(false);
+    expect(createTenantSchema.safeParse({ name: 'Alpha', currency: 'mad' }).success).toBe(false);
+    expect(createTenantSchema.safeParse({ name: 'Alpha', timezone: 'Mars/Olympus' }).success).toBe(
+      false,
+    );
+    expect(createTenantSchema.safeParse({ name: 'Alpha', unknown: true }).success).toBe(false);
   });
 
   it('requires at least one field when updating a tenant', () => {
@@ -86,9 +82,9 @@ describe('member schemas', () => {
 
   it('validates membership identifiers', () => {
     expect(memberIdParamSchema.safeParse({ tenantId, membershipId }).success).toBe(true);
-    expect(
-      memberIdParamSchema.safeParse({ tenantId, membershipId: 'invalid' }).success,
-    ).toBe(false);
+    expect(memberIdParamSchema.safeParse({ tenantId, membershipId: 'invalid' }).success).toBe(
+      false,
+    );
   });
 });
 
