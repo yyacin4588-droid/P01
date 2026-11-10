@@ -129,8 +129,8 @@ describe('domain errors', () => {
 });
 
 describe('permission catalog', () => {
-  it('contains fifty-seven unique resource:action permissions', () => {
-    expect(PERMISSIONS).toHaveLength(57);
+  it('contains fifty-nine unique resource:action permissions', () => {
+    expect(PERMISSIONS).toHaveLength(59);
     expect(new Set(ALL_PERMISSION_KEYS).size).toBe(PERMISSIONS.length);
 
     for (const permission of PERMISSIONS) {

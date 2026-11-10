@@ -23,6 +23,16 @@ export const PERMISSIONS = [
   { key: 'project:create', domain: 'project', description: 'Create projects' },
   { key: 'project:update', domain: 'project', description: 'Update projects' },
   { key: 'project:delete', domain: 'project', description: 'Archive or delete projects' },
+  {
+    key: 'project:read_all',
+    domain: 'project',
+    description: 'View every tenant project regardless of project membership',
+  },
+  {
+    key: 'project:manage_members',
+    domain: 'project',
+    description: 'Assign tenant members to projects',
+  },
   { key: 'document:read', domain: 'document', description: 'View documents and plans' },
   { key: 'document:upload', domain: 'document', description: 'Upload document versions' },
   { key: 'document:visa', domain: 'document', description: 'Approve or reject document versions' },
