@@ -65,7 +65,7 @@ describe('platform endpoints', () => {
 
   it('lists the permission catalog and the caller profile', async () => {
     const permissions = await ownerAgent.get('/api/v1/permissions').expect(200);
-    expect(permissions.body.items).toHaveLength(57);
+    expect(permissions.body.items).toHaveLength(59);
     expect(
       (permissions.body.items as { key: string }[]).some((item) => item.key === 'project:read'),
     ).toBe(true);
