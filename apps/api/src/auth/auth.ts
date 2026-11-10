@@ -1,0 +1,113 @@
+import {
+  authAccounts,
+  authRateLimits,
+  authSessions,
+  authTwoFactors,
+  authVerifications,
+  users,
+  type Database,
+} from '@p01/db';
+import { newId } from '@p01/shared';
+import { hashPassword, verifyPassword } from './password.js';
+
+export interface AuthFactoryConfig {
+  readonly baseUrl: string;
+  readonly secret: string;
+  readonly totpIssuer: string;
+  readonly trustedOrigins: readonly string[];
+  readonly isProduction: boolean;
+}
+
+const authSchema = {
+  user: users,
+  session: authSessions,
+  account: authAccounts,
+  verification: authVerifications,
+  twoFactor: authTwoFactors,
+  rateLimit: authRateLimits,
+};
+
+export async function createAuth(db: Database, config: AuthFactoryConfig) {
+  const [{ betterAuth }, { drizzleAdapter }, { twoFactor }] = await Promise.all([
+    import('better-auth'),
+    import('better-auth/adapters/drizzle'),
+    import('better-auth/plugins/two-factor'),
+  ]);
+
+  return betterAuth({
+    appName: 'P01 Platform',
+    baseURL: config.baseUrl,
+    basePath: '/api/auth',
+    secret: config.secret,
+    database: drizzleAdapter(db.auth, {
+      provider: 'pg',
+      schema: authSchema,
+    }),
+    trustedOrigins: [...new Set(config.trustedOrigins)],
+    emailAndPassword: {
+      enabled: true,
+      minPasswordLength: 12,
+      maxPasswordLength: 128,
+      password: {
+        hash: hashPassword,
+        verify: ({ hash, password }) => verifyPassword(hash, password),
+      },
+    },
+    user: {
+      additionalFields: {
+        phoneNumber: { type: 'string', required: false },
+        phoneNumberVerified: { type: 'boolean', required: false, defaultValue: false },
+        locale: { type: 'string', required: false, defaultValue: 'ar' },
+      },
+    },
+    session: {
+      expiresIn: 60 * 60 * 24 * 7,
+      updateAge: 60 * 60 * 24,
+      cookieCache: {
+        enabled: true,
+        maxAge: 5 * 60,
+      },
+    },
+    advanced: {
+      database: {
+        generateId: () => newId(),
+      },
+      ipAddress: {
+        ipAddressHeaders: ['x-forwarded-for'],
+      },
+      defaultCookieAttributes: {
+        httpOnly: true,
+        secure: config.isProduction,
+        sameSite: 'lax',
+        path: '/',
+      },
+    },
+    rateLimit: {
+      enabled: true,
+      storage: 'database',
+      window: 60,
+      max: 100,
+      customRules: {
+        '/sign-in/email': { window: 60, max: 5 },
+        '/sign-up/email': { window: 300, max: 5 },
+        '/two-factor/enable': { window: 60, max: 5 },
+        '/two-factor/verify-totp': { window: 60, max: 5 },
+        '/two-factor/verify-backup-code': { window: 60, max: 5 },
+      },
+    },
+    plugins: [
+      twoFactor({
+        issuer: config.totpIssuer,
+        totpOptions: {
+          digits: 6,
+          period: 30,
+        },
+        accountLockout: {
+          enabled: true,
+          maxFailedAttempts: 10,
+          durationSeconds: 900,
+        },
+      }),
+    ],
+  });
+}
