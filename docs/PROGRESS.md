@@ -1,17 +1,17 @@
 # سجل التقدم — P01 Platform
 
-> آخر تحديث: **2026-11-10** — المرحلة النشطة: **P0 — الأساسات**
+> آخر تحديث: **2026-11-10** — المرحلة النشطة: **P1 — هيكل المشاريع والتنقل**
 
 ## الحالة العامة
 
-| البند                    | الحالة                                                                                  |
-| ------------------------ | --------------------------------------------------------------------------------------- |
-| المرحلة                  | P0 — Foundation                                                                         |
-| اكتمال النطاق            | ✅ مكتمل محليًا (عدا تشغيل CI فعليًا بعد إنشاء المستودع البعيد)                         |
-| الاختبارات               | **92 ناجحًا** (16 shared + 12 schemas + 35 db + 29 api) + 4 PgBouncer تتخطى محليًا      |
-| Lint / Typecheck / Build | ✅ ناجحة                                                                                |
-| التغطية                  | shared 97.4% / schemas 100% / db 93.84% / api 90% (الفروع: 90.32 / 100 / 85.09 / 80.35) |
-| Git                      | سلسلة commits صغيرة على `main` برسائل Conventional Commits                              |
+| البند                    | الحالة                                                                              |
+| ------------------------ | ----------------------------------------------------------------------------------- |
+| المرحلة                  | P1 — Shell & Projects (قيد التنفيذ)                                                 |
+| اكتمال النطاق            | P0 ✅ مكتمل محليًا / P1: الخادم والبيانات ✅، واجهة الويب ⏳                        |
+| الاختبارات               | **114 ناجحًا** (16 shared + 22 schemas + 40 db + 36 api) + 4 PgBouncer تتخطى محليًا |
+| Lint / Typecheck / Build | ✅ ناجحة                                                                            |
+| التغطية                  | تُقاس في CI؛ عتبات 80% للحزم و60% لـAPI مفروضة                                      |
+| Git                      | سلسلة commits صغيرة على `main` برسائل Conventional Commits                          |
 
 ## ما أُنجز في P0
 
@@ -85,32 +85,84 @@
 - `docs/runbooks/local-development.md`.
 - `.github/workflows/ci.yml`: Postgres 18 + pnpm + lint/typecheck/test:coverage/build + OpenAPI drift + gitleaks/Semgrep/Trivy/audit + PgBouncer isolation.
 
+## ما أُنجز في P1 (حتى الآن)
+
+### 1. مخطط البيانات والهجرة `0001_cute_electro.sql`
+
+- سبعة جداول جديدة: `projects`, `buildings`, `floors`, `zones`, `rooms`, `lots`, `project_memberships`.
+- تعدادان: `project_status` (design/execution/suspended/completed/closed) و`project_role` (manager/engineer/supervisor/viewer).
+- مفاتيح أجنبية مركبة `(tenant_id, project_id, parent_id)` تمنع ربط طابق بمبنى من مشروع آخر، أو منطقة بطابق خارج المشروع.
+- فهارس تبدأ بـ`tenant_id`، وفهارس فريدة للرموز غير حساسة لحالة الأحرف (`lower(code)`) مع استثناء المحذوف ناعمًا.
+- قيود `CHECK` للعملة ISO 4217، والمبالغ غير السالبة، وخط العرض/الطول، وترتيب التواريخ.
+- `ENABLE` + `FORCE ROW LEVEL SECURITY` على الجداول السبعة، وسياسات `USING`/`WITH CHECK` تستخدم `app.can_access_project()`.
+- دالتان جديدتان: `app.current_user_has_permission(tenant_id, permission)` و`app.can_access_project(tenant_id, project_id)`.
+- إصلاح ترتيب الهجرة: الفهارس الفريدة التي تسند المفاتيح المركبة تُنشأ قبل `ALTER TABLE ... ADD CONSTRAINT`، وإلا رفض PostgreSQL القيد.
+- توليد المعرفات يتم في التطبيق قبل `INSERT` لتجنب `RETURNING` الخاضع لسياسات `SELECT`.
+
+### 2. خدمات النطاق
+
+- `packages/db/src/services/projects.ts`: إنشاء/قراءة/تحديث/أرشفة المشاريع، قائمة مرقّمة بفلاتر الحالة والبحث، شجرة الهيكل، إدارة عضويات المشروع، سجل تدقيق لكل عملية، وتحويل قيود التكرار إلى أخطاء نطاق.
+- `packages/db/src/services/project-structure.ts`: إنشاء وتحديث المبنى/الطابق/المنطقة/المحل/الـlot، التحقق من الأب داخل نفس المشروع، رفض منطقة لا تنتمي للطابق المختار، وتحويل تعارضات الرموز إلى 409.
+- التحقق من الوصول إلى المشروع يتم داخل نفس معاملة `withTenant` قبل أي كتابة، إضافة إلى RLS.
+
+### 3. واجهة API
+
+- `GET|POST /api/v1/tenants/:tenantId/projects`
+- `GET|PATCH|DELETE /api/v1/tenants/:tenantId/projects/:projectId`
+- `GET /api/v1/tenants/:tenantId/projects/:projectId/structure`
+- `GET|POST /api/v1/tenants/:tenantId/projects/:projectId/members`
+- `PATCH|DELETE /api/v1/tenants/:tenantId/projects/:projectId/members/:projectMembershipId`
+- `POST|PATCH` لـ`buildings`, `floors`, `zones`, `rooms`, `lots` ضمن مسار المشروع.
+- كل نقطة نهاية تعلن صلاحيتها صراحة؛ الكتابة على الهيكل تتطلب `project:update`، وإدارة العضويات تتطلب `project:manage_members`.
+- مخططات zod جديدة في `packages/schemas/src/project.ts` (تحقق التواريخ، العشرية، الإحداثيات، الرموز، والاستعلام المرقّم).
+
+### 4. الصلاحيات والتوثيق
+
+- إضافة `project:read_all` و`project:manage_members` → **59 صلاحية**.
+- `general_director` يحصل على `project:read_all`، و`project_manager` على `project:manage_members`.
+- إعادة توليد `docs/roles-matrix.md` من المصدر عبر `pnpm docs:roles-matrix`.
+- ADR-0007: نطاق الوصول إلى المشاريع و`project_memberships`.
+- ADR-0008: تأجيل PostGIS وتخزين الموقع مؤقتًا في أعمدة رقمية + GeoJSON.
+
+### 5. الاختبارات المضافة
+
+- `packages/db/test/projects.test.ts` (5): عزل الشركات، رؤية المشاريع حسب العضوية، منح/سحب الوصول، بناء الشجرة وتحديثها، تكرار الرموز والأب غير الصالح، الأرشفة وسلسلة التدقيق.
+- `packages/schemas/test/project.test.ts` (10): التحقق من مخططات المشروع والهيكل والاستعلام.
+- `apps/api/test/projects.test.ts` (7): التدفق الكامل عبر HTTP، رفض غير الأعضاء، إدارة العضويات، التحقق من المدخلات، والأرشفة.
+- تحديث عدد الصلاحيات في اختبارات P0 من 57 إلى 59.
+
 ## التحقق المنفذ
 
 ```text
 pnpm lint       ✅
 pnpm typecheck  ✅
-pnpm test       ✅ 92 tests (+4 PgBouncer skipped locally)
+pnpm test       ✅ 114 tests (+4 PgBouncer skipped locally)
 pnpm build      ✅
 pnpm dev        ✅ من قاعدة بيانات نظيفة، /health = {"status":"ok","database":"up"}
 ```
 
 ## أخطاء حقيقية اكتشفتها الاختبارات وأُصلحت
 
-| الخطأ                                                      | الأثر                                      | الإصلاح                                                     |
-| ---------------------------------------------------------- | ------------------------------------------ | ----------------------------------------------------------- |
-| `emailSchema` يرفض بريدًا فيه مسافات                       | رفض مدخلات صحيحة                           | تطبيع `trim().toLowerCase()` قبل التحقق                     |
-| `mapMemberRow` يفترض كائن `Date` من SQL خام                | 500 عند قراءة الأعضاء                      | تحويل القيم النصية إلى `Date`                               |
-| `isUniqueViolation` لا يفحص سلسلة `cause`                  | فشل تحويل 23505 إلى 409                    | المشي في سلسلة الأسباب                                      |
-| `TenantAccessGuard` يمرر UUID غير صالح إلى القاعدة         | 500 بدل 400                                | تحقق `uuidSchema` قبل الاستعلام                             |
-| `db:migrate` و`db:seed:permissions` يستخدمان قاعدة الصيانة | هجرات وصلاحيات في `postgres` بدل `p01_dev` | اشتقاق هدف الاتصال من `APP_DB_NAME` عبر `targetDatabaseUrl` |
+| الخطأ                                                      | الأثر                                        | الإصلاح                                                     |
+| ---------------------------------------------------------- | -------------------------------------------- | ----------------------------------------------------------- |
+| `emailSchema` يرفض بريدًا فيه مسافات                       | رفض مدخلات صحيحة                             | تطبيع `trim().toLowerCase()` قبل التحقق                     |
+| `mapMemberRow` يفترض كائن `Date` من SQL خام                | 500 عند قراءة الأعضاء                        | تحويل القيم النصية إلى `Date`                               |
+| `isUniqueViolation` لا يفحص سلسلة `cause`                  | فشل تحويل 23505 إلى 409                      | المشي في سلسلة الأسباب                                      |
+| `TenantAccessGuard` يمرر UUID غير صالح إلى القاعدة         | 500 بدل 400                                  | تحقق `uuidSchema` قبل الاستعلام                             |
+| `db:migrate` و`db:seed:permissions` يستخدمان قاعدة الصيانة | هجرات وصلاحيات في `postgres` بدل `p01_dev`   | اشتقاق هدف الاتصال من `APP_DB_NAME` عبر `targetDatabaseUrl` |
+| هجرة P1 تُنشئ مفاتيح مركبة قبل فهارسها الفريدة             | فشل الهجرة على قاعدة نظيفة                   | نقل الفهارس قبل `ALTER TABLE ... ADD CONSTRAINT`            |
+| `INSERT ... RETURNING` على `projects` يخضع لسياسة `SELECT` | فشل إنشاء مشروع لغير مالك `project:read_all` | توليد `id` في التطبيق ثم القراءة داخل نفس المعاملة          |
 
-## ما تبقى قبل إغلاق P0 نهائيًا
+## ما تبقى لإغلاق P0/P1
 
 1. ✅ تم تشغيل `pnpm dev` من قاعدة بيانات نظيفة: `{"status":"ok","database":"up"}` + إنشاء شركتي seed.
 2. تشغيل CI فعليًا على GitHub (Postgres 18 + PgBouncer) بعد إنشاء المستودع البعيد.
-3. ✅ تم توليد `docs/api/openapi.json` (11 مسارًا) وسيُضاف إلى Git.
+3. ✅ تم توليد `docs/api/openapi.json` بعد إضافة مسارات P1.
 4. مراجعة بشرية لمصفوفة الأدوار مع العميل (خاصة الأدوار المالية والـIT).
+5. واجهة الويب (Next.js 16 + next-intl + RTL) لإنشاء الشركة→المشروع→المبنى→الطابق→المحل→الـlot.
+6. الشريط العلوي بعناصره الستة ومجموعات التنقل A/B/C.
+7. SSE للإشعارات، وربط Redis وMinIO عند الحاجة الفعلية.
+8. اختبارات e2e (Playwright) وLighthouse a11y ≥ 90.
 
 ## قرارات مؤقتة بانتظار المصادقة
 
@@ -121,17 +173,21 @@ pnpm dev        ✅ من قاعدة بيانات نظيفة، /health = {"status
 | 3   | اختبار PgBouncer اختياري محليًا وإلزامي في CI      | لا Docker محليًا                                                         | تشغيله محليًا عند توفر Docker          |
 | 4   | `owner` يتطلب MFA فورًا بعد الإنشاء                | المواصفة تفرض MFA لأدوار الإدارة                                         | السماح بفترة سماح محدودة قبل الإلزام   |
 | 5   | بيانات التطوير بحسابين (`admin.a` و`admin.b`)      | إثبات العزل بين شركتين                                                   | إضافة شركات تجريبية أكثر               |
+| 6   | تأجيل PostGIS وتخزين الموقع في أعمدة رقمية + JSONB | PostGIS غير متاح محليًا (ADR-0008)                                       | توفير صورة PostGIS والترحيل فورًا      |
+| 7   | كتابة الهيكل تتطلب `project:update` مؤقتًا         | لا توجد صلاحية `project:structure_manage` في المصفوفة بعد                | إضافة صلاحية مستقلة للهيكل             |
 
 ## عقبات
 
-- **Docker غير متاح محليًا** → لا يمكن تشغيل PgBouncer أو PostgreSQL 18 محليًا؛ CI هو المرجع.
+- **Docker غير متاح محليًا** → لا يمكن تشغيل PgBouncer أو PostgreSQL 18 أو PostGIS محليًا؛ CI هو المرجع.
 - **بيانات العميل الناقصة**: اسم المنصة التجاري، الشعار، النطاق، مزود LLM، متطلبات إقامة البيانات (القسم 1.3 من `AGENTS.md`). استُخدمت أسماء محايدة (`P01 Platform`, `P01 Platform Test`) قابلة للتغيير عبر متغيرات البيئة.
 - **`nestjs-zod` غير متوافق مع NestJS 12** → استُخدم `ZodValidationPipe` مخصص يعيد أخطاء zod 4 بتنسيق موحد.
+- **واجهة الويب لم تبدأ بعد** → P1 غير مكتمل من ناحية القبول رغم اكتمال الخادم والبيانات.
 
-## الخطوة التالية — P1
+## الخطوة التالية — P1 (واجهة الويب)
 
-1. مخطط المشاريع: `projects → buildings → floors → zones → rooms → lots` مع RLS واختبارات عزل.
-2. واجهة Next.js 16 + Tailwind v4 + shadcn/ui + next-intl (ar/fr/en) + RTL.
-3. هيكل التنقل: الشريط العلوي (6 عناصر) ومجموعات A/B/C.
-4. `project_memberships` ونطاق المشروع في الصلاحيات.
-5. SSE للإشعارات، وربط Redis وMinIO عند الحاجة الفعلية.
+1. تهيئة `apps/web`: Next.js 16 (App Router) + Tailwind v4 + shadcn/ui + next-intl (ar/fr/en) + RTL كامل.
+2. `packages/ui`: التوكنز والخطوط (IBM Plex Sans Arabic / Inter) والمكونات الأساسية.
+3. الشريط العلوي (6 عناصر) ومجموعات التنقل A/B/C مع فلترة الصلاحيات.
+4. شاشات: قائمة المشاريع، إنشاء مشروع، تفاصيل المشروع، شجرة الهيكل (مبنى→طابق→منطقة→محل→lot)، أعضاء المشروع.
+5. TanStack Query بمفاتيح تتضمن `tenantId` و`projectId`، وحالات loading/empty/error.
+6. SSE للإشعارات، ثم اختبارات Playwright وLighthouse.

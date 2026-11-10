@@ -323,6 +323,396 @@
           "permissions"
         ]
       }
+    },
+    "/api/v1/tenants/{tenantId}/projects": {
+      "get": {
+        "operationId": "ProjectsController_list",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "List projects visible to the authenticated user",
+        "tags": [
+          "projects"
+        ]
+      },
+      "post": {
+        "operationId": "ProjectsController_create",
+        "parameters": [],
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Create a project and assign the creator as project manager",
+        "tags": [
+          "projects"
+        ]
+      }
+    },
+    "/api/v1/tenants/{tenantId}/projects/{projectId}": {
+      "get": {
+        "operationId": "ProjectsController_get",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Get a project",
+        "tags": [
+          "projects"
+        ]
+      },
+      "patch": {
+        "operationId": "ProjectsController_update",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Update a project",
+        "tags": [
+          "projects"
+        ]
+      },
+      "delete": {
+        "operationId": "ProjectsController_archive",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Archive a project",
+        "tags": [
+          "projects"
+        ]
+      }
+    },
+    "/api/v1/tenants/{tenantId}/projects/{projectId}/structure": {
+      "get": {
+        "operationId": "ProjectsController_structure",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Get the building, floor, zone, room and lot hierarchy",
+        "tags": [
+          "projects"
+        ]
+      }
+    },
+    "/api/v1/tenants/{tenantId}/projects/{projectId}/members": {
+      "get": {
+        "operationId": "ProjectsController_members",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "List the members assigned to a project",
+        "tags": [
+          "projects"
+        ]
+      },
+      "post": {
+        "operationId": "ProjectsController_addMember",
+        "parameters": [],
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Assign a tenant member to a project",
+        "tags": [
+          "projects"
+        ]
+      }
+    },
+    "/api/v1/tenants/{tenantId}/projects/{projectId}/members/{projectMembershipId}": {
+      "patch": {
+        "operationId": "ProjectsController_updateMember",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Update a project member role",
+        "tags": [
+          "projects"
+        ]
+      },
+      "delete": {
+        "operationId": "ProjectsController_removeMember",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Remove a member from a project",
+        "tags": [
+          "projects"
+        ]
+      }
+    },
+    "/api/v1/tenants/{tenantId}/projects/{projectId}/buildings": {
+      "post": {
+        "operationId": "ProjectStructureController_createBuilding",
+        "parameters": [],
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Create a building in the project",
+        "tags": [
+          "project-structure"
+        ]
+      }
+    },
+    "/api/v1/tenants/{tenantId}/projects/{projectId}/buildings/{buildingId}": {
+      "patch": {
+        "operationId": "ProjectStructureController_updateBuilding",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Update a building",
+        "tags": [
+          "project-structure"
+        ]
+      }
+    },
+    "/api/v1/tenants/{tenantId}/projects/{projectId}/floors": {
+      "post": {
+        "operationId": "ProjectStructureController_createFloor",
+        "parameters": [],
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Create a floor inside a building",
+        "tags": [
+          "project-structure"
+        ]
+      }
+    },
+    "/api/v1/tenants/{tenantId}/projects/{projectId}/floors/{floorId}": {
+      "patch": {
+        "operationId": "ProjectStructureController_updateFloor",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Update a floor",
+        "tags": [
+          "project-structure"
+        ]
+      }
+    },
+    "/api/v1/tenants/{tenantId}/projects/{projectId}/zones": {
+      "post": {
+        "operationId": "ProjectStructureController_createZone",
+        "parameters": [],
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Create a zone inside a floor",
+        "tags": [
+          "project-structure"
+        ]
+      }
+    },
+    "/api/v1/tenants/{tenantId}/projects/{projectId}/zones/{zoneId}": {
+      "patch": {
+        "operationId": "ProjectStructureController_updateZone",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Update a zone",
+        "tags": [
+          "project-structure"
+        ]
+      }
+    },
+    "/api/v1/tenants/{tenantId}/projects/{projectId}/rooms": {
+      "post": {
+        "operationId": "ProjectStructureController_createRoom",
+        "parameters": [],
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Create a room inside a floor, optionally linked to a zone",
+        "tags": [
+          "project-structure"
+        ]
+      }
+    },
+    "/api/v1/tenants/{tenantId}/projects/{projectId}/rooms/{roomId}": {
+      "patch": {
+        "operationId": "ProjectStructureController_updateRoom",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Update a room",
+        "tags": [
+          "project-structure"
+        ]
+      }
+    },
+    "/api/v1/tenants/{tenantId}/projects/{projectId}/lots": {
+      "post": {
+        "operationId": "ProjectStructureController_createLot",
+        "parameters": [],
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Create a work lot in the project",
+        "tags": [
+          "project-structure"
+        ]
+      }
+    },
+    "/api/v1/tenants/{tenantId}/projects/{projectId}/lots/{lotId}": {
+      "patch": {
+        "operationId": "ProjectStructureController_updateLot",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Update a work lot",
+        "tags": [
+          "project-structure"
+        ]
+      }
     }
   },
   "info": {

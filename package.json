@@ -23,6 +23,7 @@
     "db:seed": "pnpm --filter @p01/db seed",
     "db:seed:permissions": "pnpm --filter @p01/db seed:permissions",
     "db:setup": "pnpm build:packages && pnpm db:bootstrap && pnpm db:migrate && pnpm db:seed:permissions && pnpm db:seed",
+    "docs:roles-matrix": "node scripts/generate-roles-matrix.mjs",
     "clean": "turbo run clean"
   },
   "devDependencies": {
