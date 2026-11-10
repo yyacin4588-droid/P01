@@ -15,6 +15,13 @@
       "when": 1794333369433,
       "tag": "0001_cute_electro",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1794335549654,
+      "tag": "0002_burly_mentor",
+      "breakpoints": true
     }
   ]
 }

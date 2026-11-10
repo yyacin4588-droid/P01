@@ -13,6 +13,7 @@ import {
   zones,
 } from '../schema';
 import { appendAudit } from './audit';
+import { createNotification } from './notifications';
 
 export { PROJECT_ROLES, PROJECT_STATUSES } from '@p01/shared';
 export type { ProjectRole, ProjectStatus } from '@p01/shared';
@@ -727,7 +728,7 @@ export async function addProjectMember(
 ): Promise<ProjectMemberRecord> {
   try {
     return await db.withTenant(tenantId, userId, async (tx) => {
-      await loadProjectRow(tx, tenantId, projectId);
+      const project = await loadProjectRow(tx, tenantId, projectId);
       const membership = await loadTenantMembership(tx, tenantId, input.membershipId);
 
       const [created] = await tx
@@ -753,6 +754,19 @@ export async function addProjectMember(
         resourceType: 'project_membership',
         resourceId: created.id,
         after: { membershipId: membership.id, projectRole: input.projectRole },
+      });
+
+      await createNotification(tx, {
+        tenantId,
+        userId: membership.userId,
+        projectId,
+        type: 'project.member_added',
+        data: {
+          projectId,
+          projectName: project.name,
+          projectRole: input.projectRole,
+        },
+        actorUserId: userId,
       });
 
       const members = await queryProjectMembers(tx, tenantId, projectId);
