@@ -1,0 +1,39 @@
+{
+  "name": "p01-platform",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Construction and engineering project management platform",
+  "packageManager": "pnpm@12.18.0",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "dev": "pnpm db:setup && turbo run dev",
+    "build": "turbo run build",
+    "build:packages": "turbo run build --filter=./packages/*",
+    "lint": "turbo run lint",
+    "typecheck": "turbo run typecheck",
+    "test": "pnpm build:packages && pnpm db:test:prepare && turbo run test --concurrency=1",
+    "test:coverage": "pnpm build:packages && pnpm db:test:prepare && turbo run test:coverage --concurrency=1",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "db:bootstrap": "pnpm --filter @p01/db bootstrap",
+    "db:migrate": "pnpm --filter @p01/db migrate",
+    "db:test:prepare": "pnpm --filter @p01/db test:prepare",
+    "db:seed": "pnpm --filter @p01/db seed",
+    "db:seed:permissions": "pnpm --filter @p01/db seed:permissions",
+    "db:setup": "pnpm build:packages && pnpm db:bootstrap && pnpm db:migrate && pnpm db:seed:permissions && pnpm db:seed",
+    "clean": "turbo run clean"
+  },
+  "devDependencies": {
+    "@eslint/js": "10.0.1",
+    "@vitest/coverage-v8": "5.1.0",
+    "eslint": "10.14.0",
+    "eslint-config-prettier": "10.1.8",
+    "globals": "17.14.0",
+    "prettier": "3.9.10",
+    "turbo": "2.11.10",
+    "typescript": "5.9.3",
+    "typescript-eslint": "8.72.2"
+  }
+}
