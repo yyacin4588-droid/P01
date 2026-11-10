@@ -188,6 +188,86 @@
         ]
       }
     },
+    "/api/v1/tenants/{tenantId}/notifications": {
+      "get": {
+        "operationId": "NotificationsController_list",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "List the notifications of the authenticated member",
+        "tags": [
+          "notifications"
+        ]
+      }
+    },
+    "/api/v1/tenants/{tenantId}/notifications/read-all": {
+      "patch": {
+        "operationId": "NotificationsController_readAll",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Mark every notification of the authenticated member as read",
+        "tags": [
+          "notifications"
+        ]
+      }
+    },
+    "/api/v1/tenants/{tenantId}/notifications/{notificationId}/read": {
+      "patch": {
+        "operationId": "NotificationsController_read",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Mark one notification as read",
+        "tags": [
+          "notifications"
+        ]
+      }
+    },
+    "/api/v1/tenants/{tenantId}/notifications/stream": {
+      "get": {
+        "operationId": "NotificationsController_stream",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Stream new notifications of the authenticated member as SSE",
+        "tags": [
+          "notifications"
+        ]
+      }
+    },
     "/api/v1/tenants/{tenantId}/roles": {
       "get": {
         "operationId": "RolesController_list",
