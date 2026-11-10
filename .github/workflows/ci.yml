@@ -1,0 +1,184 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  NODE_VERSION: '24'
+  POSTGRES_PASSWORD: p01_ci_postgres
+  APP_DB_PASSWORD: p01_ci_app
+  AUTH_DB_PASSWORD: p01_ci_auth
+  DEV_SEED_PASSWORD: p01_ci_dev_seed
+
+jobs:
+  quality:
+    name: Lint, typecheck, tests and build
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    services:
+      postgres:
+        image: postgres:18
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: ${{ env.POSTGRES_PASSWORD }}
+          POSTGRES_DB: postgres
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d postgres"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 20
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+
+      - name: Install pnpm
+        uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+
+      - name: Install Node.js
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Write test environment
+        run: |
+          cat > .env.test <<'EOF'
+          NODE_ENV=test
+          PORT=4100
+          API_PUBLIC_URL=http://localhost:4100
+          WEB_ORIGIN=http://localhost:3000
+          CORS_ORIGINS=http://localhost:3000
+          LOG_LEVEL=silent
+          BETTER_AUTH_URL=http://localhost:4100
+          BETTER_AUTH_SECRET=ci-secret-that-is-longer-than-32-characters
+          TOTP_ISSUER=P01 Platform Test
+          DATA_ENCRYPTION_KEY=MDEyMzQ1Njc4OWFiY2RlZjAxMjM0NTY3ODlhYmNkZWY=
+          APP_DB_NAME=p01_test
+          APP_DB_PASSWORD=p01_ci_app
+          AUTH_DB_PASSWORD=p01_ci_auth
+          MIGRATION_DATABASE_URL=postgres://postgres:p01_ci_postgres@127.0.0.1:5432/postgres
+          DATABASE_URL=postgres://app_user:p01_ci_app@127.0.0.1:5432/p01_test
+          AUTH_DATABASE_URL=postgres://app_auth:p01_ci_auth@127.0.0.1:5432/p01_test
+          SEED_DEV_DATA=false
+          DEV_SEED_PASSWORD=p01_ci_dev_seed
+          EOF
+
+      - name: Lint
+        run: pnpm lint
+
+      - name: Typecheck
+        run: pnpm typecheck
+
+      - name: Tests with coverage
+        run: pnpm test:coverage
+
+      - name: Build
+        run: pnpm build
+
+      - name: Verify OpenAPI contract is committed
+        run: |
+          pnpm --filter @p01/api openapi:export
+          git diff --exit-code -- docs/api/openapi.json
+
+      - name: Start PgBouncer in transaction mode
+        run: |
+          docker run -d --name pgbouncer --network host \
+            -e DB_HOST=127.0.0.1 \
+            -e DB_PORT=5432 \
+            -e DB_USER=app_user \
+            -e DB_PASSWORD="$APP_DB_PASSWORD" \
+            -e DB_NAME=p01_test \
+            -e POOL_MODE=transaction \
+            -e AUTH_TYPE=trust \
+            -e MAX_CLIENT_CONN=50 \
+            -e DEFAULT_POOL_SIZE=10 \
+            edoburu/pgbouncer:v1.26.1-p0
+          for attempt in $(seq 1 30); do
+            if (echo > /dev/tcp/127.0.0.1/6432) 2>/dev/null; then
+              echo "PgBouncer is ready"
+              exit 0
+            fi
+            sleep 1
+          done
+          echo "PgBouncer did not become ready" >&2
+          docker logs pgbouncer
+          exit 1
+
+      - name: Tenant isolation through PgBouncer
+        env:
+          PGBOUNCER_DATABASE_URL: postgres://app_user:p01_ci_app@127.0.0.1:6432/p01_test
+        run: pnpm --filter @p01/db test:pgbouncer
+
+  security:
+    name: Security gates
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+
+      - name: Secret scanning
+        uses: gitleaks/gitleaks-action@e0c47f4f8be36e29cdc102c57e68cb5cbf0e8d1e # v3.0.0
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITLEAKS_LICENSE: ${{ secrets.GITLEAKS_LICENSE }}
+          GITLEAKS_ENABLE_COMMENTS: 'false'
+          GITLEAKS_ENABLE_UPLOAD_ARTIFACT: 'false'
+
+      - name: Install pnpm
+        uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+
+      - name: Install Node.js
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Dependency audit
+        run: pnpm audit --audit-level=high
+
+      - name: Install Semgrep
+        run: python -m pip install --disable-pip-version-check semgrep
+
+      - name: Static analysis (SAST)
+        run: |
+          semgrep scan \
+            --config p/typescript \
+            --config p/nodejs \
+            --metrics off \
+            --severity ERROR \
+            --error \
+            --exclude node_modules \
+            --exclude dist \
+            --exclude coverage \
+            --exclude .turbo
+
+      - name: Infrastructure scan
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
+        with:
+          scan-type: config
+          scan-ref: infra
+          severity: HIGH,CRITICAL
+          exit-code: '1'

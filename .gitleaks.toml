@@ -1,0 +1,13 @@
+title = "P01 secret scanning"
+
+[extend]
+useDefault = true
+
+[[allowlists]]
+description = "Placeholder values in committed environment templates"
+paths = ['''^\.env\.example$''', '''^\.env\.test\.example$''']
+
+[[allowlists]]
+description = "Ephemeral CI database and test credentials"
+regexTarget = "match"
+regexes = ['''p01_ci_[a-z_]+''']
