@@ -11,7 +11,7 @@
 | الاختبارات               | **92 ناجحًا** (16 shared + 12 schemas + 35 db + 29 api) + 4 PgBouncer تتخطى محليًا      |
 | Lint / Typecheck / Build | ✅ ناجحة                                                                                |
 | التغطية                  | shared 97.4% / schemas 100% / db 93.84% / api 90% (الفروع: 90.32 / 100 / 85.09 / 80.35) |
-| Git                      | 9 commits على `main` برسائل Conventional Commits                                        |
+| Git                      | سلسلة commits صغيرة على `main` برسائل Conventional Commits                              |
 
 ## ما أُنجز في P0
 
