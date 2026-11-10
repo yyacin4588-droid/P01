@@ -1,0 +1,13 @@
+@import 'tailwindcss';
+@import '@p01/ui/styles.css';
+@source '../../../../packages/ui/src';
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+body {
+  min-height: 100dvh;
+}
+
+#app-root {
+  min-height: 100dvh;
+}
