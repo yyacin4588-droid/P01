@@ -19,7 +19,32 @@ minimumReleaseAgeExclude:
   - '@typescript-eslint/visitor-keys@8.72.2'
   - dotenv@18.0.10
   - typescript-eslint@8.72.2
+  - '@better-auth/core@1.7.20'
+  - '@better-auth/drizzle-adapter@1.7.20'
+  - '@better-auth/kysely-adapter@1.7.20'
+  - '@better-auth/memory-adapter@1.7.20'
+  - '@better-auth/mongo-adapter@1.7.20'
+  - '@better-auth/prisma-adapter@1.7.20'
+  - '@better-auth/telemetry@1.7.20'
+  - '@next/env@16.4.6'
+  - '@next/swc-darwin-arm64@16.4.6'
+  - '@next/swc-darwin-x64@16.4.6'
+  - '@next/swc-linux-arm64-gnu@16.4.6'
+  - '@next/swc-linux-arm64-musl@16.4.6'
+  - '@next/swc-linux-x64-gnu@16.4.6'
+  - '@next/swc-linux-x64-musl@16.4.6'
+  - '@next/swc-win32-arm64-msvc@16.4.6'
+  - '@next/swc-win32-x64-msvc@16.4.6'
+  - better-auth@1.7.20
+  - icu-minify@4.14.10
+  - lucide-react@1.71.0
+  - next-intl-swc-plugin-extractor@4.14.10
+  - next-intl@4.14.10
+  - next@16.4.6
+  - use-intl@4.14.10
 
 allowBuilds:
   '@scarf/scarf': true
+  '@swc/core': true
+  '@parcel/watcher': true
   esbuild: true

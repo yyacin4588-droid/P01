@@ -59,6 +59,7 @@ export default tseslint.config(
           './packages/db/tsconfig.test.json',
           './packages/shared/tsconfig.test.json',
           './packages/schemas/tsconfig.test.json',
+          './e2e/tsconfig.json',
         ],
         tsconfigRootDir: import.meta.dirname,
       },
@@ -68,6 +69,19 @@ export default tseslint.config(
       '@typescript-eslint/no-unsafe-argument': 'off',
       '@typescript-eslint/no-unsafe-member-access': 'off',
       '@typescript-eslint/no-explicit-any': 'off',
+      'no-console': 'off',
+    },
+  },
+  {
+    files: ['playwright.config.ts'],
+    languageOptions: {
+      parserOptions: {
+        projectService: false,
+        project: ['./e2e/tsconfig.json'],
+        tsconfigRootDir: import.meta.dirname,
+      },
+    },
+    rules: {
       'no-console': 'off',
     },
   },
