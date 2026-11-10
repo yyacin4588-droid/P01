@@ -11,7 +11,7 @@
 | الاختبارات               | **92 ناجحًا** (16 shared + 12 schemas + 35 db + 29 api) + 4 PgBouncer تتخطى محليًا      |
 | Lint / Typecheck / Build | ✅ ناجحة                                                                                |
 | التغطية                  | shared 97.4% / schemas 100% / db 93.84% / api 90% (الفروع: 90.32 / 100 / 85.09 / 80.35) |
-| Git                      | مهيأ، commits صغيرة بانتظار المراجعة                                                    |
+| Git                      | 9 commits على `main` برسائل Conventional Commits                                        |
 
 ## ما أُنجز في P0
 
@@ -92,7 +92,18 @@ pnpm lint       ✅
 pnpm typecheck  ✅
 pnpm test       ✅ 92 tests (+4 PgBouncer skipped locally)
 pnpm build      ✅
+pnpm dev        ✅ من قاعدة بيانات نظيفة، /health = {"status":"ok","database":"up"}
 ```
+
+## أخطاء حقيقية اكتشفتها الاختبارات وأُصلحت
+
+| الخطأ                                                      | الأثر                                      | الإصلاح                                                     |
+| ---------------------------------------------------------- | ------------------------------------------ | ----------------------------------------------------------- |
+| `emailSchema` يرفض بريدًا فيه مسافات                       | رفض مدخلات صحيحة                           | تطبيع `trim().toLowerCase()` قبل التحقق                     |
+| `mapMemberRow` يفترض كائن `Date` من SQL خام                | 500 عند قراءة الأعضاء                      | تحويل القيم النصية إلى `Date`                               |
+| `isUniqueViolation` لا يفحص سلسلة `cause`                  | فشل تحويل 23505 إلى 409                    | المشي في سلسلة الأسباب                                      |
+| `TenantAccessGuard` يمرر UUID غير صالح إلى القاعدة         | 500 بدل 400                                | تحقق `uuidSchema` قبل الاستعلام                             |
+| `db:migrate` و`db:seed:permissions` يستخدمان قاعدة الصيانة | هجرات وصلاحيات في `postgres` بدل `p01_dev` | اشتقاق هدف الاتصال من `APP_DB_NAME` عبر `targetDatabaseUrl` |
 
 ## ما تبقى قبل إغلاق P0 نهائيًا
 

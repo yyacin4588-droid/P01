@@ -79,6 +79,7 @@ jobs:
           SEED_DEV_DATA=false
           DEV_SEED_PASSWORD=p01_ci_dev_seed
           EOF
+          cp .env.test .env
 
       - name: Lint
         run: pnpm lint
