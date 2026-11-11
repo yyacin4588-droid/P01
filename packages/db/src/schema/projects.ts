@@ -228,6 +228,7 @@ export const rooms = pgTable(
     uniqueIndex('rooms_tenant_floor_code_uq')
       .on(table.tenantId, table.floorId, sql`lower(${table.code})`)
       .where(sql`${table.deletedAt} is null`),
+    uniqueIndex('rooms_tenant_project_id_uq').on(table.tenantId, table.projectId, table.id),
     index('rooms_tenant_floor_sort_idx').on(table.tenantId, table.floorId, table.sortOrder),
     index('rooms_tenant_zone_idx').on(table.tenantId, table.zoneId),
     check('rooms_area_ck', sql`${table.area} is null or ${table.area} >= 0`),
@@ -264,6 +265,7 @@ export const lots = pgTable(
     uniqueIndex('lots_tenant_project_code_uq')
       .on(table.tenantId, table.projectId, sql`lower(${table.code})`)
       .where(sql`${table.deletedAt} is null`),
+    uniqueIndex('lots_tenant_project_id_uq').on(table.tenantId, table.projectId, table.id),
     index('lots_tenant_project_sort_idx').on(table.tenantId, table.projectId, table.sortOrder),
     check('lots_budget_ck', sql`${table.budget} is null or ${table.budget} >= 0`),
     check('lots_currency_ck', sql`${table.currency} is null or ${table.currency} ~ '^[A-Z]{3}$'`),

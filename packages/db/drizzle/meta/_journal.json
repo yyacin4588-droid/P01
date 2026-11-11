@@ -22,6 +22,20 @@
       "when": 1794335549654,
       "tag": "0002_burly_mentor",
       "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1794345314032,
+      "tag": "0003_busy_union_jack",
+      "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1794345714904,
+      "tag": "0004_abandoned_infant_terrible",
+      "breakpoints": true
     }
   ]
 }
