@@ -6,10 +6,14 @@ import {
   Building2,
   CalendarDays,
   DoorOpen,
+  Gauge,
   Layers,
   ListTree,
   MapPin,
+  TrendingUp,
+  Truck,
   Users,
+  UsersRound,
   Wallet,
 } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
@@ -27,9 +31,16 @@ import {
   buttonVariants,
 } from '@p01/ui';
 import { Link } from '@/i18n/navigation';
-import { formatCurrency, formatDate } from '@/lib/format';
+import { formatCurrency, formatDate, formatNumber } from '@/lib/format';
+import { hasPermission } from '@/lib/permissions';
 import { projectStatusVariant } from '@/lib/project-status';
-import { useProjectMembers, useStructure } from '@/lib/queries';
+import {
+  useFieldDashboard,
+  useFinanceDashboard,
+  useProjectMembers,
+  useResourcesDashboard,
+  useStructure,
+} from '@/lib/queries';
 import { useProjectContext } from '@/components/projects/project-context';
 import { useWorkspace } from '@/components/workspace/workspace-context';
 
@@ -38,10 +49,16 @@ export default function ProjectDashboardPage() {
   const projectsT = useTranslations('projects');
   const common = useTranslations('common');
   const locale = useLocale();
-  const { tenant } = useWorkspace();
+  const { tenant, permissions } = useWorkspace();
   const { project } = useProjectContext();
   const structure = useStructure(tenant.id, project.id);
   const members = useProjectMembers(tenant.id, project.id);
+  const canField = hasPermission(permissions, 'schedule:read');
+  const canFinance = hasPermission(permissions, 'finance:read');
+  const canResources = hasPermission(permissions, 'resource:read');
+  const fieldDashboard = useFieldDashboard(tenant.id, project.id, canField);
+  const financeDashboard = useFinanceDashboard(tenant.id, project.id, canFinance);
+  const resourcesDashboard = useResourcesDashboard(tenant.id, project.id, canResources);
 
   const base = `/t/${tenant.slug}/p/${project.id}`;
 
@@ -197,6 +214,199 @@ export default function ProjectDashboardPage() {
             </div>
           </CardContent>
         </Card>
+      </div>
+
+      <div className="grid gap-4 lg:grid-cols-3">
+        {canField ? (
+          <Card>
+            <CardHeader className="flex flex-row items-center justify-between gap-2">
+              <CardTitle className="flex items-center gap-2 text-sm">
+                <Gauge className="size-4 text-muted-foreground" aria-hidden="true" />
+                {t('g04.title')}
+              </CardTitle>
+              <Link
+                href={`${base}/planning`}
+                className="text-xs font-medium text-primary hover:underline"
+              >
+                {t('g04.open')}
+              </Link>
+            </CardHeader>
+            <CardContent>
+              {fieldDashboard.isLoading ? (
+                <Skeleton className="h-24 w-full" />
+              ) : fieldDashboard.isError ? (
+                <p className="text-sm text-muted-foreground">{t('g04.unavailable')}</p>
+              ) : fieldDashboard.data ? (
+                <>
+                  <p className="text-2xl font-semibold tabular-nums">
+                    {formatNumber(fieldDashboard.data.dashboard.physicalProgress, locale, {
+                      maximumFractionDigits: 1,
+                    })}
+                    %
+                  </p>
+                  <p className="text-xs text-muted-foreground">{t('g04.physicalProgress')}</p>
+                  <dl className="mt-3 grid grid-cols-2 gap-2 text-xs">
+                    <div>
+                      <dt className="text-muted-foreground">{t('g04.inProgress')}</dt>
+                      <dd className="font-medium tabular-nums">
+                        {fieldDashboard.data.dashboard.activitiesInProgress}
+                      </dd>
+                    </div>
+                    <div>
+                      <dt className="text-muted-foreground">{t('g04.stopped')}</dt>
+                      <dd className="font-medium tabular-nums">
+                        {fieldDashboard.data.dashboard.activitiesStopped}
+                      </dd>
+                    </div>
+                    <div>
+                      <dt className="text-muted-foreground">{t('g04.completed')}</dt>
+                      <dd className="font-medium tabular-nums">
+                        {fieldDashboard.data.dashboard.activitiesCompleted}
+                      </dd>
+                    </div>
+                    <div>
+                      <dt className="text-muted-foreground">{t('g04.notStarted')}</dt>
+                      <dd className="font-medium tabular-nums">
+                        {fieldDashboard.data.dashboard.activitiesNotStarted}
+                      </dd>
+                    </div>
+                  </dl>
+                </>
+              ) : null}
+            </CardContent>
+          </Card>
+        ) : null}
+
+        {canFinance ? (
+          <Card>
+            <CardHeader className="flex flex-row items-center justify-between gap-2">
+              <CardTitle className="flex items-center gap-2 text-sm">
+                <TrendingUp className="size-4 text-muted-foreground" aria-hidden="true" />
+                {t('g07.title')}
+              </CardTitle>
+              <Link
+                href={`${base}/quantities`}
+                className="text-xs font-medium text-primary hover:underline"
+              >
+                {t('g07.open')}
+              </Link>
+            </CardHeader>
+            <CardContent>
+              {financeDashboard.isLoading ? (
+                <Skeleton className="h-24 w-full" />
+              ) : financeDashboard.isError ? (
+                <p className="text-sm text-muted-foreground">{t('g07.unavailable')}</p>
+              ) : financeDashboard.data ? (
+                <dl className="space-y-2 text-sm">
+                  <div className="flex items-center justify-between gap-2">
+                    <dt className="text-muted-foreground">{t('g07.budget')}</dt>
+                    <dd className="font-medium tabular-nums" dir="ltr">
+                      {formatCurrency(
+                        financeDashboard.data.dashboard.budget,
+                        financeDashboard.data.dashboard.currency,
+                        locale,
+                      )}
+                    </dd>
+                  </div>
+                  <div className="flex items-center justify-between gap-2">
+                    <dt className="text-muted-foreground">{t('g07.executed')}</dt>
+                    <dd className="font-medium tabular-nums" dir="ltr">
+                      {formatCurrency(
+                        financeDashboard.data.dashboard.executedAmount,
+                        financeDashboard.data.dashboard.currency,
+                        locale,
+                      )}
+                    </dd>
+                  </div>
+                  <div className="flex items-center justify-between gap-2">
+                    <dt className="text-muted-foreground">{t('g07.paid')}</dt>
+                    <dd className="font-medium tabular-nums" dir="ltr">
+                      {formatCurrency(
+                        financeDashboard.data.dashboard.paidAmount,
+                        financeDashboard.data.dashboard.currency,
+                        locale,
+                      )}
+                    </dd>
+                  </div>
+                  <div className="flex items-center justify-between gap-2 border-t border-border pt-2">
+                    <dt className="text-muted-foreground">{t('g07.position')}</dt>
+                    <dd
+                      className={
+                        Number(financeDashboard.data.dashboard.financialPosition) < 0
+                          ? 'font-semibold text-destructive tabular-nums'
+                          : 'font-semibold text-success tabular-nums'
+                      }
+                      dir="ltr"
+                    >
+                      {formatCurrency(
+                        financeDashboard.data.dashboard.financialPosition,
+                        financeDashboard.data.dashboard.currency,
+                        locale,
+                      )}
+                    </dd>
+                  </div>
+                </dl>
+              ) : null}
+            </CardContent>
+          </Card>
+        ) : null}
+
+        {canResources ? (
+          <Card>
+            <CardHeader className="flex flex-row items-center justify-between gap-2">
+              <CardTitle className="flex items-center gap-2 text-sm">
+                <Truck className="size-4 text-muted-foreground" aria-hidden="true" />
+                {t('g08.title')}
+              </CardTitle>
+              <Link
+                href={`${base}/quantities`}
+                className="text-xs font-medium text-primary hover:underline"
+              >
+                {t('g08.open')}
+              </Link>
+            </CardHeader>
+            <CardContent>
+              {resourcesDashboard.isLoading ? (
+                <Skeleton className="h-24 w-full" />
+              ) : resourcesDashboard.isError ? (
+                <p className="text-sm text-muted-foreground">{t('g08.unavailable')}</p>
+              ) : resourcesDashboard.data ? (
+                <dl className="space-y-2 text-sm">
+                  <div className="flex items-center justify-between gap-2">
+                    <dt className="flex items-center gap-1.5 text-muted-foreground">
+                      <UsersRound className="size-3.5" aria-hidden="true" />
+                      {t('g08.present')}
+                    </dt>
+                    <dd className="font-medium tabular-nums">
+                      {resourcesDashboard.data.dashboard.workforcePresent}
+                    </dd>
+                  </div>
+                  <div className="flex items-center justify-between gap-2">
+                    <dt className="text-muted-foreground">{t('g08.readiness')}</dt>
+                    <dd className="font-medium tabular-nums">
+                      {formatNumber(resourcesDashboard.data.dashboard.equipmentReadiness, locale, {
+                        maximumFractionDigits: 1,
+                      })}
+                      %
+                    </dd>
+                  </div>
+                  <div className="flex items-center justify-between gap-2">
+                    <dt className="text-muted-foreground">{t('g08.materialsMissing')}</dt>
+                    <dd className="font-medium tabular-nums">
+                      {resourcesDashboard.data.dashboard.materialsMissing}
+                    </dd>
+                  </div>
+                  <div className="flex items-center justify-between gap-2">
+                    <dt className="text-muted-foreground">{t('g08.deliveriesExpected')}</dt>
+                    <dd className="font-medium tabular-nums">
+                      {resourcesDashboard.data.dashboard.deliveriesExpected}
+                    </dd>
+                  </div>
+                </dl>
+              ) : null}
+            </CardContent>
+          </Card>
+        ) : null}
       </div>
 
       <div className="grid gap-4 lg:grid-cols-3">

@@ -101,8 +101,8 @@ export const NAV_ITEMS: readonly NavItemDefinition[] = [
     phase: 'P3',
     scope: 'project',
     segment: 'planning',
-    permissions: ['project:read'],
-    implemented: false,
+    permissions: ['schedule:read'],
+    implemented: true,
   },
   {
     key: 'quantities',
@@ -111,8 +111,8 @@ export const NAV_ITEMS: readonly NavItemDefinition[] = [
     phase: 'P3',
     scope: 'project',
     segment: 'quantities',
-    permissions: ['project:read'],
-    implemented: false,
+    permissions: ['quantity:read', 'finance:read', 'resource:read'],
+    implemented: true,
   },
   {
     key: 'quality',

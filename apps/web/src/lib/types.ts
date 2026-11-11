@@ -1,24 +1,41 @@
 import type {
+  CertificationStatus,
+  ContractStatus,
+  ContractType,
   CorrespondenceDirection,
   DecisionStatus,
+  DependencyType,
   DocumentConfidentiality,
   DocumentStatus,
   DocumentType,
+  EquipmentOwnership,
+  EquipmentStatus,
   FileScanStatus,
+  InvoiceStatus,
+  MaterialUnit,
   MeetingStatus,
   MeetingType,
   NotificationSeverity,
   ObservationSeverity,
   ObservationStatus,
+  PaymentMethod,
+  PaymentStatus,
+  PenaltyStatus,
   QualityCheckResult,
   QualityCheckStatus,
+  RetentionStatus,
+  ScheduleActivityStatus,
   SnagPriority,
   SnagStatus,
+  StakeholderType,
+  StatementStatus,
+  StockMovementType,
   TaskPriority,
   TaskSource,
   TaskStatus,
   VisaDecision,
   VisitStatus,
+  WorkforceStatus,
 } from '@p01/shared';
 
 export interface Membership {
@@ -562,5 +579,381 @@ export interface DocumentDashboard {
   readonly correspondenceOutgoing: number;
   readonly byType: readonly GroupCount[];
   readonly byStatus: readonly GroupCount[];
+  readonly generatedAt: string;
+}
+
+export interface StakeholderRecord {
+  readonly id: string;
+  readonly tenantId: string;
+  readonly code: string;
+  readonly name: string;
+  readonly type: StakeholderType;
+  readonly legalId: string | null;
+  readonly contactName: string | null;
+  readonly email: string | null;
+  readonly phone: string | null;
+  readonly address: string | null;
+  readonly notes: string | null;
+  readonly isActive: boolean;
+  readonly createdBy: string | null;
+  readonly updatedBy: string | null;
+  readonly createdAt: string;
+  readonly updatedAt: string;
+}
+
+export interface ContractRecord {
+  readonly id: string;
+  readonly tenantId: string;
+  readonly projectId: string;
+  readonly stakeholderId: string;
+  readonly reference: string;
+  readonly title: string;
+  readonly type: ContractType;
+  readonly amount: string;
+  readonly currency: string;
+  readonly startDate: string;
+  readonly endDate: string | null;
+  readonly signedAt: string | null;
+  readonly status: ContractStatus;
+  readonly notes: string | null;
+  readonly createdBy: string | null;
+  readonly updatedBy: string | null;
+  readonly createdAt: string;
+  readonly updatedAt: string;
+}
+
+export interface ScheduleActivityRecord {
+  readonly id: string;
+  readonly tenantId: string;
+  readonly projectId: string;
+  readonly parentId: string | null;
+  readonly lotId: string | null;
+  readonly buildingId: string | null;
+  readonly floorId: string | null;
+  readonly roomId: string | null;
+  readonly code: string;
+  readonly name: string;
+  readonly description: string | null;
+  readonly startDate: string;
+  readonly endDate: string;
+  readonly progress: string;
+  readonly status: ScheduleActivityStatus;
+  readonly isMilestone: boolean;
+  readonly sortOrder: number;
+  readonly createdBy: string | null;
+  readonly updatedBy: string | null;
+  readonly createdAt: string;
+  readonly updatedAt: string;
+}
+
+export interface ScheduleDependencyRecord {
+  readonly id: string;
+  readonly tenantId: string;
+  readonly projectId: string;
+  readonly predecessorId: string;
+  readonly successorId: string;
+  readonly type: DependencyType;
+  readonly lagDays: number;
+  readonly createdAt: string;
+}
+
+export interface CriticalPathActivity extends ScheduleActivityRecord {
+  readonly durationDays: number;
+  readonly earlyStart: number;
+  readonly earlyFinish: number;
+  readonly lateStart: number;
+  readonly lateFinish: number;
+  readonly totalFloat: number;
+  readonly isCritical: boolean;
+}
+
+export interface CriticalPathResult {
+  readonly activities: readonly CriticalPathActivity[];
+  readonly dependencies: readonly ScheduleDependencyRecord[];
+  readonly projectDurationDays: number;
+  readonly criticalPath: readonly string[];
+  readonly generatedAt: string;
+}
+
+export interface QuantityRecord {
+  readonly id: string;
+  readonly tenantId: string;
+  readonly projectId: string;
+  readonly lotId: string | null;
+  readonly code: string;
+  readonly description: string;
+  readonly unit: MaterialUnit;
+  readonly contractQuantity: string;
+  readonly unitPrice: string;
+  readonly currency: string;
+  readonly executedQuantity: string;
+  readonly sortOrder: number;
+  readonly createdAt: string;
+  readonly updatedAt: string;
+}
+
+export interface CertificationLineRecord {
+  readonly id: string;
+  readonly quantityId: string;
+  readonly quantity: string;
+  readonly unitPrice: string;
+  readonly amount: string;
+}
+
+export interface CertificationRecord {
+  readonly id: string;
+  readonly tenantId: string;
+  readonly projectId: string;
+  readonly lotId: string | null;
+  readonly reference: string;
+  readonly title: string;
+  readonly periodStart: string;
+  readonly periodEnd: string;
+  readonly status: CertificationStatus;
+  readonly totalAmount: string;
+  readonly currency: string;
+  readonly verifiedBy: string | null;
+  readonly verifiedAt: string | null;
+  readonly notes: string | null;
+  readonly lines: readonly CertificationLineRecord[];
+  readonly createdAt: string;
+  readonly updatedAt: string;
+}
+
+export interface StatementRecord {
+  readonly id: string;
+  readonly tenantId: string;
+  readonly projectId: string;
+  readonly reference: string;
+  readonly periodStart: string;
+  readonly periodEnd: string;
+  readonly status: StatementStatus;
+  readonly totalWork: string;
+  readonly retentionRate: string;
+  readonly retentionAmount: string;
+  readonly discountAmount: string;
+  readonly netAmount: string;
+  readonly currency: string;
+  readonly approvedBy: string | null;
+  readonly approvedAt: string | null;
+  readonly notes: string | null;
+  readonly createdAt: string;
+  readonly updatedAt: string;
+}
+
+export interface InvoiceRecord {
+  readonly id: string;
+  readonly tenantId: string;
+  readonly projectId: string;
+  readonly stakeholderId: string;
+  readonly statementId: string | null;
+  readonly reference: string;
+  readonly title: string;
+  readonly invoiceDate: string;
+  readonly dueDate: string | null;
+  readonly amount: string;
+  readonly currency: string;
+  readonly status: InvoiceStatus;
+  readonly notes: string | null;
+  readonly createdAt: string;
+  readonly updatedAt: string;
+}
+
+export interface PaymentRecord {
+  readonly id: string;
+  readonly tenantId: string;
+  readonly projectId: string;
+  readonly invoiceId: string;
+  readonly reference: string;
+  readonly paymentDate: string;
+  readonly amount: string;
+  readonly currency: string;
+  readonly method: PaymentMethod;
+  readonly status: PaymentStatus;
+  readonly notes: string | null;
+  readonly createdAt: string;
+  readonly updatedAt: string;
+}
+
+export interface RetentionRecord {
+  readonly id: string;
+  readonly tenantId: string;
+  readonly projectId: string;
+  readonly statementId: string;
+  readonly amount: string;
+  readonly currency: string;
+  readonly status: RetentionStatus;
+  readonly releasedAt: string | null;
+  readonly releasedBy: string | null;
+  readonly notes: string | null;
+  readonly createdAt: string;
+  readonly updatedAt: string;
+}
+
+export interface PenaltyRecord {
+  readonly id: string;
+  readonly tenantId: string;
+  readonly projectId: string;
+  readonly contractId: string | null;
+  readonly stakeholderId: string;
+  readonly reference: string;
+  readonly reason: string;
+  readonly amount: string;
+  readonly currency: string;
+  readonly appliedDate: string;
+  readonly status: PenaltyStatus;
+  readonly notes: string | null;
+  readonly createdAt: string;
+  readonly updatedAt: string;
+}
+
+export interface MaterialRecord {
+  readonly id: string;
+  readonly tenantId: string;
+  readonly projectId: string;
+  readonly code: string;
+  readonly name: string;
+  readonly unit: MaterialUnit;
+  readonly specification: string | null;
+  readonly unitCost: string;
+  readonly currency: string;
+  readonly createdAt: string;
+  readonly updatedAt: string;
+}
+
+export interface StockItemRecord {
+  readonly id: string;
+  readonly tenantId: string;
+  readonly projectId: string;
+  readonly materialId: string;
+  readonly materialCode: string;
+  readonly materialName: string;
+  readonly materialUnit: MaterialUnit;
+  readonly location: string | null;
+  readonly quantity: string;
+  readonly minQuantity: string;
+  readonly belowMinimum: boolean;
+  readonly createdAt: string;
+  readonly updatedAt: string;
+}
+
+export interface StockMovementRecord {
+  readonly id: string;
+  readonly tenantId: string;
+  readonly projectId: string;
+  readonly stockItemId: string;
+  readonly type: StockMovementType;
+  readonly quantity: string;
+  readonly reference: string | null;
+  readonly occurredAt: string;
+  readonly notes: string | null;
+  readonly createdAt: string;
+}
+
+export interface EquipmentRecord {
+  readonly id: string;
+  readonly tenantId: string;
+  readonly projectId: string;
+  readonly code: string;
+  readonly name: string;
+  readonly category: string | null;
+  readonly status: EquipmentStatus;
+  readonly ownership: EquipmentOwnership;
+  readonly location: string | null;
+  readonly dailyCost: string;
+  readonly currency: string;
+  readonly notes: string | null;
+  readonly createdAt: string;
+  readonly updatedAt: string;
+}
+
+export interface WorkforceRecord {
+  readonly id: string;
+  readonly tenantId: string;
+  readonly projectId: string;
+  readonly stakeholderId: string | null;
+  readonly name: string;
+  readonly role: string | null;
+  readonly headcount: number;
+  readonly startDate: string;
+  readonly endDate: string | null;
+  readonly status: WorkforceStatus;
+  readonly notes: string | null;
+  readonly createdAt: string;
+  readonly updatedAt: string;
+}
+
+export interface ProgressGroupCount {
+  readonly id: string;
+  readonly name: string;
+  readonly progress: number;
+  readonly activities: number;
+}
+
+export interface FieldDashboard {
+  readonly physicalProgress: number;
+  readonly activitiesTotal: number;
+  readonly activitiesInProgress: number;
+  readonly activitiesStopped: number;
+  readonly activitiesNotStarted: number;
+  readonly activitiesCompleted: number;
+  readonly progressByBuilding: readonly ProgressGroupCount[];
+  readonly progressByFloor: readonly ProgressGroupCount[];
+  readonly progressByRoom: readonly ProgressGroupCount[];
+  readonly progressByLot: readonly ProgressGroupCount[];
+  readonly zonesRequiringInspection: number;
+  readonly generatedAt: string;
+}
+
+export interface FinanceDashboard {
+  readonly budget: string;
+  readonly committedAmount: string;
+  readonly executedAmount: string;
+  readonly paidAmount: string;
+  readonly variance: string;
+  readonly forecastExpenses: string;
+  readonly financialPosition: string;
+  readonly statementsSubmitted: number;
+  readonly certificationsVerified: number;
+  readonly certificationsPending: number;
+  readonly certificationsRejected: number;
+  readonly currency: string;
+  readonly generatedAt: string;
+}
+
+export interface ResourcesDashboard {
+  readonly workforcePresent: number;
+  readonly workforceExpected: number;
+  readonly companiesMobilized: number;
+  readonly equipmentTotal: number;
+  readonly equipmentAvailable: number;
+  readonly equipmentReadiness: number;
+  readonly deliveriesIncoming: number;
+  readonly deliveriesExpected: number;
+  readonly materialsMissing: number;
+  readonly teamProductivity: number;
+  readonly futureResourceNeeds: number;
+  readonly generatedAt: string;
+}
+
+export interface CurrencyFinancialPosition {
+  readonly currency: string;
+  readonly budget: string;
+  readonly executed: string;
+  readonly position: string;
+}
+
+export interface GeneralDashboard {
+  readonly projectsTotal: number;
+  readonly activeProjects: number;
+  readonly suspendedProjects: number;
+  readonly completedProjects: number;
+  readonly averageProgress: number;
+  readonly lateProjects: number;
+  readonly stakeholdersCount: number;
+  readonly openSnags: number;
+  readonly snagClosureRate: number;
+  readonly financialByCurrency: readonly CurrencyFinancialPosition[];
+  readonly performanceIndex: number;
   readonly generatedAt: string;
 }

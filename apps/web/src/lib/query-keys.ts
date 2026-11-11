@@ -63,6 +63,97 @@ export interface TaskFilters {
   readonly page?: number;
 }
 
+export interface StakeholderFilters {
+  readonly search?: string;
+  readonly type?: string;
+  readonly active?: boolean;
+  readonly page?: number;
+}
+
+export interface ContractFilters {
+  readonly search?: string;
+  readonly status?: string;
+  readonly type?: string;
+  readonly stakeholderId?: string;
+  readonly page?: number;
+}
+
+export interface ScheduleActivityFilters {
+  readonly search?: string;
+  readonly status?: string;
+  readonly lotId?: string;
+  readonly buildingId?: string;
+  readonly page?: number;
+}
+
+export interface QuantityFilters {
+  readonly search?: string;
+  readonly lotId?: string;
+  readonly page?: number;
+}
+
+export interface CertificationFilters {
+  readonly search?: string;
+  readonly status?: string;
+  readonly lotId?: string;
+  readonly page?: number;
+}
+
+export interface StatementFilters {
+  readonly search?: string;
+  readonly status?: string;
+  readonly page?: number;
+}
+
+export interface InvoiceFilters {
+  readonly search?: string;
+  readonly status?: string;
+  readonly stakeholderId?: string;
+  readonly page?: number;
+}
+
+export interface PaymentFilters {
+  readonly search?: string;
+  readonly status?: string;
+  readonly invoiceId?: string;
+  readonly page?: number;
+}
+
+export interface RetentionFilters {
+  readonly status?: string;
+  readonly page?: number;
+}
+
+export interface PenaltyFilters {
+  readonly search?: string;
+  readonly status?: string;
+  readonly stakeholderId?: string;
+  readonly page?: number;
+}
+
+export interface MaterialFilters {
+  readonly search?: string;
+  readonly page?: number;
+}
+
+export interface StockItemFilters {
+  readonly search?: string;
+  readonly belowMinimum?: boolean;
+  readonly page?: number;
+}
+
+export interface EquipmentFilters {
+  readonly search?: string;
+  readonly status?: string;
+  readonly page?: number;
+}
+
+export interface WorkforceFilters {
+  readonly search?: string;
+  readonly status?: string;
+  readonly page?: number;
+}
+
 export const queryKeys = {
   me: ['me'] as const,
   tenant: (tenantId: string) => ['tenant', tenantId] as const,
@@ -167,4 +258,154 @@ export const queryKeys = {
     ['dashboard', tenantId, projectId, 'quality'] as const,
   documentDashboard: (tenantId: string, projectId: string) =>
     ['dashboard', tenantId, projectId, 'documents'] as const,
+  generalDashboard: (tenantId: string) => ['dashboard', tenantId, 'general'] as const,
+  fieldDashboard: (tenantId: string, projectId: string) =>
+    ['dashboard', tenantId, projectId, 'field'] as const,
+  financeDashboard: (tenantId: string, projectId: string) =>
+    ['dashboard', tenantId, projectId, 'finance'] as const,
+  resourcesDashboard: (tenantId: string, projectId: string) =>
+    ['dashboard', tenantId, projectId, 'resources'] as const,
+  stakeholders: (tenantId: string, filters: StakeholderFilters = {}) =>
+    [
+      'stakeholders',
+      tenantId,
+      filters.search ?? '',
+      filters.type ?? '',
+      filters.active ?? false,
+      filters.page ?? 1,
+    ] as const,
+  stakeholderDirectory: (tenantId: string) => ['stakeholders', tenantId, 'directory'] as const,
+  contracts: (tenantId: string, projectId: string, filters: ContractFilters = {}) =>
+    [
+      'contracts',
+      tenantId,
+      projectId,
+      filters.search ?? '',
+      filters.status ?? '',
+      filters.type ?? '',
+      filters.stakeholderId ?? '',
+      filters.page ?? 1,
+    ] as const,
+  contractDirectory: (tenantId: string, projectId: string) =>
+    ['contracts', tenantId, projectId, 'directory'] as const,
+  scheduleActivities: (
+    tenantId: string,
+    projectId: string,
+    filters: ScheduleActivityFilters = {},
+  ) =>
+    [
+      'schedule-activities',
+      tenantId,
+      projectId,
+      filters.search ?? '',
+      filters.status ?? '',
+      filters.lotId ?? '',
+      filters.buildingId ?? '',
+      filters.page ?? 1,
+    ] as const,
+  scheduleActivityDirectory: (tenantId: string, projectId: string) =>
+    ['schedule-activities', tenantId, projectId, 'directory'] as const,
+  scheduleDependencies: (tenantId: string, projectId: string) =>
+    ['schedule-dependencies', tenantId, projectId] as const,
+  criticalPath: (tenantId: string, projectId: string) =>
+    ['critical-path', tenantId, projectId] as const,
+  quantities: (tenantId: string, projectId: string, filters: QuantityFilters = {}) =>
+    [
+      'quantities',
+      tenantId,
+      projectId,
+      filters.search ?? '',
+      filters.lotId ?? '',
+      filters.page ?? 1,
+    ] as const,
+  quantityDirectory: (tenantId: string, projectId: string) =>
+    ['quantities', tenantId, projectId, 'directory'] as const,
+  certifications: (tenantId: string, projectId: string, filters: CertificationFilters = {}) =>
+    [
+      'certifications',
+      tenantId,
+      projectId,
+      filters.search ?? '',
+      filters.status ?? '',
+      filters.lotId ?? '',
+      filters.page ?? 1,
+    ] as const,
+  certificationDirectory: (tenantId: string, projectId: string) =>
+    ['certifications', tenantId, projectId, 'directory'] as const,
+  statements: (tenantId: string, projectId: string, filters: StatementFilters = {}) =>
+    [
+      'statements',
+      tenantId,
+      projectId,
+      filters.search ?? '',
+      filters.status ?? '',
+      filters.page ?? 1,
+    ] as const,
+  statementDirectory: (tenantId: string, projectId: string) =>
+    ['statements', tenantId, projectId, 'directory'] as const,
+  invoices: (tenantId: string, projectId: string, filters: InvoiceFilters = {}) =>
+    [
+      'invoices',
+      tenantId,
+      projectId,
+      filters.search ?? '',
+      filters.status ?? '',
+      filters.stakeholderId ?? '',
+      filters.page ?? 1,
+    ] as const,
+  invoiceDirectory: (tenantId: string, projectId: string) =>
+    ['invoices', tenantId, projectId, 'directory'] as const,
+  payments: (tenantId: string, projectId: string, filters: PaymentFilters = {}) =>
+    [
+      'payments',
+      tenantId,
+      projectId,
+      filters.search ?? '',
+      filters.status ?? '',
+      filters.invoiceId ?? '',
+      filters.page ?? 1,
+    ] as const,
+  retentions: (tenantId: string, projectId: string, filters: RetentionFilters = {}) =>
+    ['retentions', tenantId, projectId, filters.status ?? '', filters.page ?? 1] as const,
+  penalties: (tenantId: string, projectId: string, filters: PenaltyFilters = {}) =>
+    [
+      'penalties',
+      tenantId,
+      projectId,
+      filters.search ?? '',
+      filters.status ?? '',
+      filters.stakeholderId ?? '',
+      filters.page ?? 1,
+    ] as const,
+  materials: (tenantId: string, projectId: string, filters: MaterialFilters = {}) =>
+    ['materials', tenantId, projectId, filters.search ?? '', filters.page ?? 1] as const,
+  materialDirectory: (tenantId: string, projectId: string) =>
+    ['materials', tenantId, projectId, 'directory'] as const,
+  stockItems: (tenantId: string, projectId: string, filters: StockItemFilters = {}) =>
+    [
+      'stock-items',
+      tenantId,
+      projectId,
+      filters.search ?? '',
+      filters.belowMinimum ?? false,
+      filters.page ?? 1,
+    ] as const,
+  equipment: (tenantId: string, projectId: string, filters: EquipmentFilters = {}) =>
+    [
+      'equipment',
+      tenantId,
+      projectId,
+      filters.search ?? '',
+      filters.status ?? '',
+      filters.page ?? 1,
+    ] as const,
+  workforce: (tenantId: string, projectId: string, filters: WorkforceFilters = {}) =>
+    [
+      'workforce',
+      tenantId,
+      projectId,
+      filters.search ?? '',
+      filters.status ?? '',
+      filters.page ?? 1,
+    ] as const,
 };

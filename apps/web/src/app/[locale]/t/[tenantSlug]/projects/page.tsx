@@ -6,10 +6,14 @@ import {
   ChevronLeft,
   ChevronRight,
   FolderKanban,
+  Gauge,
   MoreHorizontal,
   Pencil,
   Plus,
   Search,
+  TrendingUp,
+  TriangleAlert,
+  UsersRound,
 } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
 import { useSearchParams } from 'next/navigation';
@@ -48,13 +52,14 @@ import {
 } from '@p01/ui';
 import { Link, useRouter } from '@/i18n/navigation';
 import { useDebouncedValue } from '@/lib/use-debounced-value';
-import { formatCurrency, formatDate } from '@/lib/format';
+import { formatCurrency, formatDate, formatNumber } from '@/lib/format';
 import { useErrorMessage } from '@/lib/errors';
 import { useArchiveProject } from '@/lib/mutations';
 import { hasPermission } from '@/lib/permissions';
 import { projectStatusVariant } from '@/lib/project-status';
-import { useProjects } from '@/lib/queries';
+import { useGeneralDashboard, useProjects } from '@/lib/queries';
 import { queryKeys } from '@/lib/query-keys';
+import { tenantPath } from '@/lib/nav';
 import { PROJECT_STATUSES } from '@p01/shared';
 import type { Project } from '@/lib/types';
 import { ProjectFormDialog } from '@/components/projects/project-form-dialog';
@@ -96,6 +101,7 @@ function ProjectsContent() {
     status: status || undefined,
     page,
   });
+  const general = useGeneralDashboard(tenant.id);
 
   useEffect(() => {
     setPage(1);
@@ -117,6 +123,8 @@ function ProjectsContent() {
   const hasProjects = (projects.data?.items.length ?? 0) > 0;
 
   const summary = useMemo(() => t('count', { count: total }), [t, total]);
+  const generalDashboard = general.data?.dashboard;
+  const financials = generalDashboard?.financialByCurrency ?? [];
 
   return (
     <div className="space-y-5">
@@ -128,13 +136,94 @@ function ProjectsContent() {
           </div>
           <p className="text-sm text-muted-foreground">{t('subtitle', { tenant: tenant.name })}</p>
         </div>
-        {canCreate ? (
-          <Button onClick={() => setCreateOpen(true)}>
-            <Plus aria-hidden="true" />
-            {t('newProject')}
-          </Button>
-        ) : null}
+        <div className="flex flex-wrap items-center gap-2">
+          <Link
+            href={tenantPath(tenant.slug, 'partners')}
+            className={buttonVariants({ variant: 'outline' })}
+          >
+            <UsersRound aria-hidden="true" />
+            {t('g01.partners')}
+          </Link>
+          {canCreate ? (
+            <Button onClick={() => setCreateOpen(true)}>
+              <Plus aria-hidden="true" />
+              {t('newProject')}
+            </Button>
+          ) : null}
+        </div>
       </div>
+
+      {general.isPending ? (
+        <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+          {Array.from({ length: 4 }).map((_, index) => (
+            <Skeleton key={index} className="h-24 w-full" />
+          ))}
+        </div>
+      ) : general.isError ? (
+        <p className="text-sm text-muted-foreground">{t('g01.unavailable')}</p>
+      ) : generalDashboard ? (
+        <div className="space-y-3">
+          <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+            <Card className="p-4">
+              <div className="flex items-center gap-2 text-xs font-medium text-muted-foreground">
+                <FolderKanban className="size-4" aria-hidden="true" />
+                {t('g01.activeProjects')}
+              </div>
+              <p className="mt-2 text-2xl font-semibold tabular-nums">
+                {generalDashboard.activeProjects}
+              </p>
+            </Card>
+            <Card className="p-4">
+              <div className="flex items-center gap-2 text-xs font-medium text-muted-foreground">
+                <TrendingUp className="size-4" aria-hidden="true" />
+                {t('g01.averageProgress')}
+              </div>
+              <p className="mt-2 text-2xl font-semibold tabular-nums">
+                {formatNumber(generalDashboard.averageProgress, locale, {
+                  maximumFractionDigits: 1,
+                })}
+                %
+              </p>
+            </Card>
+            <Card className="p-4">
+              <div className="flex items-center gap-2 text-xs font-medium text-muted-foreground">
+                <TriangleAlert className="size-4" aria-hidden="true" />
+                {t('g01.openSnags')}
+              </div>
+              <p className="mt-2 text-2xl font-semibold tabular-nums">
+                {generalDashboard.openSnags}
+              </p>
+            </Card>
+            <Card className="p-4">
+              <div className="flex items-center gap-2 text-xs font-medium text-muted-foreground">
+                <Gauge className="size-4" aria-hidden="true" />
+                {t('g01.performance')}
+              </div>
+              <p className="mt-2 text-2xl font-semibold tabular-nums">
+                {formatNumber(generalDashboard.performanceIndex, locale, {
+                  maximumFractionDigits: 1,
+                })}
+              </p>
+            </Card>
+          </div>
+          <Card className="p-4">
+            <p className="text-xs font-medium text-muted-foreground">
+              {t('g01.financialPosition')}
+            </p>
+            {financials.length === 0 ? (
+              <p className="mt-2 text-sm text-muted-foreground">{t('g01.noFinancials')}</p>
+            ) : (
+              <div className="mt-2 flex flex-wrap gap-2">
+                {financials.map((row) => (
+                  <Badge key={row.currency} variant="secondary" className="tabular-nums" dir="ltr">
+                    {formatCurrency(row.position, row.currency, locale)}
+                  </Badge>
+                ))}
+              </div>
+            )}
+          </Card>
+        </div>
+      ) : null}
 
       <Card className="p-3">
         <div className="flex flex-col gap-2 sm:flex-row">

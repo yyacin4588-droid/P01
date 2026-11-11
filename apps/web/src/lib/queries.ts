@@ -4,26 +4,51 @@ import { useQuery, type UseQueryResult } from '@tanstack/react-query';
 import { apiFetch } from './api';
 import {
   queryKeys,
+  type CertificationFilters,
+  type ContractFilters,
   type DecisionFilters,
   type DocumentFilters,
+  type EquipmentFilters,
+  type InvoiceFilters,
+  type MaterialFilters,
   type MeetingFilters,
   type ObservationFilters,
+  type PaymentFilters,
+  type PenaltyFilters,
   type ProjectFilters,
   type QualityCheckFilters,
+  type QuantityFilters,
+  type RetentionFilters,
+  type ScheduleActivityFilters,
   type SnagFilters,
+  type StakeholderFilters,
+  type StatementFilters,
+  type StockItemFilters,
   type TaskFilters,
   type VisitFilters,
+  type WorkforceFilters,
 } from './query-keys';
 import type {
+  CertificationRecord,
+  ContractRecord,
+  CriticalPathResult,
   DecisionRecord,
   DocumentDashboard,
   DocumentDetail,
   DocumentPage,
+  EquipmentRecord,
+  FieldDashboard,
+  FinanceDashboard,
+  GeneralDashboard,
+  InvoiceRecord,
+  MaterialRecord,
   MeetingRecord,
   MeResponse,
   NotificationPage,
   ObservationRecord,
   PagedResponse,
+  PaymentRecord,
+  PenaltyRecord,
   PhotoRecord,
   ProjectMembersResponse,
   ProjectPage,
@@ -31,11 +56,21 @@ import type {
   ProjectStructureResponse,
   QualityCheckRecord,
   QualityDashboard,
+  QuantityRecord,
+  ResourcesDashboard,
+  RetentionRecord,
+  ScheduleActivityRecord,
+  ScheduleDependencyRecord,
   SiteVisitRecord,
   SnagRecord,
+  StakeholderRecord,
+  StatementRecord,
+  StockItemRecord,
+  StockMovementRecord,
   TaskRecord,
   TenantMembersResponse,
   TenantResponse,
+  WorkforceRecord,
 } from './types';
 
 function shouldRetry(failureCount: number, error: Error): boolean {
@@ -427,6 +462,555 @@ export function useDocumentDashboard(
         `/api/v1/tenants/${tenantId}/projects/${projectId}/dashboard/documents`,
       ),
     enabled: Boolean(tenantId && projectId),
+    retry: shouldRetry,
+  });
+}
+
+export function useGeneralDashboard(
+  tenantId: string | undefined,
+  enabled = true,
+): UseQueryResult<{ dashboard: GeneralDashboard }> {
+  return useQuery({
+    queryKey: queryKeys.generalDashboard(tenantId ?? 'none'),
+    queryFn: () =>
+      apiFetch<{ dashboard: GeneralDashboard }>(`/api/v1/tenants/${tenantId}/dashboard/general`),
+    enabled: Boolean(tenantId) && enabled,
+    retry: shouldRetry,
+  });
+}
+
+export function useFieldDashboard(
+  tenantId: string | undefined,
+  projectId: string | undefined,
+  enabled = true,
+): UseQueryResult<{ dashboard: FieldDashboard }> {
+  return useQuery({
+    queryKey: queryKeys.fieldDashboard(tenantId ?? 'none', projectId ?? 'none'),
+    queryFn: () =>
+      apiFetch<{ dashboard: FieldDashboard }>(
+        `/api/v1/tenants/${tenantId}/projects/${projectId}/dashboard/field`,
+      ),
+    enabled: Boolean(tenantId && projectId) && enabled,
+    retry: shouldRetry,
+  });
+}
+
+export function useFinanceDashboard(
+  tenantId: string | undefined,
+  projectId: string | undefined,
+  enabled = true,
+): UseQueryResult<{ dashboard: FinanceDashboard }> {
+  return useQuery({
+    queryKey: queryKeys.financeDashboard(tenantId ?? 'none', projectId ?? 'none'),
+    queryFn: () =>
+      apiFetch<{ dashboard: FinanceDashboard }>(
+        `/api/v1/tenants/${tenantId}/projects/${projectId}/dashboard/finance`,
+      ),
+    enabled: Boolean(tenantId && projectId) && enabled,
+    retry: shouldRetry,
+  });
+}
+
+export function useResourcesDashboard(
+  tenantId: string | undefined,
+  projectId: string | undefined,
+  enabled = true,
+): UseQueryResult<{ dashboard: ResourcesDashboard }> {
+  return useQuery({
+    queryKey: queryKeys.resourcesDashboard(tenantId ?? 'none', projectId ?? 'none'),
+    queryFn: () =>
+      apiFetch<{ dashboard: ResourcesDashboard }>(
+        `/api/v1/tenants/${tenantId}/projects/${projectId}/dashboard/resources`,
+      ),
+    enabled: Boolean(tenantId && projectId) && enabled,
+    retry: shouldRetry,
+  });
+}
+
+export function useStakeholders(
+  tenantId: string | undefined,
+  filters: StakeholderFilters,
+): UseQueryResult<PagedResponse<StakeholderRecord>> {
+  return useQuery({
+    queryKey: queryKeys.stakeholders(tenantId ?? 'none', filters),
+    queryFn: () =>
+      apiFetch<PagedResponse<StakeholderRecord>>(
+        `/api/v1/tenants/${tenantId}/stakeholders${buildQuery({
+          page: filters.page ?? 1,
+          pageSize: 20,
+          search: filters.search,
+          type: filters.type,
+          active: filters.active,
+        })}`,
+      ),
+    enabled: Boolean(tenantId),
+    placeholderData: (previous) => previous,
+    retry: shouldRetry,
+  });
+}
+
+export function useStakeholderDirectory(
+  tenantId: string | undefined,
+): UseQueryResult<PagedResponse<StakeholderRecord>> {
+  return useQuery({
+    queryKey: queryKeys.stakeholderDirectory(tenantId ?? 'none'),
+    queryFn: () =>
+      apiFetch<PagedResponse<StakeholderRecord>>(
+        `/api/v1/tenants/${tenantId}/stakeholders?page=1&pageSize=100`,
+      ),
+    enabled: Boolean(tenantId),
+    staleTime: 60_000,
+    retry: shouldRetry,
+  });
+}
+
+export function useContracts(
+  tenantId: string | undefined,
+  projectId: string | undefined,
+  filters: ContractFilters,
+): UseQueryResult<PagedResponse<ContractRecord>> {
+  return useQuery({
+    queryKey: queryKeys.contracts(tenantId ?? 'none', projectId ?? 'none', filters),
+    queryFn: () =>
+      apiFetch<PagedResponse<ContractRecord>>(
+        `/api/v1/tenants/${tenantId}/projects/${projectId}/contracts${buildQuery({
+          page: filters.page ?? 1,
+          pageSize: 20,
+          search: filters.search,
+          status: filters.status,
+          type: filters.type,
+          stakeholderId: filters.stakeholderId,
+        })}`,
+      ),
+    enabled: Boolean(tenantId && projectId),
+    placeholderData: (previous) => previous,
+    retry: shouldRetry,
+  });
+}
+
+export function useContractDirectory(
+  tenantId: string | undefined,
+  projectId: string | undefined,
+): UseQueryResult<PagedResponse<ContractRecord>> {
+  return useQuery({
+    queryKey: queryKeys.contractDirectory(tenantId ?? 'none', projectId ?? 'none'),
+    queryFn: () =>
+      apiFetch<PagedResponse<ContractRecord>>(
+        `/api/v1/tenants/${tenantId}/projects/${projectId}/contracts?page=1&pageSize=100`,
+      ),
+    enabled: Boolean(tenantId && projectId),
+    staleTime: 30_000,
+    retry: shouldRetry,
+  });
+}
+
+export function useScheduleActivities(
+  tenantId: string | undefined,
+  projectId: string | undefined,
+  filters: ScheduleActivityFilters,
+): UseQueryResult<PagedResponse<ScheduleActivityRecord>> {
+  return useQuery({
+    queryKey: queryKeys.scheduleActivities(tenantId ?? 'none', projectId ?? 'none', filters),
+    queryFn: () =>
+      apiFetch<PagedResponse<ScheduleActivityRecord>>(
+        `/api/v1/tenants/${tenantId}/projects/${projectId}/schedule/activities${buildQuery({
+          page: filters.page ?? 1,
+          pageSize: 100,
+          search: filters.search,
+          status: filters.status,
+          lotId: filters.lotId,
+          buildingId: filters.buildingId,
+        })}`,
+      ),
+    enabled: Boolean(tenantId && projectId),
+    placeholderData: (previous) => previous,
+    retry: shouldRetry,
+  });
+}
+
+export function useScheduleActivityDirectory(
+  tenantId: string | undefined,
+  projectId: string | undefined,
+): UseQueryResult<PagedResponse<ScheduleActivityRecord>> {
+  return useQuery({
+    queryKey: queryKeys.scheduleActivityDirectory(tenantId ?? 'none', projectId ?? 'none'),
+    queryFn: () =>
+      apiFetch<PagedResponse<ScheduleActivityRecord>>(
+        `/api/v1/tenants/${tenantId}/projects/${projectId}/schedule/activities?page=1&pageSize=100`,
+      ),
+    enabled: Boolean(tenantId && projectId),
+    staleTime: 30_000,
+    retry: shouldRetry,
+  });
+}
+
+export function useScheduleDependencies(
+  tenantId: string | undefined,
+  projectId: string | undefined,
+): UseQueryResult<{ dependencies: readonly ScheduleDependencyRecord[] }> {
+  return useQuery({
+    queryKey: queryKeys.scheduleDependencies(tenantId ?? 'none', projectId ?? 'none'),
+    queryFn: () =>
+      apiFetch<{ dependencies: readonly ScheduleDependencyRecord[] }>(
+        `/api/v1/tenants/${tenantId}/projects/${projectId}/schedule/dependencies`,
+      ),
+    enabled: Boolean(tenantId && projectId),
+    retry: shouldRetry,
+  });
+}
+
+export function useCriticalPath(
+  tenantId: string | undefined,
+  projectId: string | undefined,
+  enabled = true,
+): UseQueryResult<{ criticalPath: CriticalPathResult }> {
+  return useQuery({
+    queryKey: queryKeys.criticalPath(tenantId ?? 'none', projectId ?? 'none'),
+    queryFn: () =>
+      apiFetch<{ criticalPath: CriticalPathResult }>(
+        `/api/v1/tenants/${tenantId}/projects/${projectId}/schedule/critical-path`,
+      ),
+    enabled: Boolean(tenantId && projectId) && enabled,
+    retry: shouldRetry,
+  });
+}
+
+export function useQuantities(
+  tenantId: string | undefined,
+  projectId: string | undefined,
+  filters: QuantityFilters,
+): UseQueryResult<PagedResponse<QuantityRecord>> {
+  return useQuery({
+    queryKey: queryKeys.quantities(tenantId ?? 'none', projectId ?? 'none', filters),
+    queryFn: () =>
+      apiFetch<PagedResponse<QuantityRecord>>(
+        `/api/v1/tenants/${tenantId}/projects/${projectId}/quantities${buildQuery({
+          page: filters.page ?? 1,
+          pageSize: 20,
+          search: filters.search,
+          lotId: filters.lotId,
+        })}`,
+      ),
+    enabled: Boolean(tenantId && projectId),
+    placeholderData: (previous) => previous,
+    retry: shouldRetry,
+  });
+}
+
+export function useQuantityDirectory(
+  tenantId: string | undefined,
+  projectId: string | undefined,
+): UseQueryResult<PagedResponse<QuantityRecord>> {
+  return useQuery({
+    queryKey: queryKeys.quantityDirectory(tenantId ?? 'none', projectId ?? 'none'),
+    queryFn: () =>
+      apiFetch<PagedResponse<QuantityRecord>>(
+        `/api/v1/tenants/${tenantId}/projects/${projectId}/quantities?page=1&pageSize=100`,
+      ),
+    enabled: Boolean(tenantId && projectId),
+    staleTime: 30_000,
+    retry: shouldRetry,
+  });
+}
+
+export function useCertifications(
+  tenantId: string | undefined,
+  projectId: string | undefined,
+  filters: CertificationFilters,
+): UseQueryResult<PagedResponse<CertificationRecord>> {
+  return useQuery({
+    queryKey: queryKeys.certifications(tenantId ?? 'none', projectId ?? 'none', filters),
+    queryFn: () =>
+      apiFetch<PagedResponse<CertificationRecord>>(
+        `/api/v1/tenants/${tenantId}/projects/${projectId}/certifications${buildQuery({
+          page: filters.page ?? 1,
+          pageSize: 20,
+          search: filters.search,
+          status: filters.status,
+          lotId: filters.lotId,
+        })}`,
+      ),
+    enabled: Boolean(tenantId && projectId),
+    placeholderData: (previous) => previous,
+    retry: shouldRetry,
+  });
+}
+
+export function useCertificationDirectory(
+  tenantId: string | undefined,
+  projectId: string | undefined,
+): UseQueryResult<PagedResponse<CertificationRecord>> {
+  return useQuery({
+    queryKey: queryKeys.certificationDirectory(tenantId ?? 'none', projectId ?? 'none'),
+    queryFn: () =>
+      apiFetch<PagedResponse<CertificationRecord>>(
+        `/api/v1/tenants/${tenantId}/projects/${projectId}/certifications?page=1&pageSize=100`,
+      ),
+    enabled: Boolean(tenantId && projectId),
+    staleTime: 30_000,
+    retry: shouldRetry,
+  });
+}
+
+export function useStatements(
+  tenantId: string | undefined,
+  projectId: string | undefined,
+  filters: StatementFilters,
+): UseQueryResult<PagedResponse<StatementRecord>> {
+  return useQuery({
+    queryKey: queryKeys.statements(tenantId ?? 'none', projectId ?? 'none', filters),
+    queryFn: () =>
+      apiFetch<PagedResponse<StatementRecord>>(
+        `/api/v1/tenants/${tenantId}/projects/${projectId}/statements${buildQuery({
+          page: filters.page ?? 1,
+          pageSize: 20,
+          search: filters.search,
+          status: filters.status,
+        })}`,
+      ),
+    enabled: Boolean(tenantId && projectId),
+    placeholderData: (previous) => previous,
+    retry: shouldRetry,
+  });
+}
+
+export function useStatementDirectory(
+  tenantId: string | undefined,
+  projectId: string | undefined,
+): UseQueryResult<PagedResponse<StatementRecord>> {
+  return useQuery({
+    queryKey: queryKeys.statementDirectory(tenantId ?? 'none', projectId ?? 'none'),
+    queryFn: () =>
+      apiFetch<PagedResponse<StatementRecord>>(
+        `/api/v1/tenants/${tenantId}/projects/${projectId}/statements?page=1&pageSize=100`,
+      ),
+    enabled: Boolean(tenantId && projectId),
+    staleTime: 30_000,
+    retry: shouldRetry,
+  });
+}
+
+export function useInvoices(
+  tenantId: string | undefined,
+  projectId: string | undefined,
+  filters: InvoiceFilters,
+): UseQueryResult<PagedResponse<InvoiceRecord>> {
+  return useQuery({
+    queryKey: queryKeys.invoices(tenantId ?? 'none', projectId ?? 'none', filters),
+    queryFn: () =>
+      apiFetch<PagedResponse<InvoiceRecord>>(
+        `/api/v1/tenants/${tenantId}/projects/${projectId}/invoices${buildQuery({
+          page: filters.page ?? 1,
+          pageSize: 20,
+          search: filters.search,
+          status: filters.status,
+          stakeholderId: filters.stakeholderId,
+        })}`,
+      ),
+    enabled: Boolean(tenantId && projectId),
+    placeholderData: (previous) => previous,
+    retry: shouldRetry,
+  });
+}
+
+export function useInvoiceDirectory(
+  tenantId: string | undefined,
+  projectId: string | undefined,
+): UseQueryResult<PagedResponse<InvoiceRecord>> {
+  return useQuery({
+    queryKey: queryKeys.invoiceDirectory(tenantId ?? 'none', projectId ?? 'none'),
+    queryFn: () =>
+      apiFetch<PagedResponse<InvoiceRecord>>(
+        `/api/v1/tenants/${tenantId}/projects/${projectId}/invoices?page=1&pageSize=100`,
+      ),
+    enabled: Boolean(tenantId && projectId),
+    staleTime: 30_000,
+    retry: shouldRetry,
+  });
+}
+
+export function usePayments(
+  tenantId: string | undefined,
+  projectId: string | undefined,
+  filters: PaymentFilters,
+): UseQueryResult<PagedResponse<PaymentRecord>> {
+  return useQuery({
+    queryKey: queryKeys.payments(tenantId ?? 'none', projectId ?? 'none', filters),
+    queryFn: () =>
+      apiFetch<PagedResponse<PaymentRecord>>(
+        `/api/v1/tenants/${tenantId}/projects/${projectId}/payments${buildQuery({
+          page: filters.page ?? 1,
+          pageSize: 20,
+          search: filters.search,
+          status: filters.status,
+          invoiceId: filters.invoiceId,
+        })}`,
+      ),
+    enabled: Boolean(tenantId && projectId),
+    placeholderData: (previous) => previous,
+    retry: shouldRetry,
+  });
+}
+
+export function useRetentions(
+  tenantId: string | undefined,
+  projectId: string | undefined,
+  filters: RetentionFilters,
+): UseQueryResult<PagedResponse<RetentionRecord>> {
+  return useQuery({
+    queryKey: queryKeys.retentions(tenantId ?? 'none', projectId ?? 'none', filters),
+    queryFn: () =>
+      apiFetch<PagedResponse<RetentionRecord>>(
+        `/api/v1/tenants/${tenantId}/projects/${projectId}/retentions${buildQuery({
+          page: filters.page ?? 1,
+          pageSize: 20,
+          status: filters.status,
+        })}`,
+      ),
+    enabled: Boolean(tenantId && projectId),
+    placeholderData: (previous) => previous,
+    retry: shouldRetry,
+  });
+}
+
+export function usePenalties(
+  tenantId: string | undefined,
+  projectId: string | undefined,
+  filters: PenaltyFilters,
+): UseQueryResult<PagedResponse<PenaltyRecord>> {
+  return useQuery({
+    queryKey: queryKeys.penalties(tenantId ?? 'none', projectId ?? 'none', filters),
+    queryFn: () =>
+      apiFetch<PagedResponse<PenaltyRecord>>(
+        `/api/v1/tenants/${tenantId}/projects/${projectId}/penalties${buildQuery({
+          page: filters.page ?? 1,
+          pageSize: 20,
+          search: filters.search,
+          status: filters.status,
+          stakeholderId: filters.stakeholderId,
+        })}`,
+      ),
+    enabled: Boolean(tenantId && projectId),
+    placeholderData: (previous) => previous,
+    retry: shouldRetry,
+  });
+}
+
+export function useMaterials(
+  tenantId: string | undefined,
+  projectId: string | undefined,
+  filters: MaterialFilters,
+): UseQueryResult<PagedResponse<MaterialRecord>> {
+  return useQuery({
+    queryKey: queryKeys.materials(tenantId ?? 'none', projectId ?? 'none', filters),
+    queryFn: () =>
+      apiFetch<PagedResponse<MaterialRecord>>(
+        `/api/v1/tenants/${tenantId}/projects/${projectId}/materials${buildQuery({
+          page: filters.page ?? 1,
+          pageSize: 20,
+          search: filters.search,
+        })}`,
+      ),
+    enabled: Boolean(tenantId && projectId),
+    placeholderData: (previous) => previous,
+    retry: shouldRetry,
+  });
+}
+
+export function useMaterialDirectory(
+  tenantId: string | undefined,
+  projectId: string | undefined,
+): UseQueryResult<PagedResponse<MaterialRecord>> {
+  return useQuery({
+    queryKey: queryKeys.materialDirectory(tenantId ?? 'none', projectId ?? 'none'),
+    queryFn: () =>
+      apiFetch<PagedResponse<MaterialRecord>>(
+        `/api/v1/tenants/${tenantId}/projects/${projectId}/materials?page=1&pageSize=100`,
+      ),
+    enabled: Boolean(tenantId && projectId),
+    staleTime: 30_000,
+    retry: shouldRetry,
+  });
+}
+
+export function useStockItems(
+  tenantId: string | undefined,
+  projectId: string | undefined,
+  filters: StockItemFilters,
+): UseQueryResult<PagedResponse<StockItemRecord>> {
+  return useQuery({
+    queryKey: queryKeys.stockItems(tenantId ?? 'none', projectId ?? 'none', filters),
+    queryFn: () =>
+      apiFetch<PagedResponse<StockItemRecord>>(
+        `/api/v1/tenants/${tenantId}/projects/${projectId}/stock-items${buildQuery({
+          page: filters.page ?? 1,
+          pageSize: 20,
+          search: filters.search,
+          belowMinimum: filters.belowMinimum,
+        })}`,
+      ),
+    enabled: Boolean(tenantId && projectId),
+    placeholderData: (previous) => previous,
+    retry: shouldRetry,
+  });
+}
+
+export function useStockMovements(
+  tenantId: string | undefined,
+  projectId: string | undefined,
+  stockItemId: string | undefined,
+): UseQueryResult<PagedResponse<StockMovementRecord>> {
+  return useQuery({
+    queryKey: ['stock-movements', tenantId ?? 'none', projectId ?? 'none', stockItemId ?? 'none'],
+    queryFn: () =>
+      apiFetch<PagedResponse<StockMovementRecord>>(
+        `/api/v1/tenants/${tenantId}/projects/${projectId}/stock-items/${stockItemId}/movements?page=1&pageSize=100`,
+      ),
+    enabled: Boolean(tenantId && projectId && stockItemId),
+    retry: shouldRetry,
+  });
+}
+
+export function useEquipment(
+  tenantId: string | undefined,
+  projectId: string | undefined,
+  filters: EquipmentFilters,
+): UseQueryResult<PagedResponse<EquipmentRecord>> {
+  return useQuery({
+    queryKey: queryKeys.equipment(tenantId ?? 'none', projectId ?? 'none', filters),
+    queryFn: () =>
+      apiFetch<PagedResponse<EquipmentRecord>>(
+        `/api/v1/tenants/${tenantId}/projects/${projectId}/equipment${buildQuery({
+          page: filters.page ?? 1,
+          pageSize: 20,
+          search: filters.search,
+          status: filters.status,
+        })}`,
+      ),
+    enabled: Boolean(tenantId && projectId),
+    placeholderData: (previous) => previous,
+    retry: shouldRetry,
+  });
+}
+
+export function useWorkforce(
+  tenantId: string | undefined,
+  projectId: string | undefined,
+  filters: WorkforceFilters,
+): UseQueryResult<PagedResponse<WorkforceRecord>> {
+  return useQuery({
+    queryKey: queryKeys.workforce(tenantId ?? 'none', projectId ?? 'none', filters),
+    queryFn: () =>
+      apiFetch<PagedResponse<WorkforceRecord>>(
+        `/api/v1/tenants/${tenantId}/projects/${projectId}/workforce${buildQuery({
+          page: filters.page ?? 1,
+          pageSize: 20,
+          search: filters.search,
+          status: filters.status,
+        })}`,
+      ),
+    enabled: Boolean(tenantId && projectId),
+    placeholderData: (previous) => previous,
     retry: shouldRetry,
   });
 }
