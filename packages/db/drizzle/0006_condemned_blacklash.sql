@@ -1,0 +1,3 @@
+ALTER TABLE "schedule_activities" ADD COLUMN "room_id" uuid;--> statement-breakpoint
+ALTER TABLE "schedule_activities" ADD CONSTRAINT "schedule_activities_room_fk" FOREIGN KEY ("tenant_id","project_id","room_id") REFERENCES "public"."rooms"("tenant_id","project_id","id") ON DELETE restrict ON UPDATE no action;--> statement-breakpoint
+CREATE INDEX "schedule_activities_tenant_project_room_idx" ON "schedule_activities" USING btree ("tenant_id","project_id","room_id");

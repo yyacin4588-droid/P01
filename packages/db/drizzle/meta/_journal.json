@@ -36,6 +36,20 @@
       "when": 1794345714904,
       "tag": "0004_abandoned_infant_terrible",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1794422939874,
+      "tag": "0005_parallel_lilandra",
+      "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1794423791202,
+      "tag": "0006_condemned_blacklash",
+      "breakpoints": true
     }
   ]
 }

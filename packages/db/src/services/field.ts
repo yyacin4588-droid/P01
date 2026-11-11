@@ -27,6 +27,7 @@ import { appendAudit } from './audit';
 import { loadDocumentRow, loadFileRow } from './documents';
 import { createNotification } from './notifications';
 import { isUniqueViolation, loadProjectRow } from './projects';
+import type { PageResult } from './pagination';
 
 export interface CreateSiteVisitInput {
   readonly reference: string;
@@ -325,13 +326,6 @@ export interface ListPhotosOptions {
   readonly observationId?: string;
   readonly snagId?: string;
   readonly qualityCheckId?: string;
-}
-
-export interface PageResult<T> {
-  readonly items: readonly T[];
-  readonly page: number;
-  readonly pageSize: number;
-  readonly total: number;
 }
 
 type SiteVisitRow = typeof siteVisits.$inferSelect;
