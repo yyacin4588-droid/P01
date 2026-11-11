@@ -5,8 +5,16 @@ import { DecisionsController } from './collaboration/decisions.controller.js';
 import { MeetingsController } from './collaboration/meetings.controller.js';
 import { TasksController } from './collaboration/tasks.controller.js';
 import { DashboardController } from './dashboard/dashboard.controller.js';
+import { GeneralDashboardController } from './dashboard/general-dashboard.controller.js';
 import { DepartmentsController } from './departments/departments.controller.js';
 import { DocumentsController } from './documents/documents.controller.js';
+import { CertificationsController } from './finance/certifications.controller.js';
+import { InvoicesController } from './finance/invoices.controller.js';
+import { PaymentsController } from './finance/payments.controller.js';
+import { PenaltiesController } from './finance/penalties.controller.js';
+import { QuantitiesController } from './finance/quantities.controller.js';
+import { RetentionsController } from './finance/retentions.controller.js';
+import { StatementsController } from './finance/statements.controller.js';
 import { ExportsController } from './exports/exports.controller.js';
 import { ExportsService } from './exports/exports.service.js';
 import { FilesController } from './documents/files.controller.js';
@@ -20,9 +28,16 @@ import { HealthController } from './health/health.controller.js';
 import { MeController } from './me/me.controller.js';
 import { MembersController } from './members/members.controller.js';
 import { NotificationsController } from './notifications/notifications.controller.js';
+import { ContractsController } from './parties/contracts.controller.js';
+import { StakeholdersController } from './parties/stakeholders.controller.js';
 import { PermissionsController } from './permissions/permissions.controller.js';
+import { ScheduleController } from './planning/schedule.controller.js';
 import { ProjectStructureController } from './projects/project-structure.controller.js';
 import { ProjectsController } from './projects/projects.controller.js';
+import { EquipmentController } from './resources/equipment.controller.js';
+import { MaterialsController } from './resources/materials.controller.js';
+import { StockController } from './resources/stock.controller.js';
+import { WorkforceController } from './resources/workforce.controller.js';
 import { RolesController } from './roles/roles.controller.js';
 import { TenantController } from './tenants/tenant.controller.js';
 import { TenantsController } from './tenants/tenants.controller.js';
@@ -53,7 +68,22 @@ import { TenantsController } from './tenants/tenants.controller.js';
     DecisionsController,
     TasksController,
     DashboardController,
+    GeneralDashboardController,
     ExportsController,
+    StakeholdersController,
+    ContractsController,
+    ScheduleController,
+    QuantitiesController,
+    CertificationsController,
+    StatementsController,
+    InvoicesController,
+    PaymentsController,
+    RetentionsController,
+    PenaltiesController,
+    MaterialsController,
+    StockController,
+    EquipmentController,
+    WorkforceController,
   ],
   providers: [FilesService, ExportsService],
 })

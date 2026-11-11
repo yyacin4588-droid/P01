@@ -1,6 +1,12 @@
 import { Controller, Get, Inject, Param, UseGuards } from '@nestjs/common';
 import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
-import { getDocumentDashboard, getQualityDashboard } from '@p01/db';
+import {
+  getDocumentDashboard,
+  getFieldDashboard,
+  getFinanceDashboard,
+  getQualityDashboard,
+  getResourcesDashboard,
+} from '@p01/db';
 import { documentIdParamSchema, type DocumentIdParam } from '@p01/schemas';
 import { CurrentUser, RequirePermission, type AuthUser } from '../auth/decorators.js';
 import { SessionGuard } from '../auth/session.guard.js';
@@ -40,6 +46,45 @@ export class DashboardController {
   ) {
     return {
       dashboard: await getDocumentDashboard(this.db, params.tenantId, user.id, params.projectId),
+    };
+  }
+
+  @Get('field')
+  @RequirePermission('schedule:read')
+  @ApiOperation({ summary: 'G04 site dashboard indicators' })
+  async field(
+    @CurrentUser() user: AuthUser,
+    @Param(new ZodValidationPipe(projectParamsSchema))
+    params: Pick<DocumentIdParam, 'tenantId' | 'projectId'>,
+  ) {
+    return {
+      dashboard: await getFieldDashboard(this.db, params.tenantId, user.id, params.projectId),
+    };
+  }
+
+  @Get('finance')
+  @RequirePermission('finance:read')
+  @ApiOperation({ summary: 'G07 financial dashboard indicators' })
+  async finance(
+    @CurrentUser() user: AuthUser,
+    @Param(new ZodValidationPipe(projectParamsSchema))
+    params: Pick<DocumentIdParam, 'tenantId' | 'projectId'>,
+  ) {
+    return {
+      dashboard: await getFinanceDashboard(this.db, params.tenantId, user.id, params.projectId),
+    };
+  }
+
+  @Get('resources')
+  @RequirePermission('resource:read')
+  @ApiOperation({ summary: 'G08 resources dashboard indicators' })
+  async resources(
+    @CurrentUser() user: AuthUser,
+    @Param(new ZodValidationPipe(projectParamsSchema))
+    params: Pick<DocumentIdParam, 'tenantId' | 'projectId'>,
+  ) {
+    return {
+      dashboard: await getResourcesDashboard(this.db, params.tenantId, user.id, params.projectId),
     };
   }
 }
