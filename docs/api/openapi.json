@@ -793,6 +793,1046 @@
           "project-structure"
         ]
       }
+    },
+    "/api/v1/tenants/{tenantId}/projects/{projectId}/documents": {
+      "get": {
+        "operationId": "DocumentsController_list",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "List project documents with GED filters",
+        "tags": [
+          "documents"
+        ]
+      },
+      "post": {
+        "operationId": "DocumentsController_create",
+        "parameters": [],
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Create a document record",
+        "tags": [
+          "documents"
+        ]
+      }
+    },
+    "/api/v1/tenants/{tenantId}/projects/{projectId}/documents/{documentId}": {
+      "get": {
+        "operationId": "DocumentsController_get",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Get a document with its versions and visas",
+        "tags": [
+          "documents"
+        ]
+      },
+      "patch": {
+        "operationId": "DocumentsController_update",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Update document metadata",
+        "tags": [
+          "documents"
+        ]
+      },
+      "delete": {
+        "operationId": "DocumentsController_archive",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Archive a document",
+        "tags": [
+          "documents"
+        ]
+      }
+    },
+    "/api/v1/tenants/{tenantId}/projects/{projectId}/documents/{documentId}/versions": {
+      "get": {
+        "operationId": "DocumentsController_versions",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "List document versions",
+        "tags": [
+          "documents"
+        ]
+      },
+      "post": {
+        "operationId": "DocumentsController_createVersion",
+        "parameters": [],
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Attach a scanned file as a new document version",
+        "tags": [
+          "documents"
+        ]
+      }
+    },
+    "/api/v1/tenants/{tenantId}/projects/{projectId}/documents/{documentId}/visas": {
+      "get": {
+        "operationId": "DocumentsController_visas",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "List document visas",
+        "tags": [
+          "documents"
+        ]
+      },
+      "post": {
+        "operationId": "DocumentsController_createVisa",
+        "parameters": [],
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Record an approval or rejection visa for a document version",
+        "tags": [
+          "documents"
+        ]
+      }
+    },
+    "/api/v1/tenants/{tenantId}/projects/{projectId}/files": {
+      "post": {
+        "operationId": "FilesController_initialize",
+        "parameters": [],
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Initialize a direct upload and return a time-limited upload URL",
+        "tags": [
+          "files"
+        ]
+      }
+    },
+    "/api/v1/tenants/{tenantId}/projects/{projectId}/files/{fileId}/complete": {
+      "post": {
+        "operationId": "FilesController_complete",
+        "parameters": [],
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Verify, checksum and scan an uploaded file",
+        "tags": [
+          "files"
+        ]
+      }
+    },
+    "/api/v1/tenants/{tenantId}/projects/{projectId}/files/{fileId}": {
+      "get": {
+        "operationId": "FilesController_get",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Get a file record",
+        "tags": [
+          "files"
+        ]
+      }
+    },
+    "/api/v1/tenants/{tenantId}/projects/{projectId}/files/{fileId}/download": {
+      "get": {
+        "operationId": "FilesController_download",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Get a short-lived download URL for a clean file",
+        "tags": [
+          "files"
+        ]
+      }
+    },
+    "/api/v1/tenants/{tenantId}/projects/{projectId}/visits": {
+      "get": {
+        "operationId": "SiteVisitsController_list",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "List site visits",
+        "tags": [
+          "site-visits"
+        ]
+      },
+      "post": {
+        "operationId": "SiteVisitsController_create",
+        "parameters": [],
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Schedule or record a site visit",
+        "tags": [
+          "site-visits"
+        ]
+      }
+    },
+    "/api/v1/tenants/{tenantId}/projects/{projectId}/visits/{visitId}": {
+      "get": {
+        "operationId": "SiteVisitsController_get",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Get a site visit",
+        "tags": [
+          "site-visits"
+        ]
+      },
+      "patch": {
+        "operationId": "SiteVisitsController_update",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Update a site visit",
+        "tags": [
+          "site-visits"
+        ]
+      }
+    },
+    "/api/v1/tenants/{tenantId}/projects/{projectId}/observations": {
+      "get": {
+        "operationId": "ObservationsController_list",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "List site observations",
+        "tags": [
+          "observations"
+        ]
+      },
+      "post": {
+        "operationId": "ObservationsController_create",
+        "parameters": [],
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Record a site observation",
+        "tags": [
+          "observations"
+        ]
+      }
+    },
+    "/api/v1/tenants/{tenantId}/projects/{projectId}/observations/{observationId}": {
+      "get": {
+        "operationId": "ObservationsController_get",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Get an observation",
+        "tags": [
+          "observations"
+        ]
+      },
+      "patch": {
+        "operationId": "ObservationsController_update",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Update an observation",
+        "tags": [
+          "observations"
+        ]
+      }
+    },
+    "/api/v1/tenants/{tenantId}/projects/{projectId}/snags": {
+      "get": {
+        "operationId": "SnagsController_list",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "List réserves and snags",
+        "tags": [
+          "snags"
+        ]
+      },
+      "post": {
+        "operationId": "SnagsController_create",
+        "parameters": [],
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Record a réserve or snag",
+        "tags": [
+          "snags"
+        ]
+      }
+    },
+    "/api/v1/tenants/{tenantId}/projects/{projectId}/snags/{snagId}": {
+      "get": {
+        "operationId": "SnagsController_get",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Get a snag",
+        "tags": [
+          "snags"
+        ]
+      },
+      "patch": {
+        "operationId": "SnagsController_update",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Update a snag",
+        "tags": [
+          "snags"
+        ]
+      }
+    },
+    "/api/v1/tenants/{tenantId}/projects/{projectId}/snags/{snagId}/transition": {
+      "post": {
+        "operationId": "SnagsController_transition",
+        "parameters": [],
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Raise, verify, close or reopen a snag",
+        "tags": [
+          "snags"
+        ]
+      }
+    },
+    "/api/v1/tenants/{tenantId}/projects/{projectId}/quality-checks": {
+      "get": {
+        "operationId": "QualityChecksController_list",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "List quality checks and non-conformities",
+        "tags": [
+          "quality-checks"
+        ]
+      },
+      "post": {
+        "operationId": "QualityChecksController_create",
+        "parameters": [],
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Record a quality check",
+        "tags": [
+          "quality-checks"
+        ]
+      }
+    },
+    "/api/v1/tenants/{tenantId}/projects/{projectId}/quality-checks/{qualityCheckId}": {
+      "get": {
+        "operationId": "QualityChecksController_get",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Get a quality check",
+        "tags": [
+          "quality-checks"
+        ]
+      },
+      "patch": {
+        "operationId": "QualityChecksController_update",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Update a quality check",
+        "tags": [
+          "quality-checks"
+        ]
+      }
+    },
+    "/api/v1/tenants/{tenantId}/projects/{projectId}/quality-checks/{qualityCheckId}/close": {
+      "post": {
+        "operationId": "QualityChecksController_close",
+        "parameters": [],
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Close a failed quality check as a resolved non-conformity",
+        "tags": [
+          "quality-checks"
+        ]
+      }
+    },
+    "/api/v1/tenants/{tenantId}/projects/{projectId}/photos": {
+      "get": {
+        "operationId": "PhotosController_list",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "List site photographs",
+        "tags": [
+          "photos"
+        ]
+      },
+      "post": {
+        "operationId": "PhotosController_create",
+        "parameters": [],
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Attach a scanned file as a site photograph",
+        "tags": [
+          "photos"
+        ]
+      }
+    },
+    "/api/v1/tenants/{tenantId}/projects/{projectId}/photos/{photoId}": {
+      "get": {
+        "operationId": "PhotosController_get",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Get a site photograph record",
+        "tags": [
+          "photos"
+        ]
+      }
+    },
+    "/api/v1/tenants/{tenantId}/projects/{projectId}/meetings": {
+      "get": {
+        "operationId": "MeetingsController_list",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "List project meetings",
+        "tags": [
+          "meetings"
+        ]
+      },
+      "post": {
+        "operationId": "MeetingsController_create",
+        "parameters": [],
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Schedule a meeting",
+        "tags": [
+          "meetings"
+        ]
+      }
+    },
+    "/api/v1/tenants/{tenantId}/projects/{projectId}/meetings/{meetingId}": {
+      "get": {
+        "operationId": "MeetingsController_get",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Get a meeting",
+        "tags": [
+          "meetings"
+        ]
+      },
+      "patch": {
+        "operationId": "MeetingsController_update",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Update a meeting or attach its minutes",
+        "tags": [
+          "meetings"
+        ]
+      }
+    },
+    "/api/v1/tenants/{tenantId}/projects/{projectId}/decisions": {
+      "get": {
+        "operationId": "DecisionsController_list",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "List decisions",
+        "tags": [
+          "decisions"
+        ]
+      },
+      "post": {
+        "operationId": "DecisionsController_create",
+        "parameters": [],
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Record a decision, optionally creating an assigned task",
+        "tags": [
+          "decisions"
+        ]
+      }
+    },
+    "/api/v1/tenants/{tenantId}/projects/{projectId}/decisions/{decisionId}": {
+      "get": {
+        "operationId": "DecisionsController_get",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Get a decision with its tasks",
+        "tags": [
+          "decisions"
+        ]
+      },
+      "patch": {
+        "operationId": "DecisionsController_update",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Update a decision",
+        "tags": [
+          "decisions"
+        ]
+      }
+    },
+    "/api/v1/tenants/{tenantId}/projects/{projectId}/decisions/{decisionId}/tasks": {
+      "post": {
+        "operationId": "DecisionsController_createTask",
+        "parameters": [],
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Create an assigned task from a decision",
+        "tags": [
+          "decisions"
+        ]
+      }
+    },
+    "/api/v1/tenants/{tenantId}/projects/{projectId}/tasks": {
+      "get": {
+        "operationId": "TasksController_list",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "List project tasks",
+        "tags": [
+          "tasks"
+        ]
+      },
+      "post": {
+        "operationId": "TasksController_create",
+        "parameters": [],
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Create a task",
+        "tags": [
+          "tasks"
+        ]
+      }
+    },
+    "/api/v1/tenants/{tenantId}/projects/{projectId}/tasks/{taskId}": {
+      "get": {
+        "operationId": "TasksController_get",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Get a task",
+        "tags": [
+          "tasks"
+        ]
+      },
+      "patch": {
+        "operationId": "TasksController_update",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Update a task",
+        "tags": [
+          "tasks"
+        ]
+      }
+    },
+    "/api/v1/tenants/{tenantId}/projects/{projectId}/tasks/{taskId}/complete": {
+      "post": {
+        "operationId": "TasksController_complete",
+        "parameters": [],
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Mark a task as completed",
+        "tags": [
+          "tasks"
+        ]
+      }
+    },
+    "/api/v1/tenants/{tenantId}/projects/{projectId}/dashboard/quality": {
+      "get": {
+        "operationId": "DashboardController_quality",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "G05 quality dashboard indicators",
+        "tags": [
+          "dashboards"
+        ]
+      }
+    },
+    "/api/v1/tenants/{tenantId}/projects/{projectId}/dashboard/documents": {
+      "get": {
+        "operationId": "DashboardController_documents",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "G06 documentary dashboard indicators",
+        "tags": [
+          "dashboards"
+        ]
+      }
+    },
+    "/api/v1/tenants/{tenantId}/projects/{projectId}/exports/documents": {
+      "get": {
+        "operationId": "ExportsController_documents",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Export project documents as Excel or PDF",
+        "tags": [
+          "exports"
+        ]
+      }
+    },
+    "/api/v1/tenants/{tenantId}/projects/{projectId}/exports/snags": {
+      "get": {
+        "operationId": "ExportsController_snags",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Export project réserves as Excel or PDF",
+        "tags": [
+          "exports"
+        ]
+      }
+    },
+    "/api/v1/tenants/{tenantId}/projects/{projectId}/exports/quality-checks": {
+      "get": {
+        "operationId": "ExportsController_qualityChecks",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Export project quality checks as Excel or PDF",
+        "tags": [
+          "exports"
+        ]
+      }
+    },
+    "/api/v1/tenants/{tenantId}/projects/{projectId}/exports/tasks": {
+      "get": {
+        "operationId": "ExportsController_tasks",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Export project tasks as Excel or PDF",
+        "tags": [
+          "exports"
+        ]
+      }
     }
   },
   "info": {
