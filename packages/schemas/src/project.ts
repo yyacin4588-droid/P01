@@ -5,7 +5,7 @@ import {
   PROJECT_STATUSES,
 } from '@p01/shared';
 import { z } from 'zod';
-import { paginationSchema, uuidSchema } from './common';
+import { optionalDateSchema, paginationSchema, uuidSchema } from './common';
 
 const codeSchema = z
   .string()
@@ -21,13 +21,6 @@ const optionalText = (max: number) => z.string().trim().max(max).nullable().opti
 const currencySchema = z
   .string()
   .regex(/^[A-Z]{3}$/, 'Currency must be a three-letter ISO 4217 code');
-
-const dateSchema = z
-  .union([z.string(), z.date()])
-  .transform((value) => (value instanceof Date ? value : new Date(value)))
-  .refine((value) => !Number.isNaN(value.getTime()), 'Invalid date');
-
-const optionalDate = dateSchema.nullable().optional();
 
 function decimalSchema(options: {
   readonly integerDigits: number;
@@ -78,8 +71,8 @@ export const createProjectSchema = z
     clientName: optionalText(200),
     clientContact: optionalText(200),
     status: z.enum(PROJECT_STATUSES).default('design'),
-    plannedStartDate: optionalDate,
-    plannedEndDate: optionalDate,
+    plannedStartDate: optionalDateSchema,
+    plannedEndDate: optionalDateSchema,
     budget: budgetSchema.nullable().optional(),
     currency: currencySchema.optional(),
     siteAddress: optionalText(500),
@@ -106,8 +99,8 @@ export const updateProjectSchema = z
     clientName: optionalText(200),
     clientContact: optionalText(200),
     status: z.enum(PROJECT_STATUSES).optional(),
-    plannedStartDate: optionalDate,
-    plannedEndDate: optionalDate,
+    plannedStartDate: optionalDateSchema,
+    plannedEndDate: optionalDateSchema,
     budget: budgetSchema.nullable().optional(),
     currency: currencySchema.optional(),
     siteAddress: optionalText(500),
