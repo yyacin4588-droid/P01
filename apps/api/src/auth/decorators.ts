@@ -5,7 +5,7 @@ import type { Request } from 'express';
 
 export const REQUIRED_PERMISSION = 'p01:required_permission';
 
-export const RequirePermission = (permission: PermissionKey) =>
+export const RequirePermission = (permission: PermissionKey | readonly PermissionKey[]) =>
   SetMetadata(REQUIRED_PERMISSION, permission);
 
 export interface AuthUser {

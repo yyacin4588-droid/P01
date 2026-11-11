@@ -1,0 +1,45 @@
+import { Controller, Get, Inject, Param, UseGuards } from '@nestjs/common';
+import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
+import { getDocumentDashboard, getQualityDashboard } from '@p01/db';
+import { documentIdParamSchema, type DocumentIdParam } from '@p01/schemas';
+import { CurrentUser, RequirePermission, type AuthUser } from '../auth/decorators.js';
+import { SessionGuard } from '../auth/session.guard.js';
+import { TenantAccessGuard } from '../auth/tenant-access.guard.js';
+import { ZodValidationPipe } from '../common/zod-validation.pipe.js';
+import { DatabaseService } from '../core/database.service.js';
+
+const projectParamsSchema = documentIdParamSchema.pick({ tenantId: true, projectId: true });
+
+@ApiTags('dashboards')
+@ApiBearerAuth()
+@Controller('api/v1/tenants/:tenantId/projects/:projectId/dashboard')
+@UseGuards(SessionGuard, TenantAccessGuard)
+export class DashboardController {
+  constructor(@Inject(DatabaseService) private readonly db: DatabaseService) {}
+
+  @Get('quality')
+  @RequirePermission('quality_check:read')
+  @ApiOperation({ summary: 'G05 quality dashboard indicators' })
+  async quality(
+    @CurrentUser() user: AuthUser,
+    @Param(new ZodValidationPipe(projectParamsSchema))
+    params: Pick<DocumentIdParam, 'tenantId' | 'projectId'>,
+  ) {
+    return {
+      dashboard: await getQualityDashboard(this.db, params.tenantId, user.id, params.projectId),
+    };
+  }
+
+  @Get('documents')
+  @RequirePermission('document:read')
+  @ApiOperation({ summary: 'G06 documentary dashboard indicators' })
+  async documents(
+    @CurrentUser() user: AuthUser,
+    @Param(new ZodValidationPipe(projectParamsSchema))
+    params: Pick<DocumentIdParam, 'tenantId' | 'projectId'>,
+  ) {
+    return {
+      dashboard: await getDocumentDashboard(this.db, params.tenantId, user.id, params.projectId),
+    };
+  }
+}

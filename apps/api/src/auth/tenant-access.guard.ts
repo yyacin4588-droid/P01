@@ -43,16 +43,18 @@ export class TenantAccessGuard implements CanActivate {
       });
     }
 
-    const permission = this.reflector.getAllAndOverride<PermissionKey | undefined>(
-      REQUIRED_PERMISSION,
-      [context.getHandler(), context.getClass()],
-    );
+    const permission = this.reflector.getAllAndOverride<
+      PermissionKey | readonly PermissionKey[] | undefined
+    >(REQUIRED_PERMISSION, [context.getHandler(), context.getClass()]);
     if (!permission) {
       throw new ForbiddenException({
         code: 'FORBIDDEN',
         message: 'This endpoint does not declare a permission and is denied by default',
       });
     }
+    const requiredPermissions: readonly PermissionKey[] = Array.isArray(permission)
+      ? permission
+      : [permission];
 
     const membership = await getMembershipContext(
       this.authService.database,
@@ -76,11 +78,11 @@ export class TenantAccessGuard implements CanActivate {
       });
     }
 
-    if (!membership.permissions.includes(permission)) {
+    if (!requiredPermissions.some((required) => membership.permissions.includes(required))) {
       throw new ForbiddenException({
         code: 'FORBIDDEN',
         message: 'You do not have the required permission',
-        details: { permission },
+        details: { permissions: requiredPermissions },
       });
     }
 

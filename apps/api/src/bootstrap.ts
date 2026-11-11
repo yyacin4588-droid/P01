@@ -39,6 +39,7 @@ export async function createApp(options: CreateAppOptions = {}): Promise<INestAp
     credentials: true,
     methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
     allowedHeaders: ['Content-Type', 'Authorization', 'Cookie', 'X-Requested-With'],
+    exposedHeaders: ['Content-Disposition'],
     maxAge: 600,
   });
   app.useGlobalFilters(new AllExceptionsFilter());

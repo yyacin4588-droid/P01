@@ -1,7 +1,21 @@
 import { Module } from '@nestjs/common';
 import { AuditController } from './audit/audit.controller.js';
 import { AuthController } from './auth/auth.controller.js';
+import { DecisionsController } from './collaboration/decisions.controller.js';
+import { MeetingsController } from './collaboration/meetings.controller.js';
+import { TasksController } from './collaboration/tasks.controller.js';
+import { DashboardController } from './dashboard/dashboard.controller.js';
 import { DepartmentsController } from './departments/departments.controller.js';
+import { DocumentsController } from './documents/documents.controller.js';
+import { ExportsController } from './exports/exports.controller.js';
+import { ExportsService } from './exports/exports.service.js';
+import { FilesController } from './documents/files.controller.js';
+import { FilesService } from './documents/files.service.js';
+import { ObservationsController } from './field/observations.controller.js';
+import { PhotosController } from './field/photos.controller.js';
+import { QualityChecksController } from './field/quality-checks.controller.js';
+import { SnagsController } from './field/snags.controller.js';
+import { SiteVisitsController } from './field/visits.controller.js';
 import { HealthController } from './health/health.controller.js';
 import { MeController } from './me/me.controller.js';
 import { MembersController } from './members/members.controller.js';
@@ -28,6 +42,19 @@ import { TenantsController } from './tenants/tenants.controller.js';
     PermissionsController,
     ProjectsController,
     ProjectStructureController,
+    DocumentsController,
+    FilesController,
+    SiteVisitsController,
+    ObservationsController,
+    SnagsController,
+    QualityChecksController,
+    PhotosController,
+    MeetingsController,
+    DecisionsController,
+    TasksController,
+    DashboardController,
+    ExportsController,
   ],
+  providers: [FilesService, ExportsService],
 })
 export class ApiModule {}
