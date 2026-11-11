@@ -4,13 +4,13 @@
 
 ## الاصطلاحات العامة
 
-| المصطلح          | التعريف                                                                                 |
-| ---------------- | --------------------------------------------------------------------------------------- |
-| `rate(n, d)`     | نسبة مئوية بمنزلتين عشريتين: `round((n / d) × 10000) / 100`، وتعود `0` إذا كان `d ≤ 0`. |
-| السجلات المحذوفة | كل الاستعلامات تستثني `deleted_at IS NOT NULL` (حذف ناعم) ما لم يُذكر خلاف ذلك.         |
-| النافذة الزمنية  | مؤشرات P2 لحظية (حتى وقت التوليد `generatedAt`)؛ لا نوافذ تراكمية بعد.                  |
-| النطاق           | مشروع واحد داخل شركة واحدة؛ يمر عبر `app.can_access_project()` وRLS.                    |
-| مصدر الحقيقة     | جداول P2: `documents`, `quality_checks`, `snags`, `lots`, `buildings`.                  |
+| المصطلح          | التعريف                                                                                                                                                                                                                           |
+| ---------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `rate(n, d)`     | نسبة مئوية بمنزلتين عشريتين: `round((n / d) × 10000) / 100`، وتعود `0` إذا كان `d ≤ 0`.                                                                                                                                           |
+| السجلات المحذوفة | كل الاستعلامات تستثني `deleted_at IS NOT NULL` (حذف ناعم) ما لم يُذكر خلاف ذلك.                                                                                                                                                   |
+| النافذة الزمنية  | مؤشرات P2/P3 لحظية (حتى وقت التوليد `generatedAt`)؛ الاستثناء الوحيد نافذة 30 يومًا لحركات المخزون في G08.                                                                                                                        |
+| النطاق           | مشروع واحد داخل شركة واحدة (G01 على مستوى الشركة)؛ يمر عبر `app.can_access_project()` وRLS.                                                                                                                                       |
+| مصدر الحقيقة     | جداول P2: `documents`, `quality_checks`, `snags`؛ جداول P3: `schedule_activities`, `contracts`, `work_certifications`, `progress_statements`, `payments`, `workforce_assignments`, `equipment`, `stock_items`, `stock_movements`. |
 
 ## G05 — لوحة القيادة للجودة (Menu 09)
 
@@ -75,18 +75,133 @@
 2. الوثيقة المؤرشفة (`archived`) تبقى ضمن `documentsTotal` لأن الحذف الناعم لم يحدث؛ إن أراد العميل استبعاد الأرشيف من العد الكلي فهو تغيير تعريف يحتاج قرارًا صريحًا.
 3. `plansApproved` يعدّ فقط الحالة `approved`؛ المخطط الذي كان معتمدًا ثم أصبح `superseded` لا يُحتسب معتمدًا، ويُحتسب في `plansObsolete`.
 
-## المجموعات الأخرى (G01–G04 وG07–G10)
+## G04 — لوحة قيادة الأشغال (Menu 08 / Menu 10)
 
-هذه المجموعات تعتمد بيانات لم تُنفذ بعد (مالية، تخطيط، موارد، BIM، AI) وتُستكمل تعريفاتها في مراحلها:
+الخدمة: `getFieldDashboard` في `packages/db/src/services/dashboard.ts`.
+المسار: `GET /api/v1/tenants/:tenantId/projects/:projectId/dashboard/field`.
+الصلاحية: `schedule:read` (تُعرض في لوحة المشروع لمالكي صلاحية الميدان).
 
-| المجموعة | المرحلة | الحالة                                                              |
-| -------- | ------- | ------------------------------------------------------------------- |
-| G01      | P3      | يعتمد على المشاريع والمالية والتخطيط؛ تُعرّف مع لوحة القيادة العامة |
-| G02/G03  | P2/P4   | مؤشرات المخططات جاهزة جزئيًا في G06؛ التخصصات والتصادمات في P4      |
-| G04      | P3      | يعتمد على أنشطة التخطيط وتقدم الأشغال                               |
-| G07/G08  | P3      | يعتمد على الكميات والكشوف والموارد                                  |
-| G09      | P5      | يعتمد على مخرجات AI والتوصيات                                       |
-| G10      | P4      | يعتمد على BIM و4D والتوأم الرقمي                                    |
+| #   | المؤشر (المفتاح)           | المعادلة / التعريف                                                                | الجدول والشرط                                                        |
+| --- | -------------------------- | --------------------------------------------------------------------------------- | -------------------------------------------------------------------- |
+| 31  | `physicalProgress`         | `Σ(progress × duration) / Σ(duration)` حيث `duration = end_date - start_date + 1` | `schedule_activities` غير المحذوفة و`status <> 'cancelled'`          |
+| 32  | `progressByBuilding`       | نفس المعادلة مجمعة بـ`building_id` مع `LEFT JOIN buildings`                       | يشمل المباني بلا أنشطة (تقدم 0)                                      |
+| 33  | `progressByFloor`          | نفس المعادلة مجمعة بـ`floor_id` مع `LEFT JOIN floors`                             | يشمل الطوابق بلا أنشطة                                               |
+| 34  | `progressByRoom`           | نفس المعادلة مجمعة بـ`room_id` مع `LEFT JOIN rooms`                               | يعتمد على `schedule_activities.room_id` (هجرة 0006)                  |
+| 35  | `progressByLot`            | نفس المعادلة مجمعة بـ`lot_id` مع `LEFT JOIN lots`                                 | يشمل حزم الأعمال بلا أنشطة                                           |
+| 36  | `activitiesInProgress`     | عدد الأنشطة الجارية                                                               | `status = 'in_progress'`                                             |
+| 37  | `activitiesStopped`        | عدد الأنشطة المتوقفة                                                              | `status = 'delayed'` (الحالة المرجعية للتوقف في تعداد P3)            |
+| 38  | `activitiesNotStarted`     | عدد الأنشطة لم تبدأ                                                               | `status = 'not_started'`                                             |
+| 39  | `activitiesCompleted`      | عدد الأنشطة المنتهية                                                              | `status = 'completed'`                                               |
+| 40  | `zonesRequiringInspection` | عدد المناطق التي تستوجب تفتيشًا                                                   | `count(distinct snags.zone_id)` حيث التحفظة غير مغلقة والمنطقة محددة |
+
+مؤشرات مساندة: `activitiesTotal` (كل الأنشطة غير الملغاة) و`generatedAt`.
+
+ملاحظات دقة:
+
+1. الوزن بالمدة الزمنية (وليس عدد الأنشطة) يمنع نشاطًا قصيرًا من تشويه التقدم الفيزيائي؛ مثال: 5 أيام عند 100% + 3 أيام عند 50% = `(500 + 150) / 8 = 81.25`.
+2. الأنشطة الملغاة (`cancelled`) تُستبعد من كل الحسابات، والأنشطة المحذوفة ناعمًا أيضًا.
+3. «أعمال متوقفة» تُفسَّر بـ`delayed` لأن تعداد P3 لا يحوي حالة `stopped` منفصلة؛ أي إضافة مستقبلية تتطلب تحديث هذا التعريف.
+4. الأنشطة غير المرتبطة بمبنى/طابق/محل/lot لا تظهر في التجميعات لكنها تدخل في `physicalProgress` العام.
+
+## G07 — لوحة القيادة المالية (Menu 12)
+
+الخدمة: `getFinanceDashboard` في `packages/db/src/services/dashboard.ts`.
+المسار: `GET /api/v1/tenants/:tenantId/projects/:projectId/dashboard/finance`.
+الصلاحية: `finance:read`.
+
+كل المبالغ تُحسب بعملة المشروع (`projects.currency`) وتُعاد كسلاسل `NUMERIC(18,4)`؛ الحساب الداخلي بوحدات `BigInt` بمقياس `10,000` لتفادي أخطاء الفاصلة العائمة.
+
+| #   | المؤشر (المفتاح)         | المعادلة / التعريف                                       | الجدول والشرط                                                     |
+| --- | ------------------------ | -------------------------------------------------------- | ----------------------------------------------------------------- |
+| 61  | `budget`                 | ميزانية المشروع الأولية                                  | `projects.budget`                                                 |
+| 62  | `committedAmount`        | مجموع مبالغ العقود السارية                               | `contracts` بعملة المشروع و`status NOT IN ('draft','terminated')` |
+| 63  | `executedAmount`         | مجموع شهادات الأشغال المعتمدة                            | `work_certifications.status = 'certified'`                        |
+| 64  | `paidAmount`             | مجموع الدفعات المكتملة                                   | `payments.status = 'completed'`                                   |
+| 65  | `statementsSubmitted`    | كشوف التقدم المودعة                                      | `progress_statements.status IN ('submitted','approved','paid')`   |
+| 66  | `certificationsVerified` | شهادات مراقَبة                                           | `work_certifications.status IN ('verified','certified')`          |
+| 67  | `certificationsPending`  | شهادات في الانتظار                                       | `work_certifications.status IN ('draft','submitted')`             |
+| 68  | `variance`               | الفارق المالي = `budget − committedAmount`               | يمكن أن يكون سالبًا (تجاوز الالتزامات)                            |
+| 69  | `forecastExpenses`       | توقعات المصاريف = `max(committedAmount, executedAmount)` | تقدير متحفظ أعلى الالتزام والمنفذ                                 |
+| 70  | `financialPosition`      | الوضعية المالية = `budget − executedAmount`              | يمكن أن تكون سالبة (تجاوز الميزانية)                              |
+
+مؤشر مساند: `certificationsRejected` (`status = 'rejected'`) و`currency` و`generatedAt`.
+
+ملاحظات دقة:
+
+1. الشهادة لا تزيد `executedAmount` إلا عند `certified`؛ حالات `verified` و`submitted` لا تُحتسب منفذة.
+2. الدفعات المعلقة/الملغاة لا تدخل `paidAmount`؛ الدفعة المكتملة فقط.
+3. العقود المسودة أو المفسوخة لا تُحتسب ضمن الالتزامات.
+4. تُستبعد كل السجلات المحذوفة ناعمًا، وتُفلتر كل الجداول بعملة المشروع لمنع خلط العملات.
+5. `variance` و`financialPosition` قد يكونان سالبين ويُعرضان بذلك بوضوح في الواجهة.
+
+## G08 — لوحة قيادة الموارد (Menu 15)
+
+الخدمة: `getResourcesDashboard` في `packages/db/src/services/dashboard.ts`.
+المسار: `GET /api/v1/tenants/:tenantId/projects/:projectId/dashboard/resources`.
+الصلاحية: `resource:read`.
+
+| #   | المؤشر (المفتاح)      | المعادلة / التعريف                                      | الجدول والشرط                                                              |
+| --- | --------------------- | ------------------------------------------------------- | -------------------------------------------------------------------------- |
+| 71  | `workforcePresent`    | مجموع العدد الحاضر = `Σ headcount`                      | `workforce_assignments.status = 'active'` و`start_date ≤ today ≤ end_date` |
+| 72  | `workforceExpected`   | العدد المتوقع خلال 7 أيام = `Σ headcount`               | `status = 'planned'` و`start_date ≤ today + 7`                             |
+| 73  | `companiesMobilized`  | عدد الشركات المعبأة = `count(distinct stakeholder_id)`  | `workforce_assignments` حيث `stakeholder_id` محدد                          |
+| 74  | `equipmentTotal`      | عدد المعدات الكلي                                       | `equipment` غير المحذوفة                                                   |
+| 75  | `equipmentAvailable`  | المعدات المتاحة                                         | `equipment.status = 'available'`                                           |
+| 75أ | `equipmentReadiness`  | جاهزية المعدات = `rate(equipmentReady, equipmentTotal)` | `equipmentReady` = الحالة `available` أو `in_use`                          |
+| 76  | `deliveriesIncoming`  | توريدات واردة = عدد حركات الإدخال                       | `stock_movements.type = 'in'` خلال 30 يومًا الماضية                        |
+| 77  | `deliveriesExpected`  | توريدات متوقعة = عدد بنود المخزون تحت الحد الأدنى       | `stock_items.quantity < min_quantity`                                      |
+| 78  | `materialsMissing`    | مواد ناقصة = عدد بنود المخزون بكمية صفر                 | `stock_items.quantity = 0`                                                 |
+| 79  | `teamProductivity`    | مردودية الفرق = متوسط التقدم المرجح بالمدة              | نفس معادلة `physicalProgress` على `schedule_activities`                    |
+| 80  | `futureResourceNeeds` | احتياجات الموارد المستقبلية = `Σ headcount`             | `status = 'planned'` و`start_date > today + 7`                             |
+
+ملاحظات دقة:
+
+1. «توريدات متوقعة» فُسِّرت كمخزون تحت الحد الأدنى (إشارة إعادة توريد) لعدم وجود جدول أوامر شراء بعد؛ عند إضافة أوامر الشراء في مرحلة لاحقة يتغير التعريف ويُوثق.
+2. العمالة «الحاضرة» تشترط تاريخ بداية ≤ اليوم وتاريخ نهاية فارغًا أو ≥ اليوم؛ التكليفات المنتهية لا تُحتسب.
+3. «مردودية الفرق» مؤشر تقدم وليس إنتاجية فعلية (لا تُقاس ساعات العمل بعد)؛ يُعاد تسميته إذا أُضيف تتبع الساعات.
+4. `equipmentReadiness` يعتبر المعدة «جاهزة» إذا كانت متاحة أو قيد الاستخدام، لأن المستخدمة فعليًا في الموقع جاهزة تشغيليًا.
+
+## G01 — لوحة القيادة العامة (على مستوى الشركة)
+
+الخدمة: `getGeneralDashboard` في `packages/db/src/services/dashboard.ts`.
+المسار: `GET /api/v1/tenants/:tenantId/dashboard/general`.
+الصلاحية: `project:read` (مع `project:read_all` لرؤية كل مشاريع الشركة؛ وإلا تُقيَّد بالعضويات عبر RLS).
+
+| #   | المؤشر (المفتاح)      | المعادلة / التعريف                                                                       | الجدول والشرط                                                                                         |
+| --- | --------------------- | ---------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------- |
+| 1   | —                     | نظرة عامة على المشاريع تُعرض في صفحة المشاريع (شبكة/بطاقات)                              | `projects`                                                                                            |
+| 2   | `activeProjects`      | المشاريع النشطة                                                                          | `projects.status = 'execution'`                                                                       |
+| 3   | `suspendedProjects`   | المشاريع المعلقة                                                                         | `projects.status = 'suspended'`                                                                       |
+| 4   | `completedProjects`   | المشاريع المنجزة/المغلقة                                                                 | `projects.status IN ('completed','closed')`                                                           |
+| 5   | `averageProgress`     | متوسط التقدم المرجح بالمدة عبر كل مشاريع الشركة                                          | نفس معادلة G04 على `schedule_activities` مع ربط `projects`                                            |
+| 6   | `financialByCurrency` | الوضعية المالية الإجمالية لكل عملة: `budget`, `executed`, `position = budget − executed` | `projects` + `work_certifications` المعتمدة، مجمعة بالعملة                                            |
+| 7   | `lateProjects`        | المشاريع المتأخرة                                                                        | `planned_end_date < now()` و`status NOT IN ('completed','closed')`                                    |
+| 8   | `stakeholdersCount`   | عدد الشركات المشاركة = `count(distinct contracts.stakeholder_id)`                        | `contracts` غير المحذوفة                                                                              |
+| 9   | `openSnags`           | التحفظات المفتوحة                                                                        | `snags.status <> 'closed'`                                                                            |
+| 10  | `performanceIndex`    | المؤشر العام للأداء المركب (0–100)                                                       | `round(0.4 × averageProgress + 0.2 × deadlineHealth + 0.2 × snagClosureRate + 0.2 × financialHealth)` |
+
+تعريفات مساندة:
+
+- `projectsTotal`: كل المشاريع غير المحذوفة.
+- `snagClosureRate` = `rate(snagsClosed, snagsTotal)` على مستوى الشركة.
+- `deadlineHealth` = `rate(projectsTotal − lateProjects, projectsTotal)`، وتعود `100` إذا لم توجد مشاريع.
+- `financialHealth`: إذا كان `budgetTotal = 0` تعود `100`؛ وإلا فالتجاوز = `executedTotal − budgetTotal`، و`financialHealth = max(0, 100 − round(overrun × 100 / budgetTotal))` عند التجاوز، و`100` عند عدم التجاوز.
+- `generatedAt`: طابع UTC.
+
+ملاحظات دقة:
+
+1. المؤشر المركب 10 يطابق القسم 10 من `AGENTS.md` بوزن 40% للتقدم و20% لكل من الآجال والتحفظات والمالية؛ أي تغيير يتطلب تحديث هذا الملف والاختبارات.
+2. تجميع المالية يحافظ على فصل العملات: لا تُجمع MAD مع EUR في رقم واحد؛ يُعرض لكل عملة سطر مستقل، ويُستخدم مجموع الوحدات لأغراض حساب الصحة المالية فقط بعد تحويل ضمني — وهذا القيد موثق كقرار مؤقت في `PROGRESS.md`.
+3. `financialHealth` يقارن المنفذ بالميزانية على مستوى الشركة، وليس الملتزم به؛ تجاوز الالتزامات يظهر في G07 لكل مشروع.
+4. RLS تضمن أن المشاريع التي لا يملك المستخدم صلاحية `project:read_all` لها لا تدخل التجميع أصلًا (عبر `app.can_access_project`).
+
+## المجموعات الأخرى (G02–G03 وG09–G10)
+
+| المجموعة | المرحلة | الحالة                                                         |
+| -------- | ------- | -------------------------------------------------------------- |
+| G02/G03  | P2/P4   | مؤشرات المخططات جاهزة جزئيًا في G06؛ التخصصات والتصادمات في P4 |
+| G09      | P5      | يعتمد على مخرجات AI والتوصيات                                  |
+| G10      | P4      | يعتمد على BIM و4D والتوأم الرقمي                               |
 
 ## قواعد التحديث
 

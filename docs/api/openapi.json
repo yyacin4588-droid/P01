@@ -1754,6 +1754,86 @@
         ]
       }
     },
+    "/api/v1/tenants/{tenantId}/projects/{projectId}/dashboard/field": {
+      "get": {
+        "operationId": "DashboardController_field",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "G04 site dashboard indicators",
+        "tags": [
+          "dashboards"
+        ]
+      }
+    },
+    "/api/v1/tenants/{tenantId}/projects/{projectId}/dashboard/finance": {
+      "get": {
+        "operationId": "DashboardController_finance",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "G07 financial dashboard indicators",
+        "tags": [
+          "dashboards"
+        ]
+      }
+    },
+    "/api/v1/tenants/{tenantId}/projects/{projectId}/dashboard/resources": {
+      "get": {
+        "operationId": "DashboardController_resources",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "G08 resources dashboard indicators",
+        "tags": [
+          "dashboards"
+        ]
+      }
+    },
+    "/api/v1/tenants/{tenantId}/dashboard/general": {
+      "get": {
+        "operationId": "GeneralDashboardController_general",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "G01 general management dashboard indicators",
+        "tags": [
+          "dashboards"
+        ]
+      }
+    },
     "/api/v1/tenants/{tenantId}/projects/{projectId}/exports/documents": {
       "get": {
         "operationId": "ExportsController_documents",
@@ -1831,6 +1911,988 @@
         "summary": "Export project tasks as Excel or PDF",
         "tags": [
           "exports"
+        ]
+      }
+    },
+    "/api/v1/tenants/{tenantId}/stakeholders": {
+      "get": {
+        "operationId": "StakeholdersController_list",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "List companies and project partners",
+        "tags": [
+          "stakeholders"
+        ]
+      },
+      "post": {
+        "operationId": "StakeholdersController_create",
+        "parameters": [],
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Register a company or partner",
+        "tags": [
+          "stakeholders"
+        ]
+      }
+    },
+    "/api/v1/tenants/{tenantId}/stakeholders/{stakeholderId}": {
+      "get": {
+        "operationId": "StakeholdersController_get",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Get a company or partner",
+        "tags": [
+          "stakeholders"
+        ]
+      },
+      "patch": {
+        "operationId": "StakeholdersController_update",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Update a company or partner",
+        "tags": [
+          "stakeholders"
+        ]
+      }
+    },
+    "/api/v1/tenants/{tenantId}/projects/{projectId}/contracts": {
+      "get": {
+        "operationId": "ContractsController_list",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "List project contracts",
+        "tags": [
+          "contracts"
+        ]
+      },
+      "post": {
+        "operationId": "ContractsController_create",
+        "parameters": [],
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Create a project contract",
+        "tags": [
+          "contracts"
+        ]
+      }
+    },
+    "/api/v1/tenants/{tenantId}/projects/{projectId}/contracts/{contractId}": {
+      "get": {
+        "operationId": "ContractsController_get",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Get a project contract",
+        "tags": [
+          "contracts"
+        ]
+      },
+      "patch": {
+        "operationId": "ContractsController_update",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Update a project contract",
+        "tags": [
+          "contracts"
+        ]
+      }
+    },
+    "/api/v1/tenants/{tenantId}/projects/{projectId}/schedule/activities": {
+      "get": {
+        "operationId": "ScheduleController_listActivities",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "List schedule activities",
+        "tags": [
+          "planning"
+        ]
+      },
+      "post": {
+        "operationId": "ScheduleController_createActivity",
+        "parameters": [],
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Create a schedule activity",
+        "tags": [
+          "planning"
+        ]
+      }
+    },
+    "/api/v1/tenants/{tenantId}/projects/{projectId}/schedule/activities/{activityId}": {
+      "get": {
+        "operationId": "ScheduleController_getActivity",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Get a schedule activity",
+        "tags": [
+          "planning"
+        ]
+      },
+      "patch": {
+        "operationId": "ScheduleController_updateActivity",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Update a schedule activity",
+        "tags": [
+          "planning"
+        ]
+      }
+    },
+    "/api/v1/tenants/{tenantId}/projects/{projectId}/schedule/dependencies": {
+      "get": {
+        "operationId": "ScheduleController_listDependencies",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "List schedule dependencies",
+        "tags": [
+          "planning"
+        ]
+      },
+      "post": {
+        "operationId": "ScheduleController_createDependency",
+        "parameters": [],
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Create a schedule dependency",
+        "tags": [
+          "planning"
+        ]
+      }
+    },
+    "/api/v1/tenants/{tenantId}/projects/{projectId}/schedule/dependencies/{dependencyId}": {
+      "delete": {
+        "operationId": "ScheduleController_deleteDependency",
+        "parameters": [],
+        "responses": {
+          "204": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Delete a schedule dependency",
+        "tags": [
+          "planning"
+        ]
+      }
+    },
+    "/api/v1/tenants/{tenantId}/projects/{projectId}/schedule/critical-path": {
+      "get": {
+        "operationId": "ScheduleController_criticalPath",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Compute the critical path",
+        "tags": [
+          "planning"
+        ]
+      }
+    },
+    "/api/v1/tenants/{tenantId}/projects/{projectId}/quantities": {
+      "get": {
+        "operationId": "QuantitiesController_list",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "List the quantity ledger",
+        "tags": [
+          "quantities"
+        ]
+      },
+      "post": {
+        "operationId": "QuantitiesController_create",
+        "parameters": [],
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Create a quantity line",
+        "tags": [
+          "quantities"
+        ]
+      }
+    },
+    "/api/v1/tenants/{tenantId}/projects/{projectId}/quantities/{quantityId}": {
+      "patch": {
+        "operationId": "QuantitiesController_update",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Update a quantity line",
+        "tags": [
+          "quantities"
+        ]
+      }
+    },
+    "/api/v1/tenants/{tenantId}/projects/{projectId}/certifications": {
+      "get": {
+        "operationId": "CertificationsController_list",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "List work certifications",
+        "tags": [
+          "certifications"
+        ]
+      },
+      "post": {
+        "operationId": "CertificationsController_create",
+        "parameters": [],
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Create a work certification",
+        "tags": [
+          "certifications"
+        ]
+      }
+    },
+    "/api/v1/tenants/{tenantId}/projects/{projectId}/certifications/{certificationId}": {
+      "get": {
+        "operationId": "CertificationsController_get",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Get a work certification",
+        "tags": [
+          "certifications"
+        ]
+      },
+      "patch": {
+        "operationId": "CertificationsController_update",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Update a draft work certification",
+        "tags": [
+          "certifications"
+        ]
+      }
+    },
+    "/api/v1/tenants/{tenantId}/projects/{projectId}/certifications/{certificationId}/transition": {
+      "post": {
+        "operationId": "CertificationsController_transition",
+        "parameters": [],
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Submit, verify, reject or certify a work certification",
+        "tags": [
+          "certifications"
+        ]
+      }
+    },
+    "/api/v1/tenants/{tenantId}/projects/{projectId}/statements": {
+      "get": {
+        "operationId": "StatementsController_list",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "List progress statements",
+        "tags": [
+          "statements"
+        ]
+      },
+      "post": {
+        "operationId": "StatementsController_create",
+        "parameters": [],
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Create a progress statement from verified certifications",
+        "tags": [
+          "statements"
+        ]
+      }
+    },
+    "/api/v1/tenants/{tenantId}/projects/{projectId}/statements/{statementId}/transition": {
+      "post": {
+        "operationId": "StatementsController_transition",
+        "parameters": [],
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Submit, approve, pay or reject a progress statement",
+        "tags": [
+          "statements"
+        ]
+      }
+    },
+    "/api/v1/tenants/{tenantId}/projects/{projectId}/invoices": {
+      "get": {
+        "operationId": "InvoicesController_list",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "List project invoices",
+        "tags": [
+          "invoices"
+        ]
+      },
+      "post": {
+        "operationId": "InvoicesController_create",
+        "parameters": [],
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Create a project invoice",
+        "tags": [
+          "invoices"
+        ]
+      }
+    },
+    "/api/v1/tenants/{tenantId}/projects/{projectId}/invoices/{invoiceId}": {
+      "patch": {
+        "operationId": "InvoicesController_update",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Update a project invoice",
+        "tags": [
+          "invoices"
+        ]
+      }
+    },
+    "/api/v1/tenants/{tenantId}/projects/{projectId}/payments": {
+      "get": {
+        "operationId": "PaymentsController_list",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "List project payments",
+        "tags": [
+          "payments"
+        ]
+      },
+      "post": {
+        "operationId": "PaymentsController_create",
+        "parameters": [],
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Record a payment against an invoice",
+        "tags": [
+          "payments"
+        ]
+      }
+    },
+    "/api/v1/tenants/{tenantId}/projects/{projectId}/retentions": {
+      "get": {
+        "operationId": "RetentionsController_list",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "List retentions held on progress statements",
+        "tags": [
+          "retentions"
+        ]
+      }
+    },
+    "/api/v1/tenants/{tenantId}/projects/{projectId}/retentions/{retentionId}/release": {
+      "post": {
+        "operationId": "RetentionsController_release",
+        "parameters": [],
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Release a held retention",
+        "tags": [
+          "retentions"
+        ]
+      }
+    },
+    "/api/v1/tenants/{tenantId}/projects/{projectId}/penalties": {
+      "get": {
+        "operationId": "PenaltiesController_list",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "List contractual penalties",
+        "tags": [
+          "penalties"
+        ]
+      },
+      "post": {
+        "operationId": "PenaltiesController_create",
+        "parameters": [],
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Record a contractual penalty",
+        "tags": [
+          "penalties"
+        ]
+      }
+    },
+    "/api/v1/tenants/{tenantId}/projects/{projectId}/penalties/{penaltyId}": {
+      "patch": {
+        "operationId": "PenaltiesController_update",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Update a contractual penalty",
+        "tags": [
+          "penalties"
+        ]
+      }
+    },
+    "/api/v1/tenants/{tenantId}/projects/{projectId}/materials": {
+      "get": {
+        "operationId": "MaterialsController_list",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "List the project material catalogue",
+        "tags": [
+          "materials"
+        ]
+      },
+      "post": {
+        "operationId": "MaterialsController_create",
+        "parameters": [],
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Create a material",
+        "tags": [
+          "materials"
+        ]
+      }
+    },
+    "/api/v1/tenants/{tenantId}/projects/{projectId}/materials/{materialId}": {
+      "patch": {
+        "operationId": "MaterialsController_update",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Update a material",
+        "tags": [
+          "materials"
+        ]
+      }
+    },
+    "/api/v1/tenants/{tenantId}/projects/{projectId}/stock-items": {
+      "get": {
+        "operationId": "StockController_list",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "List project stock items",
+        "tags": [
+          "stock"
+        ]
+      },
+      "post": {
+        "operationId": "StockController_create",
+        "parameters": [],
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Create a stock item",
+        "tags": [
+          "stock"
+        ]
+      }
+    },
+    "/api/v1/tenants/{tenantId}/projects/{projectId}/stock-items/{stockItemId}": {
+      "patch": {
+        "operationId": "StockController_update",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Update a stock item",
+        "tags": [
+          "stock"
+        ]
+      }
+    },
+    "/api/v1/tenants/{tenantId}/projects/{projectId}/stock-items/{stockItemId}/movements": {
+      "get": {
+        "operationId": "StockController_listMovements",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "List stock movements",
+        "tags": [
+          "stock"
+        ]
+      },
+      "post": {
+        "operationId": "StockController_createMovement",
+        "parameters": [],
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Record a stock movement and update the balance",
+        "tags": [
+          "stock"
+        ]
+      }
+    },
+    "/api/v1/tenants/{tenantId}/projects/{projectId}/equipment": {
+      "get": {
+        "operationId": "EquipmentController_list",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "List project equipment",
+        "tags": [
+          "equipment"
+        ]
+      },
+      "post": {
+        "operationId": "EquipmentController_create",
+        "parameters": [],
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Create project equipment",
+        "tags": [
+          "equipment"
+        ]
+      }
+    },
+    "/api/v1/tenants/{tenantId}/projects/{projectId}/equipment/{equipmentId}": {
+      "patch": {
+        "operationId": "EquipmentController_update",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Update project equipment",
+        "tags": [
+          "equipment"
+        ]
+      }
+    },
+    "/api/v1/tenants/{tenantId}/projects/{projectId}/workforce": {
+      "get": {
+        "operationId": "WorkforceController_list",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "List workforce assignments",
+        "tags": [
+          "workforce"
+        ]
+      },
+      "post": {
+        "operationId": "WorkforceController_create",
+        "parameters": [],
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Create a workforce assignment",
+        "tags": [
+          "workforce"
+        ]
+      }
+    },
+    "/api/v1/tenants/{tenantId}/projects/{projectId}/workforce/{workforceId}": {
+      "patch": {
+        "operationId": "WorkforceController_update",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Update a workforce assignment",
+        "tags": [
+          "workforce"
         ]
       }
     }
