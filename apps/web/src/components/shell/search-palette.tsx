@@ -5,7 +5,7 @@ import { useTranslations } from 'next-intl';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Badge, Dialog, DialogContent, DialogDescription, DialogTitle, cn } from '@p01/ui';
 import { useRouter } from '@/i18n/navigation';
-import { hasPermission } from '@/lib/permissions';
+import { hasAnyPermission } from '@/lib/permissions';
 import { NAV_ITEMS, projectPath, tenantPath } from '@/lib/nav';
 import { useProjectDirectory } from '@/lib/queries';
 import { useWorkspace } from '@/components/workspace/workspace-context';
@@ -69,7 +69,7 @@ export function SearchPalette({
 
     const pages: SearchResult[] = NAV_ITEMS.filter(
       (item) =>
-        hasPermission(permissions, item.permission) &&
+        hasAnyPermission(permissions, item.permissions) &&
         itemsT(item.key).toLowerCase().includes(normalized),
     )
       .slice(0, 8)

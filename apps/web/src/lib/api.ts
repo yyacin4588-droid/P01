@@ -80,20 +80,7 @@ export async function apiFetch<T>(path: string, init: RequestInit = {}): Promise
   }
 
   if (!response.ok) {
-    let body: unknown;
-    try {
-      body = await response.json();
-    } catch {
-      body = null;
-    }
-    if (isErrorEnvelope(body)) {
-      throw new ApiError(body.error.code, body.error.message, response.status, body.error.details);
-    }
-    throw new ApiError(
-      response.status >= 500 ? 'INTERNAL_ERROR' : 'REQUEST_FAILED',
-      `Request failed with status ${response.status}`,
-      response.status,
-    );
+    throw await apiErrorFromResponse(response);
   }
 
   if (response.status === 204) {
@@ -101,6 +88,64 @@ export async function apiFetch<T>(path: string, init: RequestInit = {}): Promise
   }
 
   return (await response.json()) as T;
+}
+
+export interface ApiDownload {
+  readonly blob: Blob;
+  readonly filename: string;
+}
+
+function filenameFromDisposition(value: string | null): string | null {
+  if (!value) {
+    return null;
+  }
+  const match = /filename\*?=(?:UTF-8'')?"?([^";]+)"?/i.exec(value);
+  if (!match?.[1]) {
+    return null;
+  }
+  try {
+    return decodeURIComponent(match[1]);
+  } catch {
+    return match[1];
+  }
+}
+
+export async function apiDownload(path: string): Promise<ApiDownload> {
+  let response: Response;
+  try {
+    response = await fetch(`${API_URL}${path}`, {
+      credentials: 'include',
+      headers: { Accept: '*/*' },
+    });
+  } catch {
+    throw new ApiError('NETWORK_ERROR', 'Network request failed', 0);
+  }
+
+  if (!response.ok) {
+    throw await apiErrorFromResponse(response);
+  }
+
+  return {
+    blob: await response.blob(),
+    filename: filenameFromDisposition(response.headers.get('content-disposition')) ?? 'export',
+  };
+}
+
+async function apiErrorFromResponse(response: Response): Promise<ApiError> {
+  let body: unknown;
+  try {
+    body = await response.json();
+  } catch {
+    body = null;
+  }
+  if (isErrorEnvelope(body)) {
+    return new ApiError(body.error.code, body.error.message, response.status, body.error.details);
+  }
+  return new ApiError(
+    response.status >= 500 ? 'INTERNAL_ERROR' : 'REQUEST_FAILED',
+    `Request failed with status ${response.status}`,
+    response.status,
+  );
 }
 
 export function isAuthError(error: unknown): boolean {

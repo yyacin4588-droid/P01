@@ -27,7 +27,7 @@ export interface NavItemDefinition {
   readonly phase: NavPhase;
   readonly scope: 'tenant' | 'project';
   readonly segment: string;
-  readonly permission: string;
+  readonly permissions: readonly string[];
   readonly implemented: boolean;
 }
 
@@ -41,7 +41,7 @@ export const NAV_ITEMS: readonly NavItemDefinition[] = [
     phase: 'P1',
     scope: 'project',
     segment: 'dashboard',
-    permission: 'project:read',
+    permissions: ['project:read'],
     implemented: true,
   },
   {
@@ -51,7 +51,7 @@ export const NAV_ITEMS: readonly NavItemDefinition[] = [
     phase: 'P1',
     scope: 'tenant',
     segment: 'projects',
-    permission: 'project:read',
+    permissions: ['project:read'],
     implemented: true,
   },
   {
@@ -61,8 +61,8 @@ export const NAV_ITEMS: readonly NavItemDefinition[] = [
     phase: 'P2',
     scope: 'project',
     segment: 'visits',
-    permission: 'project:read',
-    implemented: false,
+    permissions: ['site_visit:read'],
+    implemented: true,
   },
   {
     key: 'observations',
@@ -71,8 +71,8 @@ export const NAV_ITEMS: readonly NavItemDefinition[] = [
     phase: 'P2',
     scope: 'project',
     segment: 'observations',
-    permission: 'project:read',
-    implemented: false,
+    permissions: ['observation:read', 'snag:read'],
+    implemented: true,
   },
   {
     key: 'reports',
@@ -81,8 +81,8 @@ export const NAV_ITEMS: readonly NavItemDefinition[] = [
     phase: 'P2',
     scope: 'project',
     segment: 'reports',
-    permission: 'project:read',
-    implemented: false,
+    permissions: ['document:read'],
+    implemented: true,
   },
   {
     key: 'documents',
@@ -91,8 +91,8 @@ export const NAV_ITEMS: readonly NavItemDefinition[] = [
     phase: 'P2',
     scope: 'project',
     segment: 'documents',
-    permission: 'project:read',
-    implemented: false,
+    permissions: ['document:read'],
+    implemented: true,
   },
   {
     key: 'planning',
@@ -101,7 +101,7 @@ export const NAV_ITEMS: readonly NavItemDefinition[] = [
     phase: 'P3',
     scope: 'project',
     segment: 'planning',
-    permission: 'project:read',
+    permissions: ['project:read'],
     implemented: false,
   },
   {
@@ -111,7 +111,7 @@ export const NAV_ITEMS: readonly NavItemDefinition[] = [
     phase: 'P3',
     scope: 'project',
     segment: 'quantities',
-    permission: 'project:read',
+    permissions: ['project:read'],
     implemented: false,
   },
   {
@@ -121,8 +121,8 @@ export const NAV_ITEMS: readonly NavItemDefinition[] = [
     phase: 'P2',
     scope: 'project',
     segment: 'quality',
-    permission: 'project:read',
-    implemented: false,
+    permissions: ['quality_check:read'],
+    implemented: true,
   },
   {
     key: 'meetings',
@@ -131,8 +131,8 @@ export const NAV_ITEMS: readonly NavItemDefinition[] = [
     phase: 'P2',
     scope: 'project',
     segment: 'meetings',
-    permission: 'project:read',
-    implemented: false,
+    permissions: ['meeting:read', 'task:read'],
+    implemented: true,
   },
   {
     key: 'assistant',
@@ -141,7 +141,7 @@ export const NAV_ITEMS: readonly NavItemDefinition[] = [
     phase: 'P5',
     scope: 'project',
     segment: 'assistant',
-    permission: 'project:read',
+    permissions: ['project:read'],
     implemented: false,
   },
   {
@@ -151,7 +151,7 @@ export const NAV_ITEMS: readonly NavItemDefinition[] = [
     phase: 'P6',
     scope: 'project',
     segment: 'library',
-    permission: 'project:read',
+    permissions: ['project:read'],
     implemented: false,
   },
   {
@@ -161,7 +161,7 @@ export const NAV_ITEMS: readonly NavItemDefinition[] = [
     phase: 'P4',
     scope: 'project',
     segment: 'bim',
-    permission: 'project:read',
+    permissions: ['project:read'],
     implemented: false,
   },
   {
@@ -171,7 +171,7 @@ export const NAV_ITEMS: readonly NavItemDefinition[] = [
     phase: 'P6',
     scope: 'project',
     segment: 'reception',
-    permission: 'project:read',
+    permissions: ['project:read'],
     implemented: false,
   },
   {
@@ -181,7 +181,7 @@ export const NAV_ITEMS: readonly NavItemDefinition[] = [
     phase: 'P1',
     scope: 'project',
     segment: 'settings',
-    permission: 'project:read',
+    permissions: ['project:read'],
     implemented: true,
   },
 ];

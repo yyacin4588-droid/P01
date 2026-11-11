@@ -3,19 +3,40 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import type {
   addProjectMemberSchema,
+  archiveDocumentSchema,
   createBuildingSchema,
+  createDecisionSchema,
+  createDecisionTaskSchema,
+  createDocumentSchema,
+  createDocumentVersionSchema,
+  createDocumentVisaSchema,
   createFloorSchema,
   createLotSchema,
+  createMeetingSchema,
+  createObservationSchema,
+  createPhotoSchema,
   createProjectSchema,
+  createQualityCheckSchema,
   createRoomSchema,
+  createSiteVisitSchema,
+  createSnagSchema,
+  createTaskSchema,
   createTenantSchema,
   createZoneSchema,
   updateBuildingSchema,
+  updateDecisionSchema,
+  updateDocumentSchema,
   updateFloorSchema,
   updateLotSchema,
+  updateMeetingSchema,
+  updateObservationSchema,
   updateProjectMemberSchema,
   updateProjectSchema,
+  updateQualityCheckSchema,
   updateRoomSchema,
+  updateSiteVisitSchema,
+  updateSnagSchema,
+  updateTaskSchema,
   updateZoneSchema,
 } from '@p01/schemas';
 import type { z } from 'zod';
@@ -24,16 +45,27 @@ import { queryKeys } from './query-keys';
 import type {
   ArchivedResponse,
   Building,
+  DecisionRecord,
+  DocumentRecord,
+  DocumentVersionRecord,
+  DocumentVisaRecord,
   Floor,
   Lot,
+  MeetingRecord,
   NotificationPage,
   NotificationRecord,
+  ObservationRecord,
+  PhotoRecord,
   ProjectMember,
   ProjectMembersResponse,
   ProjectResponse,
   ProjectStructureResponse,
+  QualityCheckRecord,
   RemovedResponse,
   Room,
+  SiteVisitRecord,
+  SnagRecord,
+  TaskRecord,
   TenantCreateResponse,
   Zone,
 } from './types';
@@ -358,3 +390,460 @@ export function useMarkAllNotificationsRead(tenantId: string | undefined) {
 
 export type ProjectStructureQueryData = ProjectStructureResponse;
 export type ProjectMembersQueryData = ProjectMembersResponse;
+
+function documentsPrefix(tenantId: string | undefined, projectId: string) {
+  return ['documents', tenantId ?? 'none', projectId] as const;
+}
+
+async function invalidateDocuments(
+  queryClient: ReturnType<typeof useQueryClient>,
+  tenantId: string | undefined,
+  projectId: string,
+  documentId?: string,
+) {
+  await queryClient.invalidateQueries({ queryKey: documentsPrefix(tenantId, projectId) });
+  await queryClient.invalidateQueries({
+    queryKey: queryKeys.documentDashboard(tenantId ?? 'none', projectId),
+  });
+  if (documentId) {
+    await queryClient.invalidateQueries({
+      queryKey: queryKeys.document(tenantId ?? 'none', projectId, documentId),
+    });
+  }
+}
+
+export function useCreateDocument(tenantId: string | undefined, projectId: string) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (input: Input<typeof createDocumentSchema>) =>
+      apiFetch<{ document: DocumentRecord }>(
+        `/api/v1/tenants/${tenantId}/projects/${projectId}/documents`,
+        { method: 'POST', body: JSON.stringify(input) },
+      ),
+    onSuccess: async () => {
+      await invalidateDocuments(queryClient, tenantId, projectId);
+    },
+  });
+}
+
+export function useUpdateDocument(
+  tenantId: string | undefined,
+  projectId: string,
+  documentId: string,
+) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (input: Input<typeof updateDocumentSchema>) =>
+      apiFetch<{ document: DocumentRecord }>(
+        `/api/v1/tenants/${tenantId}/projects/${projectId}/documents/${documentId}`,
+        { method: 'PATCH', body: JSON.stringify(input) },
+      ),
+    onSuccess: async () => {
+      await invalidateDocuments(queryClient, tenantId, projectId, documentId);
+    },
+  });
+}
+
+export function useArchiveDocument(tenantId: string | undefined, projectId: string) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({
+      documentId,
+      input,
+    }: {
+      documentId: string;
+      input: Input<typeof archiveDocumentSchema>;
+    }) =>
+      apiFetch<{ document: DocumentRecord }>(
+        `/api/v1/tenants/${tenantId}/projects/${projectId}/documents/${documentId}`,
+        { method: 'DELETE', body: JSON.stringify(input) },
+      ),
+    onSuccess: async (_data, variables) => {
+      await invalidateDocuments(queryClient, tenantId, projectId, variables.documentId);
+    },
+  });
+}
+
+export function useCreateDocumentVersion(
+  tenantId: string | undefined,
+  projectId: string,
+  documentId: string,
+) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (input: Input<typeof createDocumentVersionSchema>) =>
+      apiFetch<{ version: DocumentVersionRecord }>(
+        `/api/v1/tenants/${tenantId}/projects/${projectId}/documents/${documentId}/versions`,
+        { method: 'POST', body: JSON.stringify(input) },
+      ),
+    onSuccess: async () => {
+      await invalidateDocuments(queryClient, tenantId, projectId, documentId);
+    },
+  });
+}
+
+export function useCreateDocumentVisa(
+  tenantId: string | undefined,
+  projectId: string,
+  documentId: string,
+) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (input: Input<typeof createDocumentVisaSchema>) =>
+      apiFetch<{ visa: DocumentVisaRecord }>(
+        `/api/v1/tenants/${tenantId}/projects/${projectId}/documents/${documentId}/visas`,
+        { method: 'POST', body: JSON.stringify(input) },
+      ),
+    onSuccess: async () => {
+      await invalidateDocuments(queryClient, tenantId, projectId, documentId);
+    },
+  });
+}
+
+export function useCreateSiteVisit(tenantId: string | undefined, projectId: string) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (input: Input<typeof createSiteVisitSchema>) =>
+      apiFetch<{ visit: SiteVisitRecord }>(
+        `/api/v1/tenants/${tenantId}/projects/${projectId}/visits`,
+        { method: 'POST', body: JSON.stringify(input) },
+      ),
+    onSuccess: async () => {
+      await queryClient.invalidateQueries({ queryKey: ['visits', tenantId ?? 'none', projectId] });
+    },
+  });
+}
+
+export function useUpdateSiteVisit(tenantId: string | undefined, projectId: string) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({
+      visitId,
+      input,
+    }: {
+      visitId: string;
+      input: Input<typeof updateSiteVisitSchema>;
+    }) =>
+      apiFetch<{ visit: SiteVisitRecord }>(
+        `/api/v1/tenants/${tenantId}/projects/${projectId}/visits/${visitId}`,
+        { method: 'PATCH', body: JSON.stringify(input) },
+      ),
+    onSuccess: async () => {
+      await queryClient.invalidateQueries({ queryKey: ['visits', tenantId ?? 'none', projectId] });
+    },
+  });
+}
+
+export function useCreateObservation(tenantId: string | undefined, projectId: string) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (input: Input<typeof createObservationSchema>) =>
+      apiFetch<{ observation: ObservationRecord }>(
+        `/api/v1/tenants/${tenantId}/projects/${projectId}/observations`,
+        { method: 'POST', body: JSON.stringify(input) },
+      ),
+    onSuccess: async () => {
+      await queryClient.invalidateQueries({
+        queryKey: ['observations', tenantId ?? 'none', projectId],
+      });
+    },
+  });
+}
+
+export function useUpdateObservation(tenantId: string | undefined, projectId: string) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({
+      observationId,
+      input,
+    }: {
+      observationId: string;
+      input: Input<typeof updateObservationSchema>;
+    }) =>
+      apiFetch<{ observation: ObservationRecord }>(
+        `/api/v1/tenants/${tenantId}/projects/${projectId}/observations/${observationId}`,
+        { method: 'PATCH', body: JSON.stringify(input) },
+      ),
+    onSuccess: async () => {
+      await queryClient.invalidateQueries({
+        queryKey: ['observations', tenantId ?? 'none', projectId],
+      });
+    },
+  });
+}
+
+export function useCreateSnag(tenantId: string | undefined, projectId: string) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (input: Input<typeof createSnagSchema>) =>
+      apiFetch<{ snag: SnagRecord }>(`/api/v1/tenants/${tenantId}/projects/${projectId}/snags`, {
+        method: 'POST',
+        body: JSON.stringify(input),
+      }),
+    onSuccess: async () => {
+      await queryClient.invalidateQueries({ queryKey: ['snags', tenantId ?? 'none', projectId] });
+      await queryClient.invalidateQueries({
+        queryKey: queryKeys.qualityDashboard(tenantId ?? 'none', projectId),
+      });
+    },
+  });
+}
+
+export function useUpdateSnag(tenantId: string | undefined, projectId: string) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({ snagId, input }: { snagId: string; input: Input<typeof updateSnagSchema> }) =>
+      apiFetch<{ snag: SnagRecord }>(
+        `/api/v1/tenants/${tenantId}/projects/${projectId}/snags/${snagId}`,
+        { method: 'PATCH', body: JSON.stringify(input) },
+      ),
+    onSuccess: async () => {
+      await queryClient.invalidateQueries({ queryKey: ['snags', tenantId ?? 'none', projectId] });
+      await queryClient.invalidateQueries({
+        queryKey: queryKeys.qualityDashboard(tenantId ?? 'none', projectId),
+      });
+    },
+  });
+}
+
+export function useTransitionSnag(tenantId: string | undefined, projectId: string) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({ snagId, status, note }: { snagId: string; status: string; note?: string }) =>
+      apiFetch<{ snag: SnagRecord }>(
+        `/api/v1/tenants/${tenantId}/projects/${projectId}/snags/${snagId}/transition`,
+        { method: 'POST', body: JSON.stringify({ status, note }) },
+      ),
+    onSuccess: async () => {
+      await queryClient.invalidateQueries({ queryKey: ['snags', tenantId ?? 'none', projectId] });
+      await queryClient.invalidateQueries({
+        queryKey: queryKeys.qualityDashboard(tenantId ?? 'none', projectId),
+      });
+    },
+  });
+}
+
+export function useCreateQualityCheck(tenantId: string | undefined, projectId: string) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (input: Input<typeof createQualityCheckSchema>) =>
+      apiFetch<{ qualityCheck: QualityCheckRecord }>(
+        `/api/v1/tenants/${tenantId}/projects/${projectId}/quality-checks`,
+        { method: 'POST', body: JSON.stringify(input) },
+      ),
+    onSuccess: async () => {
+      await queryClient.invalidateQueries({
+        queryKey: ['quality-checks', tenantId ?? 'none', projectId],
+      });
+      await queryClient.invalidateQueries({
+        queryKey: queryKeys.qualityDashboard(tenantId ?? 'none', projectId),
+      });
+    },
+  });
+}
+
+export function useUpdateQualityCheck(tenantId: string | undefined, projectId: string) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({
+      qualityCheckId,
+      input,
+    }: {
+      qualityCheckId: string;
+      input: Input<typeof updateQualityCheckSchema>;
+    }) =>
+      apiFetch<{ qualityCheck: QualityCheckRecord }>(
+        `/api/v1/tenants/${tenantId}/projects/${projectId}/quality-checks/${qualityCheckId}`,
+        { method: 'PATCH', body: JSON.stringify(input) },
+      ),
+    onSuccess: async () => {
+      await queryClient.invalidateQueries({
+        queryKey: ['quality-checks', tenantId ?? 'none', projectId],
+      });
+      await queryClient.invalidateQueries({
+        queryKey: queryKeys.qualityDashboard(tenantId ?? 'none', projectId),
+      });
+    },
+  });
+}
+
+export function useCloseQualityCheck(tenantId: string | undefined, projectId: string) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (qualityCheckId: string) =>
+      apiFetch<{ qualityCheck: QualityCheckRecord }>(
+        `/api/v1/tenants/${tenantId}/projects/${projectId}/quality-checks/${qualityCheckId}/close`,
+        { method: 'POST' },
+      ),
+    onSuccess: async () => {
+      await queryClient.invalidateQueries({
+        queryKey: ['quality-checks', tenantId ?? 'none', projectId],
+      });
+      await queryClient.invalidateQueries({
+        queryKey: queryKeys.qualityDashboard(tenantId ?? 'none', projectId),
+      });
+    },
+  });
+}
+
+export function useCreatePhoto(tenantId: string | undefined, projectId: string) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (input: Input<typeof createPhotoSchema>) =>
+      apiFetch<{ photo: PhotoRecord }>(`/api/v1/tenants/${tenantId}/projects/${projectId}/photos`, {
+        method: 'POST',
+        body: JSON.stringify(input),
+      }),
+    onSuccess: async () => {
+      await queryClient.invalidateQueries({
+        queryKey: ['photos', tenantId ?? 'none', projectId],
+      });
+      await queryClient.invalidateQueries({ queryKey: ['snags', tenantId ?? 'none', projectId] });
+      await queryClient.invalidateQueries({
+        queryKey: queryKeys.qualityDashboard(tenantId ?? 'none', projectId),
+      });
+    },
+  });
+}
+
+export function useCreateMeeting(tenantId: string | undefined, projectId: string) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (input: Input<typeof createMeetingSchema>) =>
+      apiFetch<{ meeting: MeetingRecord }>(
+        `/api/v1/tenants/${tenantId}/projects/${projectId}/meetings`,
+        { method: 'POST', body: JSON.stringify(input) },
+      ),
+    onSuccess: async () => {
+      await queryClient.invalidateQueries({
+        queryKey: ['meetings', tenantId ?? 'none', projectId],
+      });
+    },
+  });
+}
+
+export function useUpdateMeeting(tenantId: string | undefined, projectId: string) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({
+      meetingId,
+      input,
+    }: {
+      meetingId: string;
+      input: Input<typeof updateMeetingSchema>;
+    }) =>
+      apiFetch<{ meeting: MeetingRecord }>(
+        `/api/v1/tenants/${tenantId}/projects/${projectId}/meetings/${meetingId}`,
+        { method: 'PATCH', body: JSON.stringify(input) },
+      ),
+    onSuccess: async () => {
+      await queryClient.invalidateQueries({
+        queryKey: ['meetings', tenantId ?? 'none', projectId],
+      });
+    },
+  });
+}
+
+export function useCreateDecision(tenantId: string | undefined, projectId: string) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (input: Input<typeof createDecisionSchema>) =>
+      apiFetch<{ decision: DecisionRecord }>(
+        `/api/v1/tenants/${tenantId}/projects/${projectId}/decisions`,
+        { method: 'POST', body: JSON.stringify(input) },
+      ),
+    onSuccess: async () => {
+      await queryClient.invalidateQueries({
+        queryKey: ['decisions', tenantId ?? 'none', projectId],
+      });
+      await queryClient.invalidateQueries({ queryKey: ['tasks', tenantId ?? 'none', projectId] });
+    },
+  });
+}
+
+export function useUpdateDecision(tenantId: string | undefined, projectId: string) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({
+      decisionId,
+      input,
+    }: {
+      decisionId: string;
+      input: Input<typeof updateDecisionSchema>;
+    }) =>
+      apiFetch<{ decision: DecisionRecord }>(
+        `/api/v1/tenants/${tenantId}/projects/${projectId}/decisions/${decisionId}`,
+        { method: 'PATCH', body: JSON.stringify(input) },
+      ),
+    onSuccess: async () => {
+      await queryClient.invalidateQueries({
+        queryKey: ['decisions', tenantId ?? 'none', projectId],
+      });
+    },
+  });
+}
+
+export function useCreateDecisionTask(tenantId: string | undefined, projectId: string) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({
+      decisionId,
+      input,
+    }: {
+      decisionId: string;
+      input: Input<typeof createDecisionTaskSchema>;
+    }) =>
+      apiFetch<{ task: TaskRecord }>(
+        `/api/v1/tenants/${tenantId}/projects/${projectId}/decisions/${decisionId}/tasks`,
+        { method: 'POST', body: JSON.stringify(input) },
+      ),
+    onSuccess: async () => {
+      await queryClient.invalidateQueries({
+        queryKey: ['decisions', tenantId ?? 'none', projectId],
+      });
+      await queryClient.invalidateQueries({ queryKey: ['tasks', tenantId ?? 'none', projectId] });
+    },
+  });
+}
+
+export function useCreateTask(tenantId: string | undefined, projectId: string) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (input: Input<typeof createTaskSchema>) =>
+      apiFetch<{ task: TaskRecord }>(`/api/v1/tenants/${tenantId}/projects/${projectId}/tasks`, {
+        method: 'POST',
+        body: JSON.stringify(input),
+      }),
+    onSuccess: async () => {
+      await queryClient.invalidateQueries({ queryKey: ['tasks', tenantId ?? 'none', projectId] });
+    },
+  });
+}
+
+export function useUpdateTask(tenantId: string | undefined, projectId: string) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({ taskId, input }: { taskId: string; input: Input<typeof updateTaskSchema> }) =>
+      apiFetch<{ task: TaskRecord }>(
+        `/api/v1/tenants/${tenantId}/projects/${projectId}/tasks/${taskId}`,
+        { method: 'PATCH', body: JSON.stringify(input) },
+      ),
+    onSuccess: async () => {
+      await queryClient.invalidateQueries({ queryKey: ['tasks', tenantId ?? 'none', projectId] });
+    },
+  });
+}
+
+export function useCompleteTask(tenantId: string | undefined, projectId: string) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (taskId: string) =>
+      apiFetch<{ task: TaskRecord }>(
+        `/api/v1/tenants/${tenantId}/projects/${projectId}/tasks/${taskId}/complete`,
+        { method: 'POST' },
+      ),
+    onSuccess: async () => {
+      await queryClient.invalidateQueries({ queryKey: ['tasks', tenantId ?? 'none', projectId] });
+    },
+  });
+}

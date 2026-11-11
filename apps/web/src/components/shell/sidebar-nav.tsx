@@ -5,7 +5,7 @@ import { useTranslations } from 'next-intl';
 import { useParams } from 'next/navigation';
 import { Badge, Button, cn } from '@p01/ui';
 import { Link, usePathname } from '@/i18n/navigation';
-import { hasPermission } from '@/lib/permissions';
+import { hasAnyPermission } from '@/lib/permissions';
 import { NAV_GROUPS, NAV_ITEMS, projectPath, tenantPath } from '@/lib/nav';
 import { useWorkspace } from '@/components/workspace/workspace-context';
 
@@ -60,7 +60,7 @@ export function SidebarNav({
       <nav aria-label={t('menuTitle')} className="flex-1 overflow-y-auto px-2 py-3">
         {NAV_GROUPS.map((group) => {
           const items = NAV_ITEMS.filter(
-            (item) => item.group === group && hasPermission(permissions, item.permission),
+            (item) => item.group === group && hasAnyPermission(permissions, item.permissions),
           );
           if (items.length === 0) {
             return null;
