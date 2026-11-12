@@ -28,6 +28,8 @@ import { HealthController } from './health/health.controller.js';
 import { MeController } from './me/me.controller.js';
 import { MembersController } from './members/members.controller.js';
 import { NotificationsController } from './notifications/notifications.controller.js';
+import { BimController } from './bim/bim.controller.js';
+import { BimService } from './bim/bim.service.js';
 import { ContractsController } from './parties/contracts.controller.js';
 import { StakeholdersController } from './parties/stakeholders.controller.js';
 import { PermissionsController } from './permissions/permissions.controller.js';
@@ -84,7 +86,8 @@ import { TenantsController } from './tenants/tenants.controller.js';
     StockController,
     EquipmentController,
     WorkforceController,
+    BimController,
   ],
-  providers: [FilesService, ExportsService],
+  providers: [FilesService, ExportsService, BimService],
 })
 export class ApiModule {}

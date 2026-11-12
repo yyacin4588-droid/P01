@@ -17,7 +17,7 @@ import { DatabaseService } from '../core/database.service.js';
 import { FilesService } from './files.service.js';
 
 const projectParamsSchema = fileIdParamSchema.pick({ tenantId: true, projectId: true });
-const uploadPermissions = ['document:upload', 'photo:upload'] as const;
+const uploadPermissions = ['document:upload', 'photo:upload', 'bim:manage'] as const;
 
 @ApiTags('files')
 @ApiBearerAuth()

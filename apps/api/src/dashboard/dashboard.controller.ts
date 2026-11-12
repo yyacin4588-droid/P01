@@ -1,11 +1,13 @@
 import { Controller, Get, Inject, Param, UseGuards } from '@nestjs/common';
 import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
 import {
+  getBimDashboard,
   getDocumentDashboard,
   getFieldDashboard,
   getFinanceDashboard,
   getQualityDashboard,
   getResourcesDashboard,
+  getTechnicalDashboard,
 } from '@p01/db';
 import { documentIdParamSchema, type DocumentIdParam } from '@p01/schemas';
 import { CurrentUser, RequirePermission, type AuthUser } from '../auth/decorators.js';
@@ -85,6 +87,32 @@ export class DashboardController {
   ) {
     return {
       dashboard: await getResourcesDashboard(this.db, params.tenantId, user.id, params.projectId),
+    };
+  }
+
+  @Get('technical')
+  @RequirePermission('schedule:read')
+  @ApiOperation({ summary: 'G03 technical dashboard indicators' })
+  async technical(
+    @CurrentUser() user: AuthUser,
+    @Param(new ZodValidationPipe(projectParamsSchema))
+    params: Pick<DocumentIdParam, 'tenantId' | 'projectId'>,
+  ) {
+    return {
+      dashboard: await getTechnicalDashboard(this.db, params.tenantId, user.id, params.projectId),
+    };
+  }
+
+  @Get('bim')
+  @RequirePermission('bim:read')
+  @ApiOperation({ summary: 'G10 BIM/3D/4D dashboard indicators' })
+  async bim(
+    @CurrentUser() user: AuthUser,
+    @Param(new ZodValidationPipe(projectParamsSchema))
+    params: Pick<DocumentIdParam, 'tenantId' | 'projectId'>,
+  ) {
+    return {
+      dashboard: await getBimDashboard(this.db, params.tenantId, user.id, params.projectId),
     };
   }
 }

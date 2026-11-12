@@ -1,4 +1,5 @@
 export * from './common';
+export * from './bim';
 export * from './collaboration';
 export * from './document';
 export * from './export';

@@ -60,6 +60,10 @@ export class StorageService implements OnModuleInit {
     return this.driver.putStream(key, source, maxBytes);
   }
 
+  putObject(key: string, body: Buffer, contentType: string): Promise<void> {
+    return this.driver.putObject(key, body, contentType);
+  }
+
   getObject(key: string): Promise<Readable> {
     return this.driver.getObject(key);
   }
