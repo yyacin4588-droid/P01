@@ -195,13 +195,75 @@
 3. `financialHealth` يقارن المنفذ بالميزانية على مستوى الشركة، وليس الملتزم به؛ تجاوز الالتزامات يظهر في G07 لكل مشروع.
 4. RLS تضمن أن المشاريع التي لا يملك المستخدم صلاحية `project:read_all` لها لا تدخل التجميع أصلًا (عبر `app.can_access_project`).
 
-## المجموعات الأخرى (G02–G03 وG09–G10)
+## G03 — لوحة القيادة التقنية (Menu 04 / Menu 05 / Menu 06)
 
-| المجموعة | المرحلة | الحالة                                                         |
-| -------- | ------- | -------------------------------------------------------------- |
-| G02/G03  | P2/P4   | مؤشرات المخططات جاهزة جزئيًا في G06؛ التخصصات والتصادمات في P4 |
-| G09      | P5      | يعتمد على مخرجات AI والتوصيات                                  |
-| G10      | P4      | يعتمد على BIM و4D والتوأم الرقمي                               |
+الخدمة: `getTechnicalDashboard` في `packages/db/src/services/dashboard.ts`.
+المسار: `GET /api/v1/tenants/:tenantId/projects/:projectId/dashboard/technical`.
+الصلاحية: `schedule:read`.
+
+تقدم كل تخصص يُحسب من تقدم حزم الأعمال (`lots`) المصنفة في التخصص، مرجحًا بعدد الأنشطة:
+
+1. لكل `lot`: `lotProgress = Σ(activity.progress × duration) / Σ(duration)` (نفس معادلة G04) و`activityCount` = عدد الأنشطة غير الملغاة وغير المحذوفة.
+2. لكل تخصص: `bucketProgress = round(Σ(lotProgress × activityCount) / Σ(activityCount))`، وتعود `0` إذا لم توجد أنشطة.
+3. تصنيف الـlot إلى تخصص يتم بمطابقة كلمات مفتاحية في `lots.category` و`lots.name` (civil, electrical, hvac, plumbing, vrd, equipment, other) — التصنيف قابل للمراجعة عند اعتماد تصنيف صريح في بيانات الـlot.
+
+| #   | المؤشر (المفتاح)            | المعادلة / التعريف                                               | الجدول والشرط                                                                                |
+| --- | --------------------------- | ---------------------------------------------------------------- | -------------------------------------------------------------------------------------------- |
+| 21  | `civilProgress`             | تقدم فئة الهندسة المدنية                                         | تجميع الـlots المصنفة `civil`                                                                |
+| 22  | `electricalProgress`        | تقدم الكهرباء (CFO/CFA)                                          | تجميع الـlots المصنفة `electrical`                                                           |
+| 23  | `hvacProgress`              | تقدم التكييف والتهوية                                            | تجميع الـlots المصنفة `hvac`                                                                 |
+| 24  | `plumbingProgress`          | تقدم السباكة والصرف                                              | تجميع الـlots المصنفة `plumbing`                                                             |
+| 25  | `vrdProgress`               | تقدم التهيئة الخارجية                                            | تجميع الـlots المصنفة `vrd`                                                                  |
+| 26  | `equipmentProgress`         | تقدم التجهيزات                                                   | تجميع الـlots المصنفة `equipment`                                                            |
+| 27  | `technicalClashes`          | التصادمات التقنية المفتوحة                                       | `bim_clashes.status IN ('open','reviewed')`                                                  |
+| 28  | `missingTechnicalDocuments` | الوثائق التقنية الناقصة                                          | `documents.current_version_id IS NULL` لأنواع `plan/technical_sheet/calculation_note/notice` |
+| 29  | `visasPending`              | الاعتمادات (visas) في الانتظار                                   | نفس أنواع الوثائق مع `status = 'in_review'`                                                  |
+| 30  | `coordinationAlerts`        | إنذارات التنسيق = `criticalClashes + delayedTechnicalActivities` | تصادمات خطيرة مفتوحة + أنشطة متأخرة في الـlots التقنية                                       |
+
+مؤشرات مساندة: `criticalClashes` (تصادمات مفتوحة بخطورة `high` أو `critical`)، `delayedTechnicalActivities` (`schedule_activities.status = 'delayed'` داخل الـlots المصنفة غير `other`)، `progressByBucket` (سبع فئات مع `activities` و`lots`)، `progressByLot`، و`generatedAt`.
+
+ملاحظات دقة:
+
+1. التصنيف بالكلمات المفتاحية مؤقت لأن `lots` لا يحمل حقل تخصص صريحًا؛ عند إضافة `discipline` إلى `lots` يصبح التصنيف مباشرًا.
+2. التصادمات المحلولة أو المتجاهلة (`resolved`/`ignored`) لا تُحتسب مفتوحة، لكنها تبقى في G10 لحساب نسبة الحل.
+3. `coordinationAlerts` مؤشر مركب بسيط (جمع) وليس نسبة؛ يُعرض كعدد مطلق في الواجهة.
+4. الوثائق التقنية تُقيَّد بأنواع محددة، ولا تشمل المراسلات أو محاضر الاجتماعات.
+
+## G10 — لوحة 3D/4D والتوأم الرقمي (Menu 07 / Menu 10)
+
+الخدمة: `getBimDashboard` في `packages/db/src/services/dashboard.ts`.
+المسار: `GET /api/v1/tenants/:tenantId/projects/:projectId/dashboard/bim`.
+الصلاحية: `bim:read`.
+
+| #   | المؤشر (المفتاح)             | المعادلة / التعريف                                                                                                    | الجدول والشرط                                                |
+| --- | ---------------------------- | --------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------ |
+| 91  | `modelsTotal`/`modelsReady`  | جاهزية النماذج = `rate(modelsReady, modelsTotal)`                                                                     | `bim_models.status = 'ready'`                                |
+| 92  | `fourDProgress`              | متوسط تقدم أنشطة التخطيط المرتبطة بعناصر BIM = `avg(schedule_activities.progress)`                                    | `bim_element_links` ⋈ `schedule_activities` غير المحذوفة     |
+| 93  | `linkRate`                   | نسبة ربط 4D = `rate(elementsLinked, elementsTotal)`                                                                   | `elementsLinked` = عدد العناصر المميزة في روابط 4D           |
+| 94  | `elementsNotExecuted`        | العناصر غير المنفذة = `max(0, elementsTotal − completedLinkedElements)`                                               | `completedLinkedElements` = عناصر مرتبطة بأنشطة تقدمها ≥ 100 |
+| 95  | `progressRendersReady`       | رسوم تطور المشروع الجاهزة                                                                                             | `bim_progress_renders.status = 'ready'`                      |
+| 96  | `pointCloudsReady`           | السحابات النقطية الجاهزة (جولات/مسوح)                                                                                 | `bim_point_clouds.status = 'ready'`                          |
+| 97  | `upcomingElements`           | عناصر مرحلة قادمة = عناصر مرتبطة بأنشطة `not_started` تبدأ خلال 30 يومًا                                              | `bim_element_links` ⋈ `schedule_activities`                  |
+| 98  | `clashesTotal`/`clashesOpen` | التصادمات الكلية والمفتوحة                                                                                            | المفتوحة = `status IN ('open','reviewed')`                   |
+| 99  | `clashResolutionRate`        | نسبة حل التصادمات = `rate(resolved, clashesTotal)`                                                                    | `resolved` = `status IN ('resolved','ignored')`              |
+| 100 | `digitalTwinIndex`           | مؤشر التوأم الرقمي = `round(0.4 × linkRate + 0.2 × clashResolutionRate + 0.2 × modelReadiness + 0.2 × fourDProgress)` | المدى 0–100                                                  |
+
+مؤشرات مساندة: `modelsProcessing` (`uploaded`/`processing`)، `modelsFailed`، `elementsTotal`، `elementsLinked`، `clashesWithSnags`، `pointCloudsTotal`، `progressRendersProcessing`، `progressRendersFailed`، و`generatedAt`.
+
+ملاحظات دقة:
+
+1. المؤشر المركب 100 يطابق القسم 10 من `AGENTS.md` بأوزان 40% لتغطية الربط و20% لكل من حل التصادمات وجاهزية النماذج وتقدم 4D؛ أي تغيير يتطلب تحديث هذا الملف والاختبارات.
+2. «العناصر غير المنفذة» تعتمد على ربط 4D؛ العنصر غير المرتبط أصلًا لا يُحتسب منفذًا ولا غير منفذ، ويظهر في `linkRate` فقط.
+3. `fourDProgress` متوسط بسيط لكل رابط، وليس مرجحًا بالمدة أو الكمية؛ يُعاد تعريفه عند إدخال أوزان الكميات.
+4. التصادم المرتبط بتحفظة لا يُعد محلولًا تلقائيًا؛ يبقى مفتوحًا حتى تغيير حالته إلى `resolved` أو `ignored`.
+5. كل الاستعلامات مقيدة بـ`tenant_id` و`project_id` وتستثني المحذوف ناعمًا، وتخضع لـRLS عبر `withTenant`.
+
+## المجموعات الأخرى (G02 وG09)
+
+| المجموعة | المرحلة | الحالة                                                  |
+| -------- | ------- | ------------------------------------------------------- |
+| G02      | P2      | مؤشرات المخططات جاهزة جزئيًا في G06 (الوثائق والمخططات) |
+| G09      | P5      | يعتمد على مخرجات AI والتوصيات                           |
 
 ## قواعد التحديث
 

@@ -1814,6 +1814,46 @@
         ]
       }
     },
+    "/api/v1/tenants/{tenantId}/projects/{projectId}/dashboard/technical": {
+      "get": {
+        "operationId": "DashboardController_technical",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "G03 technical dashboard indicators",
+        "tags": [
+          "dashboards"
+        ]
+      }
+    },
+    "/api/v1/tenants/{tenantId}/projects/{projectId}/dashboard/bim": {
+      "get": {
+        "operationId": "DashboardController_bim",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "G10 BIM/3D/4D dashboard indicators",
+        "tags": [
+          "dashboards"
+        ]
+      }
+    },
     "/api/v1/tenants/{tenantId}/dashboard/general": {
       "get": {
         "operationId": "GeneralDashboardController_general",
@@ -2893,6 +2933,512 @@
         "summary": "Update a workforce assignment",
         "tags": [
           "workforce"
+        ]
+      }
+    },
+    "/api/v1/tenants/{tenantId}/projects/{projectId}/bim/models": {
+      "get": {
+        "operationId": "BimController_listModels",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "List BIM models",
+        "tags": [
+          "bim"
+        ]
+      },
+      "post": {
+        "operationId": "BimController_createModel",
+        "parameters": [],
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Create a BIM model from an uploaded IFC file and import it",
+        "tags": [
+          "bim"
+        ]
+      }
+    },
+    "/api/v1/tenants/{tenantId}/projects/{projectId}/bim/models/{modelId}": {
+      "get": {
+        "operationId": "BimController_getModel",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Get a BIM model",
+        "tags": [
+          "bim"
+        ]
+      },
+      "patch": {
+        "operationId": "BimController_updateModel",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Update a BIM model",
+        "tags": [
+          "bim"
+        ]
+      },
+      "delete": {
+        "operationId": "BimController_removeModel",
+        "parameters": [],
+        "responses": {
+          "204": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Soft-delete a BIM model",
+        "tags": [
+          "bim"
+        ]
+      }
+    },
+    "/api/v1/tenants/{tenantId}/projects/{projectId}/bim/models/{modelId}/file": {
+      "get": {
+        "operationId": "BimController_downloadModelFile",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Create a short-lived download URL for the model IFC file",
+        "tags": [
+          "bim"
+        ]
+      }
+    },
+    "/api/v1/tenants/{tenantId}/projects/{projectId}/bim/elements": {
+      "get": {
+        "operationId": "BimController_listElements",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "List BIM elements",
+        "tags": [
+          "bim"
+        ]
+      }
+    },
+    "/api/v1/tenants/{tenantId}/projects/{projectId}/bim/elements/{elementId}": {
+      "get": {
+        "operationId": "BimController_getElement",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Get a BIM element",
+        "tags": [
+          "bim"
+        ]
+      }
+    },
+    "/api/v1/tenants/{tenantId}/projects/{projectId}/bim/element-links": {
+      "get": {
+        "operationId": "BimController_listElementLinks",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "List 4D element links",
+        "tags": [
+          "bim"
+        ]
+      },
+      "post": {
+        "operationId": "BimController_createElementLink",
+        "parameters": [],
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Link a BIM element to a schedule activity",
+        "tags": [
+          "bim"
+        ]
+      }
+    },
+    "/api/v1/tenants/{tenantId}/projects/{projectId}/bim/element-links/{linkId}": {
+      "delete": {
+        "operationId": "BimController_removeElementLink",
+        "parameters": [],
+        "responses": {
+          "204": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Remove a 4D element link",
+        "tags": [
+          "bim"
+        ]
+      }
+    },
+    "/api/v1/tenants/{tenantId}/projects/{projectId}/bim/4d/timeline": {
+      "get": {
+        "operationId": "BimController_fourDTimeline",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Get the 4D timeline of BIM elements",
+        "tags": [
+          "bim"
+        ]
+      }
+    },
+    "/api/v1/tenants/{tenantId}/projects/{projectId}/bim/quantities": {
+      "get": {
+        "operationId": "BimController_quantities",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Get BIM quantities (QTO) summary",
+        "tags": [
+          "bim"
+        ]
+      }
+    },
+    "/api/v1/tenants/{tenantId}/projects/{projectId}/bim/clashes/detect": {
+      "post": {
+        "operationId": "BimController_detectClashes",
+        "parameters": [],
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Run clash detection between two models",
+        "tags": [
+          "bim"
+        ]
+      }
+    },
+    "/api/v1/tenants/{tenantId}/projects/{projectId}/bim/clashes": {
+      "get": {
+        "operationId": "BimController_listClashes",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "List BIM clashes",
+        "tags": [
+          "bim"
+        ]
+      }
+    },
+    "/api/v1/tenants/{tenantId}/projects/{projectId}/bim/clashes/{clashId}": {
+      "get": {
+        "operationId": "BimController_getClash",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Get a BIM clash",
+        "tags": [
+          "bim"
+        ]
+      },
+      "patch": {
+        "operationId": "BimController_updateClash",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Update a BIM clash",
+        "tags": [
+          "bim"
+        ]
+      }
+    },
+    "/api/v1/tenants/{tenantId}/projects/{projectId}/bim/clashes/{clashId}/snag": {
+      "post": {
+        "operationId": "BimController_createClashSnag",
+        "parameters": [],
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Create a snag from a BIM clash",
+        "tags": [
+          "bim"
+        ]
+      }
+    },
+    "/api/v1/tenants/{tenantId}/projects/{projectId}/bim/point-clouds": {
+      "get": {
+        "operationId": "BimController_listPointClouds",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "List point clouds",
+        "tags": [
+          "bim"
+        ]
+      },
+      "post": {
+        "operationId": "BimController_createPointCloud",
+        "parameters": [],
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Create a point cloud from an uploaded XYZ/PTS file",
+        "tags": [
+          "bim"
+        ]
+      }
+    },
+    "/api/v1/tenants/{tenantId}/projects/{projectId}/bim/point-clouds/{pointCloudId}/file": {
+      "get": {
+        "operationId": "BimController_downloadPointCloudFile",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Create a short-lived download URL for the point cloud file",
+        "tags": [
+          "bim"
+        ]
+      }
+    },
+    "/api/v1/tenants/{tenantId}/projects/{projectId}/bim/point-clouds/{pointCloudId}": {
+      "delete": {
+        "operationId": "BimController_removePointCloud",
+        "parameters": [],
+        "responses": {
+          "204": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Soft-delete a point cloud",
+        "tags": [
+          "bim"
+        ]
+      }
+    },
+    "/api/v1/tenants/{tenantId}/projects/{projectId}/bim/progress-renders": {
+      "get": {
+        "operationId": "BimController_listProgressRenders",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "List 4D progress renders",
+        "tags": [
+          "bim"
+        ]
+      },
+      "post": {
+        "operationId": "BimController_createProgressRender",
+        "parameters": [],
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Generate a 4D progress animation from the timeline",
+        "tags": [
+          "bim"
+        ]
+      }
+    },
+    "/api/v1/tenants/{tenantId}/projects/{projectId}/bim/progress-renders/{renderId}": {
+      "get": {
+        "operationId": "BimController_getProgressRender",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Get a 4D progress render",
+        "tags": [
+          "bim"
+        ]
+      }
+    },
+    "/api/v1/tenants/{tenantId}/projects/{projectId}/bim/progress-renders/{renderId}/download": {
+      "get": {
+        "operationId": "BimController_downloadProgressRender",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Create a short-lived download URL for a 4D render",
+        "tags": [
+          "bim"
         ]
       }
     }
