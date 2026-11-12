@@ -50,6 +50,13 @@
       "when": 1794423791202,
       "tag": "0006_condemned_blacklash",
       "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1794506990376,
+      "tag": "0007_true_flatman",
+      "breakpoints": true
     }
   ]
 }

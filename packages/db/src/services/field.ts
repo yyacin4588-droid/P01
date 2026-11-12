@@ -1099,6 +1099,81 @@ export async function updateObservation(
   }
 }
 
+export async function createSnagInTransaction(
+  tx: AppTransaction,
+  tenantId: string,
+  userId: string,
+  projectId: string,
+  input: CreateSnagInput,
+  snagId: string = newId(),
+): Promise<string> {
+  await loadProjectRow(tx, tenantId, projectId);
+
+  let source = input;
+  if (input.observationId) {
+    const observation = await loadObservationRow(tx, tenantId, projectId, input.observationId);
+    source = {
+      ...input,
+      buildingId: input.buildingId ?? observation.buildingId,
+      floorId: input.floorId ?? observation.floorId,
+      zoneId: input.zoneId ?? observation.zoneId,
+      roomId: input.roomId ?? observation.roomId,
+      lotId: input.lotId ?? observation.lotId,
+    };
+  }
+  await assertHierarchy(tx, tenantId, projectId, source);
+
+  await tx.insert(snags).values({
+    id: snagId,
+    tenantId,
+    projectId,
+    observationId: input.observationId ?? null,
+    reference: input.reference,
+    title: input.title,
+    description: input.description ?? null,
+    priority: input.priority ?? 'medium',
+    status: 'open',
+    buildingId: source.buildingId ?? null,
+    floorId: source.floorId ?? null,
+    zoneId: source.zoneId ?? null,
+    roomId: source.roomId ?? null,
+    lotId: source.lotId ?? null,
+    assignedTo: input.assignedTo ?? null,
+    dueDate: input.dueDate ?? null,
+    createdBy: userId,
+    updatedBy: userId,
+  });
+
+  if (input.assignedTo && input.assignedTo !== userId) {
+    await createNotification(tx, {
+      tenantId,
+      userId: input.assignedTo,
+      projectId,
+      type: 'snag.assigned',
+      data: { snagId, reference: input.reference, title: input.title },
+      severity: 'warning',
+      actorUserId: userId,
+    });
+  }
+
+  await appendAudit(tx, {
+    tenantId,
+    projectId,
+    actorUserId: userId,
+    action: 'snag.created',
+    resourceType: 'snag',
+    resourceId: snagId,
+    after: {
+      reference: input.reference,
+      title: input.title,
+      priority: input.priority ?? 'medium',
+      status: 'open',
+    },
+  });
+
+  return snagId;
+}
+
 export async function createSnag(
   db: Database,
   tenantId: string,
@@ -1108,71 +1183,7 @@ export async function createSnag(
 ): Promise<SnagRecord> {
   try {
     return await db.withTenant(tenantId, userId, async (tx) => {
-      await loadProjectRow(tx, tenantId, projectId);
-
-      let source = input;
-      if (input.observationId) {
-        const observation = await loadObservationRow(tx, tenantId, projectId, input.observationId);
-        source = {
-          ...input,
-          buildingId: input.buildingId ?? observation.buildingId,
-          floorId: input.floorId ?? observation.floorId,
-          zoneId: input.zoneId ?? observation.zoneId,
-          roomId: input.roomId ?? observation.roomId,
-          lotId: input.lotId ?? observation.lotId,
-        };
-      }
-      await assertHierarchy(tx, tenantId, projectId, source);
-
-      const snagId = newId();
-      await tx.insert(snags).values({
-        id: snagId,
-        tenantId,
-        projectId,
-        observationId: input.observationId ?? null,
-        reference: input.reference,
-        title: input.title,
-        description: input.description ?? null,
-        priority: input.priority ?? 'medium',
-        status: 'open',
-        buildingId: source.buildingId ?? null,
-        floorId: source.floorId ?? null,
-        zoneId: source.zoneId ?? null,
-        roomId: source.roomId ?? null,
-        lotId: source.lotId ?? null,
-        assignedTo: input.assignedTo ?? null,
-        dueDate: input.dueDate ?? null,
-        createdBy: userId,
-        updatedBy: userId,
-      });
-
-      if (input.assignedTo && input.assignedTo !== userId) {
-        await createNotification(tx, {
-          tenantId,
-          userId: input.assignedTo,
-          projectId,
-          type: 'snag.assigned',
-          data: { snagId, reference: input.reference, title: input.title },
-          severity: 'warning',
-          actorUserId: userId,
-        });
-      }
-
-      await appendAudit(tx, {
-        tenantId,
-        projectId,
-        actorUserId: userId,
-        action: 'snag.created',
-        resourceType: 'snag',
-        resourceId: snagId,
-        after: {
-          reference: input.reference,
-          title: input.title,
-          priority: input.priority ?? 'medium',
-          status: 'open',
-        },
-      });
-
+      const snagId = await createSnagInTransaction(tx, tenantId, userId, projectId, input);
       const snag = await loadSnagRow(tx, tenantId, projectId, snagId);
       return mapSnag(snag);
     });

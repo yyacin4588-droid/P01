@@ -1,6 +1,12 @@
-import { and, eq, isNull, sql } from 'drizzle-orm';
+import { and, eq, inArray, isNull, sql } from 'drizzle-orm';
 import type { AppTransaction, Database } from '../database';
 import {
+  bimClashes,
+  bimElementLinks,
+  bimElements,
+  bimModels,
+  bimPointClouds,
+  bimProgressRenders,
   buildings,
   contracts,
   documents,
@@ -821,6 +827,418 @@ export async function getGeneralDashboard(
       snagClosureRate,
       financialByCurrency,
       performanceIndex,
+      generatedAt: new Date().toISOString(),
+    };
+  });
+}
+
+export interface TechnicalProgressBucket {
+  readonly key: 'civil' | 'electrical' | 'hvac' | 'plumbing' | 'vrd' | 'equipment' | 'other';
+  readonly label: string;
+  readonly progress: number;
+  readonly activities: number;
+  readonly lots: number;
+}
+
+export interface TechnicalDashboard {
+  readonly civilProgress: number;
+  readonly electricalProgress: number;
+  readonly hvacProgress: number;
+  readonly plumbingProgress: number;
+  readonly vrdProgress: number;
+  readonly equipmentProgress: number;
+  readonly technicalClashes: number;
+  readonly criticalClashes: number;
+  readonly missingTechnicalDocuments: number;
+  readonly visasPending: number;
+  readonly coordinationAlerts: number;
+  readonly delayedTechnicalActivities: number;
+  readonly progressByBucket: readonly TechnicalProgressBucket[];
+  readonly progressByLot: readonly ProgressGroupCount[];
+  readonly generatedAt: string;
+}
+
+export interface BimDashboard {
+  readonly modelsTotal: number;
+  readonly modelsReady: number;
+  readonly modelsProcessing: number;
+  readonly modelsFailed: number;
+  readonly elementsTotal: number;
+  readonly elementsLinked: number;
+  readonly linkRate: number;
+  readonly fourDProgress: number;
+  readonly elementsNotExecuted: number;
+  readonly upcomingElements: number;
+  readonly pointCloudsTotal: number;
+  readonly pointCloudsReady: number;
+  readonly progressRendersReady: number;
+  readonly progressRendersProcessing: number;
+  readonly progressRendersFailed: number;
+  readonly clashesTotal: number;
+  readonly clashesOpen: number;
+  readonly clashesWithSnags: number;
+  readonly clashResolutionRate: number;
+  readonly digitalTwinIndex: number;
+  readonly generatedAt: string;
+}
+
+type TechnicalBucketKey = TechnicalProgressBucket['key'];
+
+function classifyTechnicalBucket(category: string | null, name: string): TechnicalBucketKey {
+  const value = `${category ?? ''} ${name}`.toLowerCase();
+  if (/(civil|g[ée]nie|structure|gros.?oeuvre|b[ée]ton|ferraill)/u.test(value)) {
+    return 'civil';
+  }
+  if (/([ée]lectr|cfo|cfa|courant)/u.test(value)) {
+    return 'electrical';
+  }
+  if (/(hvac|clim|chauff|ventil|d[ée]senfum)/u.test(value)) {
+    return 'hvac';
+  }
+  if (/(plomb|sanit|assain|gaz|eau)/u.test(value)) {
+    return 'plumbing';
+  }
+  if (/(vrd|voirie|r[ée]seau|terrass|infrastructure)/u.test(value)) {
+    return 'vrd';
+  }
+  if (/([ée]quip|ascenseur|menuiser|t[ée]l[ée]com|s[ûu]ret[ée])/u.test(value)) {
+    return 'equipment';
+  }
+  return 'other';
+}
+
+export async function getTechnicalDashboard(
+  db: Database,
+  tenantId: string,
+  userId: string,
+  projectId: string,
+): Promise<TechnicalDashboard> {
+  return db.withTenant(tenantId, userId, async (tx) => {
+    await loadProjectRow(tx, tenantId, projectId);
+
+    const lotRows = await tx
+      .select({
+        id: lots.id,
+        name: lots.name,
+        category: lots.category,
+        progress: WEIGHTED_PROGRESS,
+        activities: sql<number>`count(${scheduleActivities.id})::int`,
+      })
+      .from(lots)
+      .leftJoin(
+        scheduleActivities,
+        and(
+          eq(scheduleActivities.tenantId, lots.tenantId),
+          eq(scheduleActivities.projectId, lots.projectId),
+          eq(scheduleActivities.lotId, lots.id),
+          isNull(scheduleActivities.deletedAt),
+          sql`${scheduleActivities.status} <> 'cancelled'`,
+        ),
+      )
+      .where(
+        and(eq(lots.tenantId, tenantId), eq(lots.projectId, projectId), isNull(lots.deletedAt)),
+      )
+      .groupBy(lots.id, lots.name, lots.category, lots.sortOrder)
+      .orderBy(lots.sortOrder, lots.name);
+
+    const buckets = new Map<
+      TechnicalBucketKey,
+      { progress: number; activities: number; lots: number; weighted: number }
+    >();
+    const technicalLotIds: string[] = [];
+    for (const row of lotRows) {
+      const key = classifyTechnicalBucket(row.category, row.name);
+      if (key !== 'other') {
+        technicalLotIds.push(row.id);
+      }
+      const current = buckets.get(key) ?? { progress: 0, activities: 0, lots: 0, weighted: 0 };
+      current.activities += row.activities;
+      current.lots += 1;
+      current.weighted += row.progress * row.activities;
+      buckets.set(key, current);
+    }
+    const bucketLabels: Record<TechnicalBucketKey, string> = {
+      civil: 'Civil engineering',
+      electrical: 'Electrical',
+      hvac: 'HVAC',
+      plumbing: 'Plumbing',
+      vrd: 'VRD',
+      equipment: 'Equipment',
+      other: 'Other',
+    };
+    const progressByBucket: TechnicalProgressBucket[] = (
+      Object.keys(bucketLabels) as TechnicalBucketKey[]
+    ).map((key) => {
+      const entry = buckets.get(key);
+      return {
+        key,
+        label: bucketLabels[key],
+        progress:
+          entry && entry.activities > 0
+            ? Math.round((entry.weighted / entry.activities) * 100) / 100
+            : 0,
+        activities: entry?.activities ?? 0,
+        lots: entry?.lots ?? 0,
+      };
+    });
+
+    const [documentRow] = await tx
+      .select({
+        missing: sql<number>`count(*) filter (where ${documents.currentVersionId} is null)::int`,
+        inReview: sql<number>`count(*) filter (where ${documents.status} = 'in_review')::int`,
+      })
+      .from(documents)
+      .where(
+        and(
+          eq(documents.tenantId, tenantId),
+          eq(documents.projectId, projectId),
+          isNull(documents.deletedAt),
+          sql`${documents.type} in ('plan', 'technical_sheet', 'calculation_note', 'notice')`,
+        ),
+      );
+
+    const [clashRow] = await tx
+      .select({
+        open: sql<number>`count(*) filter (where ${bimClashes.status} in ('open', 'reviewed'))::int`,
+        critical: sql<number>`count(*) filter (where ${bimClashes.status} in ('open', 'reviewed') and ${bimClashes.severity} in ('high', 'critical'))::int`,
+      })
+      .from(bimClashes)
+      .where(
+        and(
+          eq(bimClashes.tenantId, tenantId),
+          eq(bimClashes.projectId, projectId),
+          isNull(bimClashes.deletedAt),
+        ),
+      );
+
+    let delayedTechnicalActivities = 0;
+    if (technicalLotIds.length > 0) {
+      const [delayedRow] = await tx
+        .select({ count: sql<number>`count(*)::int` })
+        .from(scheduleActivities)
+        .where(
+          and(
+            eq(scheduleActivities.tenantId, tenantId),
+            eq(scheduleActivities.projectId, projectId),
+            isNull(scheduleActivities.deletedAt),
+            eq(scheduleActivities.status, 'delayed'),
+            inArray(scheduleActivities.lotId, technicalLotIds),
+          ),
+        );
+      delayedTechnicalActivities = delayedRow?.count ?? 0;
+    }
+
+    const bucketProgress = (key: TechnicalBucketKey): number =>
+      progressByBucket.find((bucket) => bucket.key === key)?.progress ?? 0;
+
+    return {
+      civilProgress: bucketProgress('civil'),
+      electricalProgress: bucketProgress('electrical'),
+      hvacProgress: bucketProgress('hvac'),
+      plumbingProgress: bucketProgress('plumbing'),
+      vrdProgress: bucketProgress('vrd'),
+      equipmentProgress: bucketProgress('equipment'),
+      technicalClashes: clashRow?.open ?? 0,
+      criticalClashes: clashRow?.critical ?? 0,
+      missingTechnicalDocuments: documentRow?.missing ?? 0,
+      visasPending: documentRow?.inReview ?? 0,
+      coordinationAlerts: (clashRow?.critical ?? 0) + delayedTechnicalActivities,
+      delayedTechnicalActivities,
+      progressByBucket,
+      progressByLot: lotRows.map((row) => ({
+        id: row.id,
+        name: row.name,
+        progress: Math.round(row.progress * 100) / 100,
+        activities: row.activities,
+      })),
+      generatedAt: new Date().toISOString(),
+    };
+  });
+}
+
+export async function getBimDashboard(
+  db: Database,
+  tenantId: string,
+  userId: string,
+  projectId: string,
+): Promise<BimDashboard> {
+  return db.withTenant(tenantId, userId, async (tx) => {
+    await loadProjectRow(tx, tenantId, projectId);
+
+    const [modelRow] = await tx
+      .select({
+        total: sql<number>`count(*)::int`,
+        ready: sql<number>`count(*) filter (where ${bimModels.status} = 'ready')::int`,
+        processing: sql<number>`count(*) filter (where ${bimModels.status} in ('uploaded', 'processing'))::int`,
+        failed: sql<number>`count(*) filter (where ${bimModels.status} = 'failed')::int`,
+      })
+      .from(bimModels)
+      .where(
+        and(
+          eq(bimModels.tenantId, tenantId),
+          eq(bimModels.projectId, projectId),
+          isNull(bimModels.deletedAt),
+        ),
+      );
+
+    const [elementRow] = await tx
+      .select({ total: sql<number>`count(*)::int` })
+      .from(bimElements)
+      .where(
+        and(
+          eq(bimElements.tenantId, tenantId),
+          eq(bimElements.projectId, projectId),
+          isNull(bimElements.deletedAt),
+        ),
+      );
+
+    const [linkRow] = await tx
+      .select({
+        linked: sql<number>`count(distinct ${bimElementLinks.elementId})::int`,
+        progress: sql<number>`coalesce(avg(${scheduleActivities.progress}), 0)::float`,
+      })
+      .from(bimElementLinks)
+      .innerJoin(
+        scheduleActivities,
+        and(
+          eq(scheduleActivities.tenantId, bimElementLinks.tenantId),
+          eq(scheduleActivities.projectId, bimElementLinks.projectId),
+          eq(scheduleActivities.id, bimElementLinks.activityId),
+          isNull(scheduleActivities.deletedAt),
+        ),
+      )
+      .where(
+        and(
+          eq(bimElementLinks.tenantId, tenantId),
+          eq(bimElementLinks.projectId, projectId),
+          isNull(bimElementLinks.deletedAt),
+        ),
+      );
+
+    const [completedRow] = await tx
+      .select({
+        completed: sql<number>`count(distinct ${bimElementLinks.elementId})::int`,
+      })
+      .from(bimElementLinks)
+      .innerJoin(
+        scheduleActivities,
+        and(
+          eq(scheduleActivities.tenantId, bimElementLinks.tenantId),
+          eq(scheduleActivities.projectId, bimElementLinks.projectId),
+          eq(scheduleActivities.id, bimElementLinks.activityId),
+          isNull(scheduleActivities.deletedAt),
+        ),
+      )
+      .where(
+        and(
+          eq(bimElementLinks.tenantId, tenantId),
+          eq(bimElementLinks.projectId, projectId),
+          isNull(bimElementLinks.deletedAt),
+          sql`${scheduleActivities.progress} >= 100`,
+        ),
+      );
+
+    const [upcomingRow] = await tx
+      .select({
+        upcoming: sql<number>`count(distinct ${bimElementLinks.elementId})::int`,
+      })
+      .from(bimElementLinks)
+      .innerJoin(
+        scheduleActivities,
+        and(
+          eq(scheduleActivities.tenantId, bimElementLinks.tenantId),
+          eq(scheduleActivities.projectId, bimElementLinks.projectId),
+          eq(scheduleActivities.id, bimElementLinks.activityId),
+          isNull(scheduleActivities.deletedAt),
+        ),
+      )
+      .where(
+        and(
+          eq(bimElementLinks.tenantId, tenantId),
+          eq(bimElementLinks.projectId, projectId),
+          isNull(bimElementLinks.deletedAt),
+          eq(scheduleActivities.status, 'not_started'),
+          sql`${scheduleActivities.startDate} between now() and now() + interval '30 days'`,
+        ),
+      );
+
+    const [clashRow] = await tx
+      .select({
+        total: sql<number>`count(*)::int`,
+        open: sql<number>`count(*) filter (where ${bimClashes.status} in ('open', 'reviewed'))::int`,
+        withSnags: sql<number>`count(*) filter (where ${bimClashes.snagId} is not null)::int`,
+        resolved: sql<number>`count(*) filter (where ${bimClashes.status} in ('resolved', 'ignored'))::int`,
+      })
+      .from(bimClashes)
+      .where(
+        and(
+          eq(bimClashes.tenantId, tenantId),
+          eq(bimClashes.projectId, projectId),
+          isNull(bimClashes.deletedAt),
+        ),
+      );
+
+    const [pointCloudRow] = await tx
+      .select({
+        total: sql<number>`count(*)::int`,
+        ready: sql<number>`count(*) filter (where ${bimPointClouds.status} = 'ready')::int`,
+      })
+      .from(bimPointClouds)
+      .where(
+        and(
+          eq(bimPointClouds.tenantId, tenantId),
+          eq(bimPointClouds.projectId, projectId),
+          isNull(bimPointClouds.deletedAt),
+        ),
+      );
+
+    const [renderRow] = await tx
+      .select({
+        ready: sql<number>`count(*) filter (where ${bimProgressRenders.status} = 'ready')::int`,
+        processing: sql<number>`count(*) filter (where ${bimProgressRenders.status} = 'processing')::int`,
+        failed: sql<number>`count(*) filter (where ${bimProgressRenders.status} = 'failed')::int`,
+      })
+      .from(bimProgressRenders)
+      .where(
+        and(
+          eq(bimProgressRenders.tenantId, tenantId),
+          eq(bimProgressRenders.projectId, projectId),
+          isNull(bimProgressRenders.deletedAt),
+        ),
+      );
+
+    const elementsTotal = elementRow?.total ?? 0;
+    const elementsLinked = linkRow?.linked ?? 0;
+    const linkRate = rate(elementsLinked, elementsTotal);
+    const clashesTotal = clashRow?.total ?? 0;
+    const clashResolutionRate = rate(clashRow?.resolved ?? 0, clashesTotal);
+    const modelReadiness = rate(modelRow?.ready ?? 0, modelRow?.total ?? 0);
+    const fourDProgress = Math.round((linkRow?.progress ?? 0) * 100) / 100;
+    const digitalTwinIndex = Math.round(
+      linkRate * 0.4 + clashResolutionRate * 0.2 + modelReadiness * 0.2 + fourDProgress * 0.2,
+    );
+
+    return {
+      modelsTotal: modelRow?.total ?? 0,
+      modelsReady: modelRow?.ready ?? 0,
+      modelsProcessing: modelRow?.processing ?? 0,
+      modelsFailed: modelRow?.failed ?? 0,
+      elementsTotal,
+      elementsLinked,
+      linkRate,
+      fourDProgress,
+      elementsNotExecuted: Math.max(0, elementsTotal - (completedRow?.completed ?? 0)),
+      upcomingElements: upcomingRow?.upcoming ?? 0,
+      pointCloudsTotal: pointCloudRow?.total ?? 0,
+      pointCloudsReady: pointCloudRow?.ready ?? 0,
+      progressRendersReady: renderRow?.ready ?? 0,
+      progressRendersProcessing: renderRow?.processing ?? 0,
+      progressRendersFailed: renderRow?.failed ?? 0,
+      clashesTotal,
+      clashesOpen: clashRow?.open ?? 0,
+      clashesWithSnags: clashRow?.withSnags ?? 0,
+      clashResolutionRate,
+      digitalTwinIndex,
       generatedAt: new Date().toISOString(),
     };
   });

@@ -1,3 +1,4 @@
+export * from './bim';
 export * from './constants';
 export * from './documents';
 export * from './encryption';
