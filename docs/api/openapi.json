@@ -3441,6 +3441,328 @@
           "bim"
         ]
       }
+    },
+    "/api/v1/tenants/{tenantId}/projects/{projectId}/ai/ask": {
+      "post": {
+        "operationId": "AiController_ask",
+        "parameters": [],
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Ask the project assistant and persist the cited answer",
+        "tags": [
+          "ai"
+        ]
+      }
+    },
+    "/api/v1/tenants/{tenantId}/projects/{projectId}/ai/conversations": {
+      "get": {
+        "operationId": "AiController_conversations",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "List the current user AI conversations for a project",
+        "tags": [
+          "ai"
+        ]
+      }
+    },
+    "/api/v1/tenants/{tenantId}/projects/{projectId}/ai/conversations/{conversationId}": {
+      "get": {
+        "operationId": "AiController_conversation",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Get an AI conversation with messages and citations",
+        "tags": [
+          "ai"
+        ]
+      },
+      "delete": {
+        "operationId": "AiController_deleteConversation",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Archive an AI conversation",
+        "tags": [
+          "ai"
+        ]
+      }
+    },
+    "/api/v1/tenants/{tenantId}/projects/{projectId}/ai/ingest": {
+      "post": {
+        "operationId": "AiController_ingest",
+        "parameters": [],
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Index a clean document version for retrieval",
+        "tags": [
+          "ai"
+        ]
+      }
+    },
+    "/api/v1/tenants/{tenantId}/projects/{projectId}/ai/recommendations": {
+      "get": {
+        "operationId": "AiController_recommendations",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "List AI recommendations and risks",
+        "tags": [
+          "ai"
+        ]
+      }
+    },
+    "/api/v1/tenants/{tenantId}/projects/{projectId}/ai/recommendations/generate": {
+      "post": {
+        "operationId": "AiController_generateRecommendations",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Generate deterministic recommendations from project signals",
+        "tags": [
+          "ai"
+        ]
+      }
+    },
+    "/api/v1/tenants/{tenantId}/projects/{projectId}/ai/recommendations/{recommendationId}": {
+      "patch": {
+        "operationId": "AiController_updateRecommendation",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Acknowledge, dismiss or action a recommendation",
+        "tags": [
+          "ai"
+        ]
+      }
+    },
+    "/api/v1/tenants/{tenantId}/projects/{projectId}/ai/dashboard": {
+      "get": {
+        "operationId": "AiController_dashboard",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "G09 intelligent dashboard indicators",
+        "tags": [
+          "ai"
+        ]
+      }
+    },
+    "/api/v1/tenants/{tenantId}/projects/{projectId}/ai/mcp": {
+      "post": {
+        "operationId": "AiController_mcp",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "MCP JSON-RPC endpoint exposing project tools",
+        "tags": [
+          "ai"
+        ]
+      }
+    },
+    "/api/v1/tenants/{tenantId}/whatsapp/config": {
+      "get": {
+        "operationId": "WhatsAppController_config",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Read the tenant WhatsApp Business configuration",
+        "tags": [
+          "whatsapp"
+        ]
+      },
+      "put": {
+        "operationId": "WhatsAppController_upsertConfig",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Create or update the WhatsApp Business configuration",
+        "tags": [
+          "whatsapp"
+        ]
+      },
+      "delete": {
+        "operationId": "WhatsAppController_deleteConfig",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Disable and archive the WhatsApp Business configuration",
+        "tags": [
+          "whatsapp"
+        ]
+      }
+    },
+    "/api/v1/tenants/{tenantId}/whatsapp/messages": {
+      "get": {
+        "operationId": "WhatsAppController_messages",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "List inbound and outbound WhatsApp messages",
+        "tags": [
+          "whatsapp"
+        ]
+      }
+    },
+    "/api/v1/tenants/{tenantId}/whatsapp/send": {
+      "post": {
+        "operationId": "WhatsAppController_send",
+        "parameters": [],
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Send a WhatsApp text or approved template message",
+        "tags": [
+          "whatsapp"
+        ]
+      }
+    },
+    "/api/v1/webhooks/whatsapp": {
+      "get": {
+        "operationId": "WhatsAppWebhookController_verify",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "Verify the Meta WhatsApp webhook subscription",
+        "tags": [
+          "whatsapp-webhooks"
+        ]
+      },
+      "post": {
+        "operationId": "WhatsAppWebhookController_receive",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "Receive signed WhatsApp messages and delivery statuses",
+        "tags": [
+          "whatsapp-webhooks"
+        ]
+      }
     }
   },
   "info": {
