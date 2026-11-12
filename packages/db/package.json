@@ -33,6 +33,7 @@
   },
   "dependencies": {
     "@node-rs/argon2": "2.2.2",
+    "@p01/ai": "workspace:*",
     "@p01/bim": "workspace:*",
     "@p01/shared": "workspace:*",
     "dotenv": "18.0.10",

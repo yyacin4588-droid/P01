@@ -79,6 +79,23 @@ export class Database {
     });
   }
 
+  /**
+   * Tenant-scoped transaction without an authenticated user. Only for trusted
+   * server flows that have already verified the tenant out of band (for
+   * example a signed WhatsApp webhook). RLS policies that depend on
+   * app.current_user_id() still fail closed.
+   */
+  async withTenantScope<T>(
+    tenantId: string,
+    fn: (tx: AppTransaction) => Promise<T>,
+  ): Promise<T> {
+    assertUuid(tenantId, 'tenantId');
+    return this.app.transaction(async (tx) => {
+      await tx.execute(sql`select set_config('app.tenant_id', ${tenantId}, true)`);
+      return fn(tx);
+    });
+  }
+
   async healthCheck(): Promise<boolean> {
     const result = await this.appPool.query<{ ok: number }>('select 1 as ok');
     return result.rows[0]?.ok === 1;

@@ -1,5 +1,6 @@
 export * from './audit';
 export * from './auth';
+export * from './ai';
 export * from './bim';
 export * from './collaboration';
 export * from './columns';

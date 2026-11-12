@@ -1,6 +1,7 @@
 export * from './database';
 export * from './schema';
 export * from './services/audit';
+export * from './services/ai';
 export * from './services/bim';
 export * from './services/collaboration';
 export * from './services/context';
@@ -20,4 +21,5 @@ export * from './services/resources';
 export * from './services/projects';
 export * from './services/roles';
 export * from './services/tenants';
+export * from './services/whatsapp';
 export { syncPermissions } from './seed/permissions';

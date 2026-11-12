@@ -6,7 +6,7 @@ import { auditLog } from '../schema';
 export interface AuditEventInput {
   readonly tenantId: string | null;
   readonly projectId?: string | null;
-  readonly actorUserId: string;
+  readonly actorUserId: string | null;
   readonly action: string;
   readonly resourceType: string;
   readonly resourceId: string;
