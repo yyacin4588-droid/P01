@@ -1,4 +1,6 @@
 import { Module } from '@nestjs/common';
+import { AiController } from './ai/ai.controller.js';
+import { AiService } from './ai/ai.service.js';
 import { AuditController } from './audit/audit.controller.js';
 import { AuthController } from './auth/auth.controller.js';
 import { DecisionsController } from './collaboration/decisions.controller.js';
@@ -43,6 +45,9 @@ import { WorkforceController } from './resources/workforce.controller.js';
 import { RolesController } from './roles/roles.controller.js';
 import { TenantController } from './tenants/tenant.controller.js';
 import { TenantsController } from './tenants/tenants.controller.js';
+import { WhatsAppController } from './whatsapp/whatsapp.controller.js';
+import { WhatsAppWebhookController } from './whatsapp/whatsapp-webhook.controller.js';
+import { WhatsAppService } from './whatsapp/whatsapp.service.js';
 
 @Module({
   controllers: [
@@ -87,7 +92,10 @@ import { TenantsController } from './tenants/tenants.controller.js';
     EquipmentController,
     WorkforceController,
     BimController,
+    AiController,
+    WhatsAppController,
+    WhatsAppWebhookController,
   ],
-  providers: [FilesService, ExportsService, BimService],
+  providers: [FilesService, ExportsService, BimService, AiService, WhatsAppService],
 })
 export class ApiModule {}

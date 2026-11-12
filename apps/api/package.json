@@ -21,6 +21,7 @@
     "@nestjs/platform-express": "12.4.2",
     "@nestjs/swagger": "12.1.1",
     "@node-rs/argon2": "2.2.2",
+    "@p01/ai": "workspace:*",
     "@p01/db": "workspace:*",
     "@p01/bim": "workspace:*",
     "@p01/schemas": "workspace:*",

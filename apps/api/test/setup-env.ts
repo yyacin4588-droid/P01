@@ -13,3 +13,4 @@ config({
 process.env.NODE_ENV = 'test';
 process.env.BETTER_AUTH_URL = 'http://127.0.0.1:4100';
 process.env.API_PUBLIC_URL = 'http://127.0.0.1:4100';
+process.env.WHATSAPP_GRAPH_BASE_URL = 'http://127.0.0.1:4199';

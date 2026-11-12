@@ -39,6 +39,20 @@ const environmentSchema = z.object({
   CLAMAV_HOST: z.string().min(1).default('127.0.0.1'),
   CLAMAV_PORT: z.coerce.number().int().min(1).max(65_535).default(3310),
   CLAMAV_TIMEOUT_MS: z.coerce.number().int().min(1_000).max(120_000).default(30_000),
+  AI_PROVIDER: z.enum(['extractive', 'openai-compatible']).default('extractive'),
+  AI_BASE_URL: z.url().optional(),
+  AI_API_KEY: z.string().min(1).optional(),
+  AI_CHAT_MODEL: z.string().min(1).default('gpt-4.1-mini'),
+  AI_EMBEDDING_PROVIDER: z.enum(['hashing', 'openai']).default('hashing'),
+  AI_EMBEDDING_MODEL: z.string().min(1).default('text-embedding-3-small'),
+  AI_EMBEDDING_DIMENSIONS: z.coerce.number().int().min(64).max(4_096).default(384),
+  AI_MAX_OUTPUT_TOKENS: z.coerce.number().int().min(128).max(8_192).default(1_200),
+  AI_REQUEST_TIMEOUT_MS: z.coerce.number().int().min(1_000).max(120_000).default(30_000),
+  AI_INGESTION_MAX_BYTES: z.coerce.number().int().min(1_024).max(52_428_800).default(10_485_760),
+  WHATSAPP_API_VERSION: z.string().min(2).max(20).default('v23.0'),
+  WHATSAPP_GRAPH_BASE_URL: z.url().default('https://graph.facebook.com'),
+  WHATSAPP_VERIFY_TOKEN: z.string().min(8).optional(),
+  WHATSAPP_APP_SECRET: z.string().min(16).optional(),
 });
 
 const schema = environmentSchema.superRefine((value, context) => {
@@ -72,6 +86,23 @@ const schema = environmentSchema.superRefine((value, context) => {
         code: 'custom',
         path: ['CLAMAV_MODE'],
         message: 'Production requires ClamAV scanning',
+      });
+    }
+    if (value.AI_PROVIDER === 'openai-compatible' && (!value.AI_BASE_URL || !value.AI_API_KEY)) {
+      context.addIssue({
+        code: 'custom',
+        path: ['AI_BASE_URL'],
+        message: 'AI_BASE_URL and AI_API_KEY are required for the hosted AI provider',
+      });
+    }
+    if (
+      value.AI_EMBEDDING_PROVIDER === 'openai' &&
+      (!value.AI_BASE_URL || !value.AI_API_KEY)
+    ) {
+      context.addIssue({
+        code: 'custom',
+        path: ['AI_EMBEDDING_PROVIDER'],
+        message: 'AI_BASE_URL and AI_API_KEY are required for OpenAI embeddings',
       });
     }
   }
@@ -122,5 +153,23 @@ export const env = {
     host: values.CLAMAV_HOST,
     port: values.CLAMAV_PORT,
     timeoutMs: values.CLAMAV_TIMEOUT_MS,
+  },
+  ai: {
+    provider: values.AI_PROVIDER,
+    baseUrl: values.AI_BASE_URL ?? '',
+    apiKey: values.AI_API_KEY ?? '',
+    chatModel: values.AI_CHAT_MODEL,
+    embeddingProvider: values.AI_EMBEDDING_PROVIDER,
+    embeddingModel: values.AI_EMBEDDING_MODEL,
+    embeddingDimensions: values.AI_EMBEDDING_DIMENSIONS,
+    maxOutputTokens: values.AI_MAX_OUTPUT_TOKENS,
+    requestTimeoutMs: values.AI_REQUEST_TIMEOUT_MS,
+    ingestionMaxBytes: values.AI_INGESTION_MAX_BYTES,
+  },
+  whatsapp: {
+    apiVersion: values.WHATSAPP_API_VERSION,
+    graphBaseUrl: values.WHATSAPP_GRAPH_BASE_URL.replace(/\/+$/, ''),
+    verifyToken: values.WHATSAPP_VERIFY_TOKEN ?? '',
+    appSecret: values.WHATSAPP_APP_SECRET ?? '',
   },
 } as const;
