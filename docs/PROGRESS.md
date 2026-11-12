@@ -410,6 +410,8 @@ Lighthouse a11y ✅ 100 (sign-in) / 100 (projects)
 6. ✅ واجهة BIM بسبعة تبويبات: نظرة عامة، النماذج، العارض ثلاثي الأبعاد (three + web-ifc)، تخطيط 4D، التصادمات، السحابات النقطية، الكميات؛ مع حالات loading/empty/error وترجمة ar/fr/en وRTL.
 7. ✅ E2E لرحلة P4: استيراد نموذجين IFC، كشف تصادم، إنشاء تحفظة، العارض، QTO، سحابة نقطية، ولقطات حية في `docs/screenshots/`.
 8. ✅ قرارات معمارية: ADR-0011 (web-ifc/three دون Fragments، وGIF مؤقت لـ4D)، ADR-0012 (كشف AABB).
+9. ✅ التحقق النهائي: `pnpm lint` + `pnpm typecheck` + `pnpm test` + `pnpm build` + `pnpm format:check` خضراء، و5/5 اختبارات E2E (P1–P4 + a11y) ناجحة، وإصلاح تحميل WASM في العارض (`SetWasmPath('/wasm/', true)`).
+10. ✅ الـcommits: `e645e56` (حزمة BIM)، `e0d8e2d` (قاعدة البيانات)، `ffd9d0c` (API)، `1516ffd` (الواجهة)، `5f4ee00` (التوثيق وE2E).
 
 ## ما تبقى لإغلاق P4
 
