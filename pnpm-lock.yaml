@@ -223,6 +223,9 @@ importers:
       '@node-rs/argon2':
         specifier: 2.2.2
         version: 2.2.2
+      '@p01/ai':
+        specifier: workspace:*
+        version: link:../../packages/ai
       '@p01/bim':
         specifier: workspace:*
         version: link:../../packages/bim
@@ -397,6 +400,18 @@ importers:
         specifier: 5.9.3
         version: 5.9.3
 
+  packages/ai:
+    devDependencies:
+      '@types/node':
+        specifier: 24.10.1
+        version: 24.10.1
+      typescript:
+        specifier: 5.9.3
+        version: 5.9.3
+      vitest:
+        specifier: 5.1.0
+        version: 5.1.0(@opentelemetry/api@1.10.0)(@types/node@24.10.1)(@vitest/coverage-v8@5.1.0)(vite@8.3.6(@types/node@24.10.1)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15))
+
   packages/bim:
     dependencies:
       '@p01/shared':
@@ -424,6 +439,9 @@ importers:
       '@node-rs/argon2':
         specifier: 2.2.2
         version: 2.2.2
+      '@p01/ai':
+        specifier: workspace:*
+        version: link:../ai
       '@p01/bim':
         specifier: workspace:*
         version: link:../bim

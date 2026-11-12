@@ -60,6 +60,7 @@ export default tseslint.config(
           './packages/shared/tsconfig.test.json',
           './packages/schemas/tsconfig.test.json',
           './packages/bim/tsconfig.test.json',
+          './packages/ai/tsconfig.test.json',
           './e2e/tsconfig.json',
         ],
         tsconfigRootDir: import.meta.dirname,
