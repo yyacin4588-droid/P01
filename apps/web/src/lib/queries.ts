@@ -4,6 +4,9 @@ import { useQuery, type UseQueryResult } from '@tanstack/react-query';
 import { apiFetch } from './api';
 import {
   queryKeys,
+  type BimClashFilters,
+  type BimElementFilters,
+  type BimModelFilters,
   type CertificationFilters,
   type ContractFilters,
   type DecisionFilters,
@@ -29,6 +32,14 @@ import {
   type WorkforceFilters,
 } from './query-keys';
 import type {
+  BimClashRecord,
+  BimDashboard,
+  BimElementLinkRecord,
+  BimElementRecord,
+  BimModelRecord,
+  BimPointCloudRecord,
+  BimProgressRenderRecord,
+  BimQuantitiesSummary,
   CertificationRecord,
   ContractRecord,
   CriticalPathResult,
@@ -39,6 +50,7 @@ import type {
   EquipmentRecord,
   FieldDashboard,
   FinanceDashboard,
+  FourDTimeline,
   GeneralDashboard,
   InvoiceRecord,
   MaterialRecord,
@@ -68,6 +80,7 @@ import type {
   StockItemRecord,
   StockMovementRecord,
   TaskRecord,
+  TechnicalDashboard,
   TenantMembersResponse,
   TenantResponse,
   WorkforceRecord,
@@ -1011,6 +1024,221 @@ export function useWorkforce(
       ),
     enabled: Boolean(tenantId && projectId),
     placeholderData: (previous) => previous,
+    retry: shouldRetry,
+  });
+}
+
+export function useBimModels(
+  tenantId: string | undefined,
+  projectId: string | undefined,
+  filters: BimModelFilters,
+): UseQueryResult<PagedResponse<BimModelRecord>> {
+  return useQuery({
+    queryKey: queryKeys.bimModels(tenantId ?? 'none', projectId ?? 'none', filters),
+    queryFn: () =>
+      apiFetch<PagedResponse<BimModelRecord>>(
+        `/api/v1/tenants/${tenantId}/projects/${projectId}/bim/models${buildQuery({
+          page: filters.page ?? 1,
+          pageSize: 20,
+          search: filters.search,
+          status: filters.status,
+          discipline: filters.discipline,
+          buildingId: filters.buildingId,
+        })}`,
+      ),
+    enabled: Boolean(tenantId && projectId),
+    placeholderData: (previous) => previous,
+    retry: shouldRetry,
+  });
+}
+
+export function useBimModelDirectory(
+  tenantId: string | undefined,
+  projectId: string | undefined,
+): UseQueryResult<PagedResponse<BimModelRecord>> {
+  return useQuery({
+    queryKey: queryKeys.bimModelDirectory(tenantId ?? 'none', projectId ?? 'none'),
+    queryFn: () =>
+      apiFetch<PagedResponse<BimModelRecord>>(
+        `/api/v1/tenants/${tenantId}/projects/${projectId}/bim/models?page=1&pageSize=100`,
+      ),
+    enabled: Boolean(tenantId && projectId),
+    staleTime: 30_000,
+    retry: shouldRetry,
+  });
+}
+
+export function useBimElements(
+  tenantId: string | undefined,
+  projectId: string | undefined,
+  filters: BimElementFilters,
+): UseQueryResult<PagedResponse<BimElementRecord>> {
+  return useQuery({
+    queryKey: queryKeys.bimElements(tenantId ?? 'none', projectId ?? 'none', filters),
+    queryFn: () =>
+      apiFetch<PagedResponse<BimElementRecord>>(
+        `/api/v1/tenants/${tenantId}/projects/${projectId}/bim/elements${buildQuery({
+          page: filters.page ?? 1,
+          pageSize: 50,
+          modelId: filters.modelId,
+          buildingId: filters.buildingId,
+          storeyExpressId: filters.storeyExpressId,
+          ifcType: filters.ifcType,
+          search: filters.search,
+          linked: filters.linked,
+        })}`,
+      ),
+    enabled: Boolean(tenantId && projectId),
+    placeholderData: (previous) => previous,
+    retry: shouldRetry,
+  });
+}
+
+export function useBimElementLinks(
+  tenantId: string | undefined,
+  projectId: string | undefined,
+  elementId?: string,
+): UseQueryResult<{ links: readonly BimElementLinkRecord[] }> {
+  return useQuery({
+    queryKey: queryKeys.bimElementLinks(tenantId ?? 'none', projectId ?? 'none', elementId),
+    queryFn: () =>
+      apiFetch<{ links: readonly BimElementLinkRecord[] }>(
+        `/api/v1/tenants/${tenantId}/projects/${projectId}/bim/element-links${buildQuery({
+          elementId,
+        })}`,
+      ),
+    enabled: Boolean(tenantId && projectId),
+    retry: shouldRetry,
+  });
+}
+
+export function useBimTimeline(
+  tenantId: string | undefined,
+  projectId: string | undefined,
+): UseQueryResult<FourDTimeline> {
+  return useQuery({
+    queryKey: queryKeys.bimTimeline(tenantId ?? 'none', projectId ?? 'none'),
+    queryFn: () =>
+      apiFetch<FourDTimeline>(`/api/v1/tenants/${tenantId}/projects/${projectId}/bim/4d/timeline`),
+    enabled: Boolean(tenantId && projectId),
+    staleTime: 30_000,
+    retry: shouldRetry,
+  });
+}
+
+export function useBimClashes(
+  tenantId: string | undefined,
+  projectId: string | undefined,
+  filters: BimClashFilters,
+): UseQueryResult<PagedResponse<BimClashRecord>> {
+  return useQuery({
+    queryKey: queryKeys.bimClashes(tenantId ?? 'none', projectId ?? 'none', filters),
+    queryFn: () =>
+      apiFetch<PagedResponse<BimClashRecord>>(
+        `/api/v1/tenants/${tenantId}/projects/${projectId}/bim/clashes${buildQuery({
+          page: filters.page ?? 1,
+          pageSize: 20,
+          status: filters.status,
+          severity: filters.severity,
+          modelId: filters.modelId,
+        })}`,
+      ),
+    enabled: Boolean(tenantId && projectId),
+    placeholderData: (previous) => previous,
+    retry: shouldRetry,
+  });
+}
+
+export function useBimClashDirectory(
+  tenantId: string | undefined,
+  projectId: string | undefined,
+): UseQueryResult<PagedResponse<BimClashRecord>> {
+  return useQuery({
+    queryKey: queryKeys.bimClashDirectory(tenantId ?? 'none', projectId ?? 'none'),
+    queryFn: () =>
+      apiFetch<PagedResponse<BimClashRecord>>(
+        `/api/v1/tenants/${tenantId}/projects/${projectId}/bim/clashes?page=1&pageSize=100`,
+      ),
+    enabled: Boolean(tenantId && projectId),
+    staleTime: 30_000,
+    retry: shouldRetry,
+  });
+}
+
+export function useBimPointClouds(
+  tenantId: string | undefined,
+  projectId: string | undefined,
+): UseQueryResult<{ pointClouds: readonly BimPointCloudRecord[] }> {
+  return useQuery({
+    queryKey: queryKeys.bimPointClouds(tenantId ?? 'none', projectId ?? 'none'),
+    queryFn: () =>
+      apiFetch<{ pointClouds: readonly BimPointCloudRecord[] }>(
+        `/api/v1/tenants/${tenantId}/projects/${projectId}/bim/point-clouds`,
+      ),
+    enabled: Boolean(tenantId && projectId),
+    retry: shouldRetry,
+  });
+}
+
+export function useBimProgressRenders(
+  tenantId: string | undefined,
+  projectId: string | undefined,
+): UseQueryResult<{ renders: readonly BimProgressRenderRecord[] }> {
+  return useQuery({
+    queryKey: queryKeys.bimProgressRenders(tenantId ?? 'none', projectId ?? 'none'),
+    queryFn: () =>
+      apiFetch<{ renders: readonly BimProgressRenderRecord[] }>(
+        `/api/v1/tenants/${tenantId}/projects/${projectId}/bim/progress-renders`,
+      ),
+    enabled: Boolean(tenantId && projectId),
+    retry: shouldRetry,
+  });
+}
+
+export function useBimQuantities(
+  tenantId: string | undefined,
+  projectId: string | undefined,
+  modelId?: string,
+): UseQueryResult<{ summary: BimQuantitiesSummary }> {
+  return useQuery({
+    queryKey: queryKeys.bimQuantities(tenantId ?? 'none', projectId ?? 'none', modelId),
+    queryFn: () =>
+      apiFetch<{ summary: BimQuantitiesSummary }>(
+        `/api/v1/tenants/${tenantId}/projects/${projectId}/bim/quantities${buildQuery({
+          modelId,
+        })}`,
+      ),
+    enabled: Boolean(tenantId && projectId),
+    retry: shouldRetry,
+  });
+}
+
+export function useBimDashboard(
+  tenantId: string | undefined,
+  projectId: string | undefined,
+): UseQueryResult<{ dashboard: BimDashboard }> {
+  return useQuery({
+    queryKey: queryKeys.bimDashboard(tenantId ?? 'none', projectId ?? 'none'),
+    queryFn: () =>
+      apiFetch<{ dashboard: BimDashboard }>(
+        `/api/v1/tenants/${tenantId}/projects/${projectId}/dashboard/bim`,
+      ),
+    enabled: Boolean(tenantId && projectId),
+    retry: shouldRetry,
+  });
+}
+
+export function useTechnicalDashboard(
+  tenantId: string | undefined,
+  projectId: string | undefined,
+): UseQueryResult<{ dashboard: TechnicalDashboard }> {
+  return useQuery({
+    queryKey: queryKeys.technicalDashboard(tenantId ?? 'none', projectId ?? 'none'),
+    queryFn: () =>
+      apiFetch<{ dashboard: TechnicalDashboard }>(
+        `/api/v1/tenants/${tenantId}/projects/${projectId}/dashboard/technical`,
+      ),
+    enabled: Boolean(tenantId && projectId),
     retry: shouldRetry,
   });
 }

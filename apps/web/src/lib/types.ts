@@ -1,4 +1,8 @@
 import type {
+  BimClashSeverity,
+  BimClashStatus,
+  BimDiscipline,
+  BimModelStatus,
   CertificationStatus,
   ContractStatus,
   ContractType,
@@ -956,4 +960,220 @@ export interface GeneralDashboard {
   readonly financialByCurrency: readonly CurrencyFinancialPosition[];
   readonly performanceIndex: number;
   readonly generatedAt: string;
+}
+
+export interface BimBounds {
+  readonly min: readonly [number, number, number];
+  readonly max: readonly [number, number, number];
+}
+
+export interface BimModelRecord {
+  readonly id: string;
+  readonly tenantId: string;
+  readonly projectId: string;
+  readonly buildingId: string | null;
+  readonly fileId: string;
+  readonly name: string;
+  readonly discipline: BimDiscipline;
+  readonly schema: string | null;
+  readonly status: BimModelStatus;
+  readonly projectName: string | null;
+  readonly elementCount: number;
+  readonly storeyCount: number;
+  readonly bounds: BimBounds | null;
+  readonly processingError: string | null;
+  readonly processedAt: string | null;
+  readonly createdBy: string | null;
+  readonly updatedBy: string | null;
+  readonly createdAt: string;
+  readonly updatedAt: string;
+}
+
+export interface BimElementRecord {
+  readonly id: string;
+  readonly tenantId: string;
+  readonly projectId: string;
+  readonly modelId: string;
+  readonly buildingId: string | null;
+  readonly expressId: number;
+  readonly globalId: string | null;
+  readonly ifcType: string;
+  readonly name: string | null;
+  readonly storeyExpressId: number | null;
+  readonly storeyName: string | null;
+  readonly quantities: Record<string, number>;
+  readonly properties: Record<string, string | number | boolean | null>;
+  readonly bounds: BimBounds | null;
+  readonly createdAt: string;
+  readonly updatedAt: string;
+}
+
+export interface BimElementLinkRecord {
+  readonly id: string;
+  readonly elementId: string;
+  readonly activityId: string;
+  readonly activityCode: string;
+  readonly activityName: string;
+  readonly startDate: string;
+  readonly endDate: string;
+  readonly progress: string;
+  readonly status: ScheduleActivityStatus;
+  readonly createdAt: string;
+}
+
+export interface BimClashRecord {
+  readonly id: string;
+  readonly tenantId: string;
+  readonly projectId: string;
+  readonly modelAId: string;
+  readonly modelBId: string;
+  readonly elementAId: string;
+  readonly elementBId: string;
+  readonly elementAType: string | null;
+  readonly elementAName: string | null;
+  readonly elementBType: string | null;
+  readonly elementBName: string | null;
+  readonly overlapVolume: string;
+  readonly severity: BimClashSeverity;
+  readonly status: BimClashStatus;
+  readonly snagId: string | null;
+  readonly notes: string | null;
+  readonly createdAt: string;
+  readonly updatedAt: string;
+}
+
+export interface BimPointCloudRecord {
+  readonly id: string;
+  readonly tenantId: string;
+  readonly projectId: string;
+  readonly fileId: string;
+  readonly name: string;
+  readonly format: string;
+  readonly pointCount: number;
+  readonly bounds: BimBounds | null;
+  readonly status: 'uploaded' | 'ready' | 'failed';
+  readonly errorMessage: string | null;
+  readonly createdAt: string;
+  readonly updatedAt: string;
+}
+
+export interface BimProgressRenderRecord {
+  readonly id: string;
+  readonly tenantId: string;
+  readonly projectId: string;
+  readonly name: string;
+  readonly startDate: string;
+  readonly endDate: string;
+  readonly frameCount: number;
+  readonly fileId: string | null;
+  readonly status: 'processing' | 'ready' | 'failed';
+  readonly errorMessage: string | null;
+  readonly createdAt: string;
+  readonly updatedAt: string;
+}
+
+export interface FourDElementActivity {
+  readonly id: string;
+  readonly code: string;
+  readonly name: string;
+  readonly startDate: string;
+  readonly endDate: string;
+  readonly progress: string;
+  readonly status: ScheduleActivityStatus;
+}
+
+export interface FourDElement {
+  readonly id: string;
+  readonly modelId: string;
+  readonly expressId: number;
+  readonly globalId: string | null;
+  readonly ifcType: string;
+  readonly name: string | null;
+  readonly storeyName: string | null;
+  readonly buildingId: string | null;
+  readonly bounds: BimBounds | null;
+  readonly activities: readonly FourDElementActivity[];
+  readonly startDate: string | null;
+  readonly endDate: string | null;
+  readonly progress: number;
+  readonly status: ScheduleActivityStatus | 'unlinked';
+  readonly color: string;
+}
+
+export interface FourDTimeline {
+  readonly generatedAt: string;
+  readonly elements: readonly FourDElement[];
+}
+
+export interface BimQuantitiesSummary {
+  readonly modelCount: number;
+  readonly elementCount: number;
+  readonly linkedElementCount: number;
+  readonly byType: readonly {
+    readonly ifcType: string;
+    readonly elementCount: number;
+    readonly quantities: Readonly<Record<string, number>>;
+  }[];
+  readonly byStorey: readonly {
+    readonly storeyName: string;
+    readonly elementCount: number;
+  }[];
+  readonly totals: Readonly<Record<string, number>>;
+}
+
+export interface TechnicalProgressBucket {
+  readonly key: 'civil' | 'electrical' | 'hvac' | 'plumbing' | 'vrd' | 'equipment' | 'other';
+  readonly label: string;
+  readonly progress: number;
+  readonly activities: number;
+  readonly lots: number;
+}
+
+export interface TechnicalDashboard {
+  readonly civilProgress: number;
+  readonly electricalProgress: number;
+  readonly hvacProgress: number;
+  readonly plumbingProgress: number;
+  readonly vrdProgress: number;
+  readonly equipmentProgress: number;
+  readonly technicalClashes: number;
+  readonly criticalClashes: number;
+  readonly missingTechnicalDocuments: number;
+  readonly visasPending: number;
+  readonly coordinationAlerts: number;
+  readonly delayedTechnicalActivities: number;
+  readonly progressByBucket: readonly TechnicalProgressBucket[];
+  readonly progressByLot: readonly ProgressGroupCount[];
+  readonly generatedAt: string;
+}
+
+export interface BimDashboard {
+  readonly modelsTotal: number;
+  readonly modelsReady: number;
+  readonly modelsProcessing: number;
+  readonly modelsFailed: number;
+  readonly elementsTotal: number;
+  readonly elementsLinked: number;
+  readonly linkRate: number;
+  readonly fourDProgress: number;
+  readonly elementsNotExecuted: number;
+  readonly upcomingElements: number;
+  readonly pointCloudsTotal: number;
+  readonly pointCloudsReady: number;
+  readonly progressRendersReady: number;
+  readonly progressRendersProcessing: number;
+  readonly progressRendersFailed: number;
+  readonly clashesTotal: number;
+  readonly clashesOpen: number;
+  readonly clashesWithSnags: number;
+  readonly clashResolutionRate: number;
+  readonly digitalTwinIndex: number;
+  readonly generatedAt: string;
+}
+
+export interface BimClashDetectionResult {
+  readonly modelAId: string;
+  readonly modelBId: string;
+  readonly detected: number;
+  readonly inserted: number;
 }

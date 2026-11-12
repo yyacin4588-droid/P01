@@ -161,8 +161,8 @@ export const NAV_ITEMS: readonly NavItemDefinition[] = [
     phase: 'P4',
     scope: 'project',
     segment: 'bim',
-    permissions: ['project:read'],
-    implemented: false,
+    permissions: ['bim:read'],
+    implemented: true,
   },
   {
     key: 'reception',

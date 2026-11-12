@@ -154,6 +154,31 @@ export interface WorkforceFilters {
   readonly page?: number;
 }
 
+export interface BimModelFilters {
+  readonly search?: string;
+  readonly status?: string;
+  readonly discipline?: string;
+  readonly buildingId?: string;
+  readonly page?: number;
+}
+
+export interface BimElementFilters {
+  readonly modelId?: string;
+  readonly buildingId?: string;
+  readonly storeyExpressId?: number;
+  readonly ifcType?: string;
+  readonly search?: string;
+  readonly linked?: 'true' | 'false';
+  readonly page?: number;
+}
+
+export interface BimClashFilters {
+  readonly status?: string;
+  readonly severity?: string;
+  readonly modelId?: string;
+  readonly page?: number;
+}
+
 export const queryKeys = {
   me: ['me'] as const,
   tenant: (tenantId: string) => ['tenant', tenantId] as const,
@@ -408,4 +433,56 @@ export const queryKeys = {
       filters.status ?? '',
       filters.page ?? 1,
     ] as const,
+  bimModels: (tenantId: string, projectId: string, filters: BimModelFilters = {}) =>
+    [
+      'bim-models',
+      tenantId,
+      projectId,
+      filters.search ?? '',
+      filters.status ?? '',
+      filters.discipline ?? '',
+      filters.buildingId ?? '',
+      filters.page ?? 1,
+    ] as const,
+  bimModelDirectory: (tenantId: string, projectId: string) =>
+    ['bim-models', tenantId, projectId, 'directory'] as const,
+  bimElements: (tenantId: string, projectId: string, filters: BimElementFilters = {}) =>
+    [
+      'bim-elements',
+      tenantId,
+      projectId,
+      filters.modelId ?? '',
+      filters.buildingId ?? '',
+      filters.storeyExpressId ?? '',
+      filters.ifcType ?? '',
+      filters.search ?? '',
+      filters.linked ?? '',
+      filters.page ?? 1,
+    ] as const,
+  bimElementLinks: (tenantId: string, projectId: string, elementId?: string) =>
+    ['bim-element-links', tenantId, projectId, elementId ?? ''] as const,
+  bimTimeline: (tenantId: string, projectId: string) =>
+    ['bim-timeline', tenantId, projectId] as const,
+  bimClashes: (tenantId: string, projectId: string, filters: BimClashFilters = {}) =>
+    [
+      'bim-clashes',
+      tenantId,
+      projectId,
+      filters.status ?? '',
+      filters.severity ?? '',
+      filters.modelId ?? '',
+      filters.page ?? 1,
+    ] as const,
+  bimClashDirectory: (tenantId: string, projectId: string) =>
+    ['bim-clashes', tenantId, projectId, 'directory'] as const,
+  bimPointClouds: (tenantId: string, projectId: string) =>
+    ['bim-point-clouds', tenantId, projectId] as const,
+  bimProgressRenders: (tenantId: string, projectId: string) =>
+    ['bim-progress-renders', tenantId, projectId] as const,
+  bimQuantities: (tenantId: string, projectId: string, modelId?: string) =>
+    ['bim-quantities', tenantId, projectId, modelId ?? ''] as const,
+  bimDashboard: (tenantId: string, projectId: string) =>
+    ['bim-dashboard', tenantId, projectId] as const,
+  technicalDashboard: (tenantId: string, projectId: string) =>
+    ['technical-dashboard', tenantId, projectId] as const,
 };

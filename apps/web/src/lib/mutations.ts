@@ -4,6 +4,10 @@ import { useMutation, useQueryClient } from '@tanstack/react-query';
 import type {
   addProjectMemberSchema,
   archiveDocumentSchema,
+  createBimElementLinkSchema,
+  createBimModelSchema,
+  createBimPointCloudSchema,
+  createBimProgressRenderSchema,
   createBuildingSchema,
   createCertificationSchema,
   createContractSchema,
@@ -30,6 +34,7 @@ import type {
   createScheduleDependencySchema,
   createSiteVisitSchema,
   createSnagSchema,
+  createSnagFromClashSchema,
   createStakeholderSchema,
   createStatementSchema,
   createStockItemSchema,
@@ -38,6 +43,9 @@ import type {
   createTenantSchema,
   createWorkforceSchema,
   createZoneSchema,
+  detectBimClashesSchema,
+  updateBimClashSchema,
+  updateBimModelSchema,
   updateBuildingSchema,
   updateCertificationSchema,
   updateContractSchema,
@@ -70,6 +78,12 @@ import { apiFetch } from './api';
 import { queryKeys } from './query-keys';
 import type {
   ArchivedResponse,
+  BimClashDetectionResult,
+  BimClashRecord,
+  BimElementLinkRecord,
+  BimModelRecord,
+  BimPointCloudRecord,
+  BimProgressRenderRecord,
   Building,
   CertificationRecord,
   ContractRecord,
@@ -1466,6 +1480,207 @@ export function useUpdateWorkforce(tenantId: string | undefined, projectId: stri
       ),
     onSuccess: async () => {
       await invalidateResources(queryClient, tenantId, projectId);
+    },
+  });
+}
+
+async function invalidateBim(
+  queryClient: QueryClient,
+  tenantId: string | undefined,
+  projectId: string,
+) {
+  const tenant = tenantId ?? 'none';
+  await Promise.all([
+    queryClient.invalidateQueries({ queryKey: ['bim-models', tenant, projectId] }),
+    queryClient.invalidateQueries({ queryKey: ['bim-elements', tenant, projectId] }),
+    queryClient.invalidateQueries({ queryKey: ['bim-element-links', tenant, projectId] }),
+    queryClient.invalidateQueries({ queryKey: queryKeys.bimTimeline(tenant, projectId) }),
+    queryClient.invalidateQueries({ queryKey: ['bim-clashes', tenant, projectId] }),
+    queryClient.invalidateQueries({ queryKey: queryKeys.bimPointClouds(tenant, projectId) }),
+    queryClient.invalidateQueries({ queryKey: queryKeys.bimProgressRenders(tenant, projectId) }),
+    queryClient.invalidateQueries({ queryKey: ['bim-quantities', tenant, projectId] }),
+    queryClient.invalidateQueries({ queryKey: queryKeys.bimDashboard(tenant, projectId) }),
+    queryClient.invalidateQueries({ queryKey: queryKeys.technicalDashboard(tenant, projectId) }),
+    queryClient.invalidateQueries({ queryKey: queryKeys.fieldDashboard(tenant, projectId) }),
+    queryClient.invalidateQueries({ queryKey: queryKeys.generalDashboard(tenant) }),
+  ]);
+}
+
+export function useCreateBimModel(tenantId: string | undefined, projectId: string) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (input: Input<typeof createBimModelSchema>) =>
+      apiFetch<{ model: BimModelRecord }>(
+        `/api/v1/tenants/${tenantId}/projects/${projectId}/bim/models`,
+        { method: 'POST', body: JSON.stringify(input) },
+      ),
+    onSuccess: async () => {
+      await invalidateBim(queryClient, tenantId, projectId);
+    },
+  });
+}
+
+export function useUpdateBimModel(tenantId: string | undefined, projectId: string) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({
+      modelId,
+      input,
+    }: {
+      modelId: string;
+      input: Input<typeof updateBimModelSchema>;
+    }) =>
+      apiFetch<{ model: BimModelRecord }>(
+        `/api/v1/tenants/${tenantId}/projects/${projectId}/bim/models/${modelId}`,
+        { method: 'PATCH', body: JSON.stringify(input) },
+      ),
+    onSuccess: async () => {
+      await invalidateBim(queryClient, tenantId, projectId);
+    },
+  });
+}
+
+export function useDeleteBimModel(tenantId: string | undefined, projectId: string) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (modelId: string) =>
+      apiFetch<void>(`/api/v1/tenants/${tenantId}/projects/${projectId}/bim/models/${modelId}`, {
+        method: 'DELETE',
+      }),
+    onSuccess: async () => {
+      await invalidateBim(queryClient, tenantId, projectId);
+    },
+  });
+}
+
+export function useCreateBimElementLink(tenantId: string | undefined, projectId: string) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (input: Input<typeof createBimElementLinkSchema>) =>
+      apiFetch<{ link: BimElementLinkRecord }>(
+        `/api/v1/tenants/${tenantId}/projects/${projectId}/bim/element-links`,
+        { method: 'POST', body: JSON.stringify(input) },
+      ),
+    onSuccess: async () => {
+      await invalidateBim(queryClient, tenantId, projectId);
+    },
+  });
+}
+
+export function useDeleteBimElementLink(tenantId: string | undefined, projectId: string) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (linkId: string) =>
+      apiFetch<void>(
+        `/api/v1/tenants/${tenantId}/projects/${projectId}/bim/element-links/${linkId}`,
+        { method: 'DELETE' },
+      ),
+    onSuccess: async () => {
+      await invalidateBim(queryClient, tenantId, projectId);
+    },
+  });
+}
+
+export function useDetectBimClashes(tenantId: string | undefined, projectId: string) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (input: Input<typeof detectBimClashesSchema>) =>
+      apiFetch<{ result: BimClashDetectionResult }>(
+        `/api/v1/tenants/${tenantId}/projects/${projectId}/bim/clashes/detect`,
+        { method: 'POST', body: JSON.stringify(input) },
+      ),
+    onSuccess: async () => {
+      await invalidateBim(queryClient, tenantId, projectId);
+    },
+  });
+}
+
+export function useUpdateBimClash(tenantId: string | undefined, projectId: string) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({
+      clashId,
+      input,
+    }: {
+      clashId: string;
+      input: Input<typeof updateBimClashSchema>;
+    }) =>
+      apiFetch<{ clash: BimClashRecord }>(
+        `/api/v1/tenants/${tenantId}/projects/${projectId}/bim/clashes/${clashId}`,
+        { method: 'PATCH', body: JSON.stringify(input) },
+      ),
+    onSuccess: async () => {
+      await invalidateBim(queryClient, tenantId, projectId);
+    },
+  });
+}
+
+export function useCreateSnagFromClash(tenantId: string | undefined, projectId: string) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({
+      clashId,
+      input,
+    }: {
+      clashId: string;
+      input: Input<typeof createSnagFromClashSchema>;
+    }) =>
+      apiFetch<{ clashId: string; snagId: string }>(
+        `/api/v1/tenants/${tenantId}/projects/${projectId}/bim/clashes/${clashId}/snag`,
+        { method: 'POST', body: JSON.stringify(input) },
+      ),
+    onSuccess: async () => {
+      await Promise.all([
+        invalidateBim(queryClient, tenantId, projectId),
+        queryClient.invalidateQueries({
+          queryKey: ['snags', tenantId ?? 'none', projectId],
+        }),
+        queryClient.invalidateQueries({
+          queryKey: queryKeys.qualityDashboard(tenantId ?? 'none', projectId),
+        }),
+      ]);
+    },
+  });
+}
+
+export function useCreateBimPointCloud(tenantId: string | undefined, projectId: string) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (input: Input<typeof createBimPointCloudSchema>) =>
+      apiFetch<{ pointCloud: BimPointCloudRecord }>(
+        `/api/v1/tenants/${tenantId}/projects/${projectId}/bim/point-clouds`,
+        { method: 'POST', body: JSON.stringify(input) },
+      ),
+    onSuccess: async () => {
+      await invalidateBim(queryClient, tenantId, projectId);
+    },
+  });
+}
+
+export function useDeleteBimPointCloud(tenantId: string | undefined, projectId: string) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (pointCloudId: string) =>
+      apiFetch<void>(
+        `/api/v1/tenants/${tenantId}/projects/${projectId}/bim/point-clouds/${pointCloudId}`,
+        { method: 'DELETE' },
+      ),
+    onSuccess: async () => {
+      await invalidateBim(queryClient, tenantId, projectId);
+    },
+  });
+}
+
+export function useCreateBimProgressRender(tenantId: string | undefined, projectId: string) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (input: Input<typeof createBimProgressRenderSchema>) =>
+      apiFetch<{ render: BimProgressRenderRecord }>(
+        `/api/v1/tenants/${tenantId}/projects/${projectId}/bim/progress-renders`,
+        { method: 'POST', body: JSON.stringify(input) },
+      ),
+    onSuccess: async () => {
+      await invalidateBim(queryClient, tenantId, projectId);
     },
   });
 }

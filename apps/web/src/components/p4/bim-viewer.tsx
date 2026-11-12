@@ -1,0 +1,385 @@
+'use client';
+
+import { useTranslations } from 'next-intl';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import * as THREE from 'three';
+import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
+import type { FourDElement, FourDTimeline } from '@/lib/types';
+
+type ElementState = 'upcoming' | 'in_progress' | 'completed' | 'delayed' | 'unlinked';
+
+const STATE_COLORS: Readonly<Record<ElementState, string>> = {
+  upcoming: '#cbd5e1',
+  in_progress: '#2563eb',
+  completed: '#16a34a',
+  delayed: '#dc2626',
+  unlinked: '#94a3b8',
+};
+
+const MAX_MESHES = 25_000;
+
+function elementState(element: FourDElement | undefined, dateMs: number): ElementState {
+  if (!element || !element.startDate || !element.endDate) {
+    return 'unlinked';
+  }
+  const start = Date.parse(element.startDate);
+  const end = Date.parse(element.endDate);
+  if (Number.isNaN(start) || Number.isNaN(end)) {
+    return 'unlinked';
+  }
+  if (dateMs < start) {
+    return 'upcoming';
+  }
+  if (dateMs <= end) {
+    return 'in_progress';
+  }
+  return element.progress >= 99.999 ? 'completed' : 'delayed';
+}
+
+interface BimViewerProps {
+  readonly fileUrl: string | null;
+  readonly timeline: FourDTimeline | undefined;
+  readonly date: string;
+  readonly selectedExpressId: number | null;
+  readonly onSelect: (expressId: number | null) => void;
+  readonly onLoaded?: (meshCount: number) => void;
+}
+
+export function BimViewer({
+  fileUrl,
+  timeline,
+  date,
+  selectedExpressId,
+  onSelect,
+  onLoaded,
+}: BimViewerProps) {
+  const t = useTranslations('bim.viewer');
+  const containerRef = useRef<HTMLDivElement | null>(null);
+  const rendererRef = useRef<THREE.WebGLRenderer | null>(null);
+  const sceneRef = useRef<THREE.Scene | null>(null);
+  const cameraRef = useRef<THREE.PerspectiveCamera | null>(null);
+  const controlsRef = useRef<OrbitControls | null>(null);
+  const groupRef = useRef<THREE.Group | null>(null);
+  const helperRef = useRef<THREE.BoxHelper | null>(null);
+  const meshesRef = useRef<Map<number, THREE.Mesh>>(new Map());
+  const materialsRef = useRef<Record<ElementState, THREE.Material> | null>(null);
+  const timelineRef = useRef(timeline);
+  const dateRef = useRef(date);
+  const onSelectRef = useRef(onSelect);
+  const onLoadedRef = useRef(onLoaded);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [meshCount, setMeshCount] = useState(0);
+
+  const timelineByExpressId = useMemo(
+    () => new Map((timeline?.elements ?? []).map((element) => [element.expressId, element])),
+    [timeline],
+  );
+  const timelineByExpressIdRef = useRef(timelineByExpressId);
+  timelineByExpressIdRef.current = timelineByExpressId;
+
+  useEffect(() => {
+    timelineRef.current = timeline;
+    dateRef.current = date;
+    onSelectRef.current = onSelect;
+    onLoadedRef.current = onLoaded;
+  }, [timeline, date, onSelect, onLoaded]);
+
+  useEffect(() => {
+    const container = containerRef.current;
+    if (!container || !fileUrl) {
+      return;
+    }
+
+    let disposed = false;
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color('#f1f5f9');
+    const camera = new THREE.PerspectiveCamera(50, 1, 0.1, 50_000);
+    camera.position.set(12, 10, 12);
+    const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: false });
+    renderer.setPixelRatio(Math.min(2, window.devicePixelRatio));
+    renderer.outputColorSpace = THREE.SRGBColorSpace;
+    container.replaceChildren(renderer.domElement);
+    renderer.domElement.className = 'size-full';
+    renderer.domElement.setAttribute('aria-label', t('title'));
+
+    const controls = new OrbitControls(camera, renderer.domElement);
+    controls.enableDamping = true;
+    controls.dampingFactor = 0.08;
+
+    scene.add(new THREE.HemisphereLight(0xffffff, 0x94a3b8, 2.1));
+    const sun = new THREE.DirectionalLight(0xffffff, 2.4);
+    sun.position.set(20, 40, 25);
+    scene.add(sun);
+
+    const group = new THREE.Group();
+    group.rotation.x = -Math.PI / 2;
+    scene.add(group);
+
+    const materials: Record<ElementState, THREE.Material> = {
+      upcoming: new THREE.MeshStandardMaterial({ color: STATE_COLORS.upcoming, roughness: 0.85 }),
+      in_progress: new THREE.MeshStandardMaterial({
+        color: STATE_COLORS.in_progress,
+        roughness: 0.7,
+      }),
+      completed: new THREE.MeshStandardMaterial({ color: STATE_COLORS.completed, roughness: 0.75 }),
+      delayed: new THREE.MeshStandardMaterial({ color: STATE_COLORS.delayed, roughness: 0.75 }),
+      unlinked: new THREE.MeshStandardMaterial({
+        color: STATE_COLORS.unlinked,
+        roughness: 0.9,
+        transparent: true,
+        opacity: 0.65,
+      }),
+    };
+    const helper = new THREE.BoxHelper(new THREE.Object3D(), new THREE.Color('#f59e0b'));
+    helper.visible = false;
+    scene.add(helper);
+
+    rendererRef.current = renderer;
+    sceneRef.current = scene;
+    cameraRef.current = camera;
+    controlsRef.current = controls;
+    groupRef.current = group;
+    helperRef.current = helper;
+    materialsRef.current = materials;
+    meshesRef.current = new Map();
+
+    const resize = () => {
+      const width = container.clientWidth || 640;
+      const height = container.clientHeight || 420;
+      renderer.setSize(width, height, false);
+      camera.aspect = width / height;
+      camera.updateProjectionMatrix();
+    };
+    resize();
+    const observer = new ResizeObserver(resize);
+    observer.observe(container);
+
+    let animationFrame = 0;
+    const animate = () => {
+      if (disposed) {
+        return;
+      }
+      controls.update();
+      renderer.render(scene, camera);
+      animationFrame = window.requestAnimationFrame(animate);
+    };
+    animate();
+
+    const raycaster = new THREE.Raycaster();
+    let pointerStart: { x: number; y: number } | null = null;
+    const onPointerDown = (event: PointerEvent) => {
+      pointerStart = { x: event.clientX, y: event.clientY };
+    };
+    const onPointerUp = (event: PointerEvent) => {
+      if (!pointerStart) {
+        return;
+      }
+      const distance = Math.hypot(event.clientX - pointerStart.x, event.clientY - pointerStart.y);
+      pointerStart = null;
+      if (distance > 6) {
+        return;
+      }
+      const rect = renderer.domElement.getBoundingClientRect();
+      const pointer = new THREE.Vector2(
+        ((event.clientX - rect.left) / rect.width) * 2 - 1,
+        -((event.clientY - rect.top) / rect.height) * 2 + 1,
+      );
+      raycaster.setFromCamera(pointer, camera);
+      const hits = raycaster.intersectObjects(group.children, false);
+      const first = hits.find((hit) => typeof hit.object.userData.expressId === 'number');
+      onSelectRef.current(first ? (first.object.userData.expressId as number) : null);
+    };
+    renderer.domElement.addEventListener('pointerdown', onPointerDown);
+    renderer.domElement.addEventListener('pointerup', onPointerUp);
+
+    setLoading(true);
+    setError(null);
+    setMeshCount(0);
+
+    const load = async () => {
+      try {
+        const { IfcAPI } = await import('web-ifc');
+        const ifcApi = new IfcAPI();
+        ifcApi.SetWasmPath('/wasm/', true);
+        await ifcApi.Init();
+        if (disposed) {
+          return;
+        }
+        const response = await fetch(fileUrl);
+        if (!response.ok) {
+          throw new Error(`HTTP ${response.status}`);
+        }
+        const buffer = new Uint8Array(await response.arrayBuffer());
+        if (disposed) {
+          return;
+        }
+        const modelID = ifcApi.OpenModel(buffer, { COORDINATE_TO_ORIGIN: true });
+        const meshes = meshesRef.current;
+        const map = timelineByExpressIdRef.current;
+        const dateMs = Date.parse(`${dateRef.current}T12:00:00Z`);
+        let count = 0;
+        ifcApi.StreamAllMeshes(modelID, (flatMesh) => {
+          if (disposed || count >= MAX_MESHES) {
+            return;
+          }
+          const expressId = flatMesh.expressID;
+          if (meshes.has(expressId)) {
+            return;
+          }
+          const element = map.get(expressId);
+          const state = elementState(element, dateMs);
+          for (let index = 0; index < flatMesh.geometries.size(); index += 1) {
+            const placed = flatMesh.geometries.get(index);
+            const ifcGeometry = ifcApi.GetGeometry(modelID, placed.geometryExpressID);
+            try {
+              const vertexData = ifcApi.GetVertexArray(
+                ifcGeometry.GetVertexData(),
+                ifcGeometry.GetVertexDataSize(),
+              );
+              const indexData = ifcApi.GetIndexArray(
+                ifcGeometry.GetIndexData(),
+                ifcGeometry.GetIndexDataSize(),
+              );
+              if (vertexData.length < 6 || indexData.length === 0) {
+                continue;
+              }
+              const vertexCount = vertexData.length / 6;
+              const positions = new Float32Array(vertexCount * 3);
+              const normals = new Float32Array(vertexCount * 3);
+              for (let vertex = 0; vertex < vertexCount; vertex += 1) {
+                positions[vertex * 3] = vertexData[vertex * 6] ?? 0;
+                positions[vertex * 3 + 1] = vertexData[vertex * 6 + 1] ?? 0;
+                positions[vertex * 3 + 2] = vertexData[vertex * 6 + 2] ?? 0;
+                normals[vertex * 3] = vertexData[vertex * 6 + 3] ?? 0;
+                normals[vertex * 3 + 1] = vertexData[vertex * 6 + 4] ?? 0;
+                normals[vertex * 3 + 2] = vertexData[vertex * 6 + 5] ?? 0;
+              }
+              const geometry = new THREE.BufferGeometry();
+              geometry.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+              geometry.setAttribute('normal', new THREE.BufferAttribute(normals, 3));
+              geometry.setIndex(new THREE.BufferAttribute(new Uint32Array(indexData), 1));
+              geometry.applyMatrix4(new THREE.Matrix4().fromArray(placed.flatTransformation));
+              const mesh = new THREE.Mesh(geometry, materials[state]);
+              mesh.userData.expressId = expressId;
+              group.add(mesh);
+              meshes.set(expressId, mesh);
+              count += 1;
+            } finally {
+              ifcGeometry.delete();
+            }
+          }
+        });
+
+        if (disposed) {
+          return;
+        }
+        if (count === 0) {
+          throw new Error(t('loadError'));
+        }
+        const box = new THREE.Box3().setFromObject(group);
+        const center = box.getCenter(new THREE.Vector3());
+        group.position.sub(center);
+        const size = box.getSize(new THREE.Vector3());
+        const maxDimension = Math.max(size.x, size.y, size.z, 1);
+        camera.near = maxDimension / 1_000;
+        camera.far = maxDimension * 100;
+        camera.position.set(maxDimension * 1.1, maxDimension * 0.9, maxDimension * 1.1);
+        camera.updateProjectionMatrix();
+        controls.target.set(0, 0, 0);
+        controls.update();
+        setMeshCount(count);
+        onLoadedRef.current?.(count);
+      } catch (loadError) {
+        if (!disposed) {
+          setError(loadError instanceof Error ? loadError.message : t('loadError'));
+        }
+      } finally {
+        if (!disposed) {
+          setLoading(false);
+        }
+      }
+    };
+    void load();
+
+    return () => {
+      disposed = true;
+      window.cancelAnimationFrame(animationFrame);
+      observer.disconnect();
+      renderer.domElement.removeEventListener('pointerdown', onPointerDown);
+      renderer.domElement.removeEventListener('pointerup', onPointerUp);
+      controls.dispose();
+      for (const mesh of meshesRef.current.values()) {
+        mesh.geometry.dispose();
+      }
+      meshesRef.current.clear();
+      for (const material of Object.values(materials)) {
+        material.dispose();
+      }
+      helper.geometry.dispose();
+      helper.material.dispose();
+      renderer.dispose();
+      container.replaceChildren();
+      rendererRef.current = null;
+      sceneRef.current = null;
+      cameraRef.current = null;
+      controlsRef.current = null;
+      groupRef.current = null;
+      helperRef.current = null;
+      materialsRef.current = null;
+    };
+    // The viewer is rebuilt only when the selected model file changes.
+  }, [fileUrl]);
+
+  useEffect(() => {
+    const materials = materialsRef.current;
+    if (!materials) {
+      return;
+    }
+    const dateMs = Date.parse(`${date}T12:00:00Z`);
+    for (const [expressId, mesh] of meshesRef.current) {
+      const state = elementState(timelineByExpressId.get(expressId), dateMs);
+      mesh.material = materials[state];
+    }
+  }, [date, timelineByExpressId]);
+
+  useEffect(() => {
+    const helper = helperRef.current;
+    if (!helper) {
+      return;
+    }
+    const mesh = selectedExpressId === null ? null : meshesRef.current.get(selectedExpressId);
+    if (!mesh) {
+      helper.visible = false;
+      return;
+    }
+    helper.setFromObject(mesh);
+    helper.visible = true;
+  }, [selectedExpressId, meshCount]);
+
+  if (!fileUrl) {
+    return null;
+  }
+
+  return (
+    <div className="relative h-[520px] w-full overflow-hidden rounded-lg border border-border bg-muted">
+      <div ref={containerRef} className="size-full" />
+      {loading ? (
+        <div className="absolute inset-0 flex items-center justify-center bg-background/70 text-sm font-medium">
+          {t('loading')}
+        </div>
+      ) : null}
+      {error ? (
+        <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 bg-background/85 p-6 text-center">
+          <p className="text-sm font-medium text-destructive">{t('loadError')}</p>
+          <p className="max-w-md text-xs text-muted-foreground">{error}</p>
+        </div>
+      ) : null}
+      {meshCount > MAX_MESHES ? (
+        <p className="absolute bottom-2 start-2 rounded bg-background/85 px-2 py-1 text-xs text-muted-foreground">
+          {t('meshesLimit', { count: meshCount })}
+        </p>
+      ) : null}
+    </div>
+  );
+}
