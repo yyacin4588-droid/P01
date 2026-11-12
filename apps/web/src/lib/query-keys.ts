@@ -485,4 +485,29 @@ export const queryKeys = {
     ['bim-dashboard', tenantId, projectId] as const,
   technicalDashboard: (tenantId: string, projectId: string) =>
     ['technical-dashboard', tenantId, projectId] as const,
+  aiDashboard: (tenantId: string, projectId: string) =>
+    ['ai-dashboard', tenantId, projectId] as const,
+  aiConversations: (tenantId: string, projectId: string) =>
+    ['ai-conversations', tenantId, projectId] as const,
+  aiConversation: (tenantId: string, projectId: string, conversationId: string) =>
+    ['ai-conversation', tenantId, projectId, conversationId] as const,
+  aiRecommendations: (
+    tenantId: string,
+    projectId: string,
+    filters: { readonly status?: string; readonly type?: string } = {},
+  ) =>
+    [
+      'ai-recommendations',
+      tenantId,
+      projectId,
+      filters.status ?? '',
+      filters.type ?? '',
+    ] as const,
+  aiIngestionJobs: (tenantId: string, projectId: string) =>
+    ['ai-ingestion-jobs', tenantId, projectId] as const,
+  aiMcpTools: (tenantId: string, projectId: string) =>
+    ['ai-mcp-tools', tenantId, projectId] as const,
+  whatsappConfig: (tenantId: string) => ['whatsapp-config', tenantId] as const,
+  whatsappMessages: (tenantId: string, direction?: string) =>
+    ['whatsapp-messages', tenantId, direction ?? 'all'] as const,
 };

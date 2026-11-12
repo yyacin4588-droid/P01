@@ -32,6 +32,11 @@ import {
   type WorkforceFilters,
 } from './query-keys';
 import type {
+  AiConversationDetail,
+  AiConversationsResponse,
+  AiDashboardResponse,
+  AiIngestionJobsResponse,
+  AiRecommendationsResponse,
   BimClashRecord,
   BimDashboard,
   BimElementLinkRecord,
@@ -83,6 +88,9 @@ import type {
   TechnicalDashboard,
   TenantMembersResponse,
   TenantResponse,
+  McpToolsResponse,
+  WhatsAppConfigResponse,
+  WhatsAppMessagesResponse,
   WorkforceRecord,
 } from './types';
 
@@ -1239,6 +1247,145 @@ export function useTechnicalDashboard(
         `/api/v1/tenants/${tenantId}/projects/${projectId}/dashboard/technical`,
       ),
     enabled: Boolean(tenantId && projectId),
+    retry: shouldRetry,
+  });
+}
+
+export function useAiDashboard(
+  tenantId: string | undefined,
+  projectId: string | undefined,
+  enabled = true,
+): UseQueryResult<AiDashboardResponse> {
+  return useQuery({
+    queryKey: queryKeys.aiDashboard(tenantId ?? 'none', projectId ?? 'none'),
+    queryFn: () =>
+      apiFetch<AiDashboardResponse>(
+        `/api/v1/tenants/${tenantId}/projects/${projectId}/ai/dashboard`,
+      ),
+    enabled: Boolean(tenantId && projectId) && enabled,
+    retry: shouldRetry,
+  });
+}
+
+export function useAiConversations(
+  tenantId: string | undefined,
+  projectId: string | undefined,
+  enabled = true,
+): UseQueryResult<AiConversationsResponse> {
+  return useQuery({
+    queryKey: queryKeys.aiConversations(tenantId ?? 'none', projectId ?? 'none'),
+    queryFn: () =>
+      apiFetch<AiConversationsResponse>(
+        `/api/v1/tenants/${tenantId}/projects/${projectId}/ai/conversations`,
+      ),
+    enabled: Boolean(tenantId && projectId) && enabled,
+    retry: shouldRetry,
+  });
+}
+
+export function useAiConversation(
+  tenantId: string | undefined,
+  projectId: string | undefined,
+  conversationId: string | undefined,
+): UseQueryResult<{ conversation: AiConversationDetail }> {
+  return useQuery({
+    queryKey: queryKeys.aiConversation(
+      tenantId ?? 'none',
+      projectId ?? 'none',
+      conversationId ?? 'none',
+    ),
+    queryFn: () =>
+      apiFetch<{ conversation: AiConversationDetail }>(
+        `/api/v1/tenants/${tenantId}/projects/${projectId}/ai/conversations/${conversationId}`,
+      ),
+    enabled: Boolean(tenantId && projectId && conversationId),
+    retry: shouldRetry,
+  });
+}
+
+export function useAiRecommendations(
+  tenantId: string | undefined,
+  projectId: string | undefined,
+  filters: { readonly status?: string; readonly type?: string } = {},
+  enabled = true,
+): UseQueryResult<AiRecommendationsResponse> {
+  return useQuery({
+    queryKey: queryKeys.aiRecommendations(tenantId ?? 'none', projectId ?? 'none', filters),
+    queryFn: () =>
+      apiFetch<AiRecommendationsResponse>(
+        `/api/v1/tenants/${tenantId}/projects/${projectId}/ai/recommendations${buildQuery({
+          status: filters.status,
+          type: filters.type,
+          limit: 100,
+        })}`,
+      ),
+    enabled: Boolean(tenantId && projectId) && enabled,
+    retry: shouldRetry,
+  });
+}
+
+export function useAiIngestionJobs(
+  tenantId: string | undefined,
+  projectId: string | undefined,
+  enabled = true,
+): UseQueryResult<AiIngestionJobsResponse> {
+  return useQuery({
+    queryKey: queryKeys.aiIngestionJobs(tenantId ?? 'none', projectId ?? 'none'),
+    queryFn: () =>
+      apiFetch<AiIngestionJobsResponse>(
+        `/api/v1/tenants/${tenantId}/projects/${projectId}/ai/ingestion`,
+      ),
+    enabled: Boolean(tenantId && projectId) && enabled,
+    retry: shouldRetry,
+  });
+}
+
+export function useAiMcpTools(
+  tenantId: string | undefined,
+  projectId: string | undefined,
+  enabled = true,
+): UseQueryResult<McpToolsResponse> {
+  return useQuery({
+    queryKey: queryKeys.aiMcpTools(tenantId ?? 'none', projectId ?? 'none'),
+    queryFn: () =>
+      apiFetch<McpToolsResponse>(
+        `/api/v1/tenants/${tenantId}/projects/${projectId}/ai/mcp`,
+        {
+          method: 'POST',
+          body: JSON.stringify({ jsonrpc: '2.0', id: 'tools', method: 'tools/list' }),
+        },
+      ),
+    enabled: Boolean(tenantId && projectId) && enabled,
+    staleTime: 60_000,
+    retry: shouldRetry,
+  });
+}
+
+export function useWhatsAppConfig(
+  tenantId: string | undefined,
+  enabled = true,
+): UseQueryResult<WhatsAppConfigResponse> {
+  return useQuery({
+    queryKey: queryKeys.whatsappConfig(tenantId ?? 'none'),
+    queryFn: () =>
+      apiFetch<WhatsAppConfigResponse>(`/api/v1/tenants/${tenantId}/whatsapp/config`),
+    enabled: Boolean(tenantId) && enabled,
+    retry: shouldRetry,
+  });
+}
+
+export function useWhatsAppMessages(
+  tenantId: string | undefined,
+  direction?: 'inbound' | 'outbound',
+  enabled = true,
+): UseQueryResult<WhatsAppMessagesResponse> {
+  return useQuery({
+    queryKey: queryKeys.whatsappMessages(tenantId ?? 'none', direction),
+    queryFn: () =>
+      apiFetch<WhatsAppMessagesResponse>(
+        `/api/v1/tenants/${tenantId}/whatsapp/messages${buildQuery({ direction, limit: 100 })}`,
+      ),
+    enabled: Boolean(tenantId) && enabled,
     retry: shouldRetry,
   });
 }

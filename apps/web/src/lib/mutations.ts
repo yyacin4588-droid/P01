@@ -4,6 +4,7 @@ import { useMutation, useQueryClient } from '@tanstack/react-query';
 import type {
   addProjectMemberSchema,
   archiveDocumentSchema,
+  askAiSchema,
   createBimElementLinkSchema,
   createBimModelSchema,
   createBimPointCloudSchema,
@@ -44,6 +45,9 @@ import type {
   createWorkforceSchema,
   createZoneSchema,
   detectBimClashesSchema,
+  ingestDocumentSchema,
+  sendWhatsAppSchema,
+  updateAiRecommendationSchema,
   updateBimClashSchema,
   updateBimModelSchema,
   updateBuildingSchema,
@@ -72,11 +76,16 @@ import type {
   updateTaskSchema,
   updateWorkforceSchema,
   updateZoneSchema,
+  upsertWhatsAppConfigSchema,
 } from '@p01/schemas';
 import type { z } from 'zod';
 import { apiFetch } from './api';
 import { queryKeys } from './query-keys';
 import type {
+  AiAskResponse,
+  AiGenerateRecommendationsResponse,
+  AiIngestionResponse,
+  AiRecommendationResponse,
   ArchivedResponse,
   BimClashDetectionResult,
   BimClashRecord,
@@ -122,6 +131,8 @@ import type {
   StockMovementRecord,
   TaskRecord,
   TenantCreateResponse,
+  WhatsAppConfigResponse,
+  WhatsAppSendResponse,
   WorkforceRecord,
   Zone,
 } from './types';
@@ -1681,6 +1692,124 @@ export function useCreateBimProgressRender(tenantId: string | undefined, project
       ),
     onSuccess: async () => {
       await invalidateBim(queryClient, tenantId, projectId);
+    },
+  });
+}
+
+export function useAskAi(tenantId: string | undefined, projectId: string) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (input: Input<typeof askAiSchema>) =>
+      apiFetch<AiAskResponse>(
+        `/api/v1/tenants/${tenantId}/projects/${projectId}/ai/ask`,
+        { method: 'POST', body: JSON.stringify(input) },
+      ),
+    onSuccess: async (result) => {
+      await Promise.all([
+        queryClient.invalidateQueries({
+          queryKey: ['ai-conversations', tenantId ?? 'none', projectId],
+        }),
+        queryClient.invalidateQueries({
+          queryKey: ['ai-conversation', tenantId ?? 'none', projectId, result.conversationId],
+        }),
+        queryClient.invalidateQueries({
+          queryKey: queryKeys.aiDashboard(tenantId ?? 'none', projectId),
+        }),
+      ]);
+    },
+  });
+}
+
+export function useIngestDocument(tenantId: string | undefined, projectId: string) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (input: Input<typeof ingestDocumentSchema>) =>
+      apiFetch<AiIngestionResponse>(
+        `/api/v1/tenants/${tenantId}/projects/${projectId}/ai/ingest`,
+        { method: 'POST', body: JSON.stringify(input) },
+      ),
+    onSuccess: async () => {
+      await queryClient.invalidateQueries({
+        queryKey: queryKeys.aiIngestionJobs(tenantId ?? 'none', projectId),
+      });
+    },
+  });
+}
+
+export function useGenerateAiRecommendations(tenantId: string | undefined, projectId: string) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: () =>
+      apiFetch<AiGenerateRecommendationsResponse>(
+        `/api/v1/tenants/${tenantId}/projects/${projectId}/ai/recommendations/generate`,
+        { method: 'POST' },
+      ),
+    onSuccess: async () => {
+      await Promise.all([
+        queryClient.invalidateQueries({
+          queryKey: ['ai-recommendations', tenantId ?? 'none', projectId],
+        }),
+        queryClient.invalidateQueries({
+          queryKey: queryKeys.aiDashboard(tenantId ?? 'none', projectId),
+        }),
+      ]);
+    },
+  });
+}
+
+export function useUpdateAiRecommendation(tenantId: string | undefined, projectId: string) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({
+      recommendationId,
+      input,
+    }: {
+      recommendationId: string;
+      input: Input<typeof updateAiRecommendationSchema>;
+    }) =>
+      apiFetch<AiRecommendationResponse>(
+        `/api/v1/tenants/${tenantId}/projects/${projectId}/ai/recommendations/${recommendationId}`,
+        { method: 'PATCH', body: JSON.stringify(input) },
+      ),
+    onSuccess: async () => {
+      await Promise.all([
+        queryClient.invalidateQueries({
+          queryKey: ['ai-recommendations', tenantId ?? 'none', projectId],
+        }),
+        queryClient.invalidateQueries({
+          queryKey: queryKeys.aiDashboard(tenantId ?? 'none', projectId),
+        }),
+      ]);
+    },
+  });
+}
+
+export function useUpsertWhatsAppConfig(tenantId: string | undefined) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (input: Input<typeof upsertWhatsAppConfigSchema>) =>
+      apiFetch<WhatsAppConfigResponse>(`/api/v1/tenants/${tenantId}/whatsapp/config`, {
+        method: 'PUT',
+        body: JSON.stringify(input),
+      }),
+    onSuccess: async () => {
+      await queryClient.invalidateQueries({
+        queryKey: queryKeys.whatsappConfig(tenantId ?? 'none'),
+      });
+    },
+  });
+}
+
+export function useSendWhatsApp(tenantId: string | undefined) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (input: Input<typeof sendWhatsAppSchema>) =>
+      apiFetch<WhatsAppSendResponse>(`/api/v1/tenants/${tenantId}/whatsapp/send`, {
+        method: 'POST',
+        body: JSON.stringify(input),
+      }),
+    onSuccess: async () => {
+      await queryClient.invalidateQueries({ queryKey: ['whatsapp-messages', tenantId ?? 'none'] });
     },
   });
 }

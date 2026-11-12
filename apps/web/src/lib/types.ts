@@ -1,4 +1,10 @@
 import type {
+  AiCitationSourceType,
+  AiIngestionStatus,
+  AiMessageRole,
+  AiRecommendationSeverity,
+  AiRecommendationStatus,
+  AiRecommendationType,
   BimClashSeverity,
   BimClashStatus,
   BimDiscipline,
@@ -39,6 +45,7 @@ import type {
   TaskStatus,
   VisaDecision,
   VisitStatus,
+  WhatsAppMessageStatus,
   WorkforceStatus,
 } from '@p01/shared';
 
@@ -1176,4 +1183,215 @@ export interface BimClashDetectionResult {
   readonly modelBId: string;
   readonly detected: number;
   readonly inserted: number;
+}
+
+export interface AiCitationRecord {
+  readonly id: string;
+  readonly sourceType: AiCitationSourceType;
+  readonly sourceId: string | null;
+  readonly label: string;
+  readonly snippet: string;
+  readonly page: number | null;
+  readonly score: number | null;
+  readonly metadata: Record<string, unknown>;
+}
+
+export interface AiToolCallRecord {
+  readonly id: string;
+  readonly toolName: string;
+  readonly arguments: Record<string, unknown>;
+  readonly resultSummary: Record<string, unknown> | null;
+  readonly status: 'success' | 'error';
+  readonly durationMs: number;
+  readonly errorMessage: string | null;
+  readonly createdAt: string;
+}
+
+export interface AiMessageRecord {
+  readonly id: string;
+  readonly conversationId: string;
+  readonly role: AiMessageRole;
+  readonly content: string;
+  readonly language: string | null;
+  readonly provider: string | null;
+  readonly model: string | null;
+  readonly promptTokens: number;
+  readonly completionTokens: number;
+  readonly latencyMs: number;
+  readonly createdAt: string;
+  readonly citations: readonly AiCitationRecord[];
+}
+
+export interface AiConversationRecord {
+  readonly id: string;
+  readonly tenantId: string;
+  readonly projectId: string | null;
+  readonly userId: string;
+  readonly assistantKey: string;
+  readonly title: string;
+  readonly createdAt: string;
+  readonly updatedAt: string;
+}
+
+export interface AiConversationDetail extends AiConversationRecord {
+  readonly messages: readonly AiMessageRecord[];
+  readonly toolCalls: readonly AiToolCallRecord[];
+}
+
+export interface AiConversationsResponse {
+  readonly conversations: readonly AiConversationRecord[];
+}
+
+export interface AiConversationResponse {
+  readonly conversation: AiConversationDetail;
+}
+
+export interface AiAskResponse {
+  readonly conversationId: string;
+  readonly userMessage: AiMessageRecord;
+  readonly assistantMessage: AiMessageRecord;
+  readonly citations: readonly AiCitationRecord[];
+  readonly provider: string;
+  readonly model: string;
+  readonly fallbackUsed: boolean;
+  readonly toolCalls: readonly {
+    readonly name: string;
+    readonly status: 'success' | 'error';
+    readonly durationMs: number;
+  }[];
+}
+
+export interface AiRecommendationRecord {
+  readonly id: string;
+  readonly type: AiRecommendationType;
+  readonly severity: AiRecommendationSeverity;
+  readonly status: AiRecommendationStatus;
+  readonly title: string;
+  readonly body: string;
+  readonly source: string;
+  readonly evidence: Record<string, unknown>;
+  readonly confidence: number | null;
+  readonly dueDate: string | null;
+  readonly assignedTo: string | null;
+  readonly actionUrl: string | null;
+  readonly fingerprint: string;
+  readonly createdAt: string;
+  readonly updatedAt: string;
+}
+
+export interface AiRecommendationsResponse {
+  readonly recommendations: readonly AiRecommendationRecord[];
+}
+
+export interface AiRecommendationResponse {
+  readonly recommendation: AiRecommendationRecord;
+}
+
+export interface AiGenerateRecommendationsResponse {
+  readonly generated: number;
+  readonly totalOpen: number;
+  readonly items: readonly AiRecommendationRecord[];
+}
+
+export interface AiDashboard {
+  readonly automatedAlerts: number;
+  readonly predictedDelays: number;
+  readonly photoAnomalies: number;
+  readonly documentaryConflicts: number;
+  readonly technicalRisks: number;
+  readonly financialRisks: number;
+  readonly planningRisks: number;
+  readonly recommendationsOpen: number;
+  readonly priorityActions: number;
+  readonly projectHealthIndex: number;
+  readonly bySeverity: readonly { readonly severity: AiRecommendationSeverity; readonly count: number }[];
+  readonly byType: readonly { readonly type: AiRecommendationType; readonly count: number }[];
+  readonly generatedAt: string;
+}
+
+export interface AiDashboardResponse {
+  readonly dashboard: AiDashboard;
+}
+
+export interface AiIngestionJobRecord {
+  readonly id: string;
+  readonly documentId: string;
+  readonly versionId: string;
+  readonly documentTitle: string | null;
+  readonly revision: string | null;
+  readonly status: AiIngestionStatus;
+  readonly chunkCount: number;
+  readonly characterCount: number;
+  readonly errorMessage: string | null;
+  readonly startedAt: string | null;
+  readonly completedAt: string | null;
+  readonly createdAt: string;
+  readonly updatedAt: string;
+}
+
+export interface AiIngestionJobsResponse {
+  readonly jobs: readonly AiIngestionJobRecord[];
+}
+
+export interface AiIngestionResponse {
+  readonly job: AiIngestionJobRecord;
+}
+
+export interface McpToolDescriptor {
+  readonly name: string;
+  readonly description: string;
+  readonly inputSchema: Record<string, unknown>;
+  readonly readOnly: boolean;
+}
+
+export interface McpToolsResponse {
+  readonly jsonrpc: '2.0';
+  readonly id: string | number | null;
+  readonly result: {
+    readonly tools: readonly McpToolDescriptor[];
+  };
+}
+
+export interface WhatsAppConfigRecord {
+  readonly id: string;
+  readonly phoneNumberId: string;
+  readonly businessAccountId: string;
+  readonly displayPhone: string;
+  readonly templateNamespace: string | null;
+  readonly isActive: boolean;
+  readonly hasAccessToken: boolean;
+  readonly createdAt: string;
+  readonly updatedAt: string;
+}
+
+export interface WhatsAppConfigResponse {
+  readonly config: WhatsAppConfigRecord | null;
+}
+
+export interface WhatsAppMessageRecord {
+  readonly id: string;
+  readonly tenantId: string;
+  readonly projectId: string | null;
+  readonly userId: string | null;
+  readonly direction: 'inbound' | 'outbound';
+  readonly status: WhatsAppMessageStatus;
+  readonly waMessageId: string | null;
+  readonly fromPhone: string;
+  readonly toPhone: string;
+  readonly messageType: string;
+  readonly templateName: string | null;
+  readonly body: string | null;
+  readonly payload: Record<string, unknown>;
+  readonly errorMessage: string | null;
+  readonly sentAt: string | null;
+  readonly receivedAt: string | null;
+  readonly createdAt: string;
+}
+
+export interface WhatsAppMessagesResponse {
+  readonly messages: readonly WhatsAppMessageRecord[];
+}
+
+export interface WhatsAppSendResponse {
+  readonly message: WhatsAppMessageRecord;
 }

@@ -141,8 +141,8 @@ export const NAV_ITEMS: readonly NavItemDefinition[] = [
     phase: 'P5',
     scope: 'project',
     segment: 'assistant',
-    permissions: ['project:read'],
-    implemented: false,
+    permissions: ['ai:use'],
+    implemented: true,
   },
   {
     key: 'library',

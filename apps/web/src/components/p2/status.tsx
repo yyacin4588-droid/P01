@@ -58,6 +58,17 @@ const STATUS_TONES: Readonly<Record<string, StatusTone>> = {
   rented: 'info',
   suspended: 'warning',
   terminated: 'destructive',
+  queued: 'outline',
+  sent: 'info',
+  delivered: 'success',
+  read: 'success',
+  ready: 'success',
+  processing: 'info',
+  acknowledged: 'info',
+  dismissed: 'outline',
+  actioned: 'success',
+  new: 'warning',
+  info: 'info',
 };
 
 export function statusTone(status: string): StatusTone {
