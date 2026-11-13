@@ -3620,6 +3620,26 @@
         ]
       }
     },
+    "/api/v1/tenants/{tenantId}/projects/{projectId}/ai/ingestion": {
+      "get": {
+        "operationId": "AiController_ingestion",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "List document ingestion jobs for the project",
+        "tags": [
+          "ai"
+        ]
+      }
+    },
     "/api/v1/tenants/{tenantId}/projects/{projectId}/ai/mcp": {
       "post": {
         "operationId": "AiController_mcp",
@@ -3761,6 +3781,500 @@
         "summary": "Receive signed WhatsApp messages and delivery statuses",
         "tags": [
           "whatsapp-webhooks"
+        ]
+      }
+    },
+    "/api/v1/tenants/{tenantId}/projects/{projectId}/acceptances": {
+      "get": {
+        "operationId": "AcceptancesController_list",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "List project acceptance processes",
+        "tags": [
+          "acceptances"
+        ]
+      },
+      "post": {
+        "operationId": "AcceptancesController_create",
+        "parameters": [],
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Create an acceptance process",
+        "tags": [
+          "acceptances"
+        ]
+      }
+    },
+    "/api/v1/tenants/{tenantId}/projects/{projectId}/acceptances/{acceptanceId}": {
+      "get": {
+        "operationId": "AcceptancesController_get",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Get an acceptance process with linked snags",
+        "tags": [
+          "acceptances"
+        ]
+      },
+      "patch": {
+        "operationId": "AcceptancesController_update",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Update an acceptance process",
+        "tags": [
+          "acceptances"
+        ]
+      },
+      "delete": {
+        "operationId": "AcceptancesController_remove",
+        "parameters": [],
+        "responses": {
+          "204": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Soft-delete an acceptance process",
+        "tags": [
+          "acceptances"
+        ]
+      }
+    },
+    "/api/v1/tenants/{tenantId}/projects/{projectId}/acceptances/{acceptanceId}/snags": {
+      "post": {
+        "operationId": "AcceptancesController_linkSnag",
+        "parameters": [],
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Link a snag to an acceptance process",
+        "tags": [
+          "acceptances"
+        ]
+      }
+    },
+    "/api/v1/tenants/{tenantId}/projects/{projectId}/acceptances/{acceptanceId}/snags/{snagId}": {
+      "delete": {
+        "operationId": "AcceptancesController_unlinkSnag",
+        "parameters": [],
+        "responses": {
+          "204": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Unlink a snag from an acceptance process",
+        "tags": [
+          "acceptances"
+        ]
+      }
+    },
+    "/api/v1/tenants/{tenantId}/projects/{projectId}/warranties": {
+      "get": {
+        "operationId": "WarrantiesController_list",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "List project warranties",
+        "tags": [
+          "warranties"
+        ]
+      },
+      "post": {
+        "operationId": "WarrantiesController_create",
+        "parameters": [],
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Create a warranty",
+        "tags": [
+          "warranties"
+        ]
+      }
+    },
+    "/api/v1/tenants/{tenantId}/projects/{projectId}/warranties/{warrantyId}": {
+      "get": {
+        "operationId": "WarrantiesController_get",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Get a warranty",
+        "tags": [
+          "warranties"
+        ]
+      },
+      "patch": {
+        "operationId": "WarrantiesController_update",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Update a warranty",
+        "tags": [
+          "warranties"
+        ]
+      },
+      "delete": {
+        "operationId": "WarrantiesController_remove",
+        "parameters": [],
+        "responses": {
+          "204": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Soft-delete a warranty",
+        "tags": [
+          "warranties"
+        ]
+      }
+    },
+    "/api/v1/tenants/{tenantId}/projects/{projectId}/maintenance": {
+      "get": {
+        "operationId": "MaintenanceController_list",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "List maintenance interventions",
+        "tags": [
+          "maintenance"
+        ]
+      },
+      "post": {
+        "operationId": "MaintenanceController_create",
+        "parameters": [],
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Create a maintenance intervention",
+        "tags": [
+          "maintenance"
+        ]
+      }
+    },
+    "/api/v1/tenants/{tenantId}/projects/{projectId}/maintenance/{maintenanceId}": {
+      "get": {
+        "operationId": "MaintenanceController_get",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Get a maintenance intervention",
+        "tags": [
+          "maintenance"
+        ]
+      },
+      "patch": {
+        "operationId": "MaintenanceController_update",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Update a maintenance intervention",
+        "tags": [
+          "maintenance"
+        ]
+      },
+      "delete": {
+        "operationId": "MaintenanceController_remove",
+        "parameters": [],
+        "responses": {
+          "204": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Soft-delete a maintenance intervention",
+        "tags": [
+          "maintenance"
+        ]
+      }
+    },
+    "/api/v1/tenants/{tenantId}/projects/{projectId}/library": {
+      "get": {
+        "operationId": "LibraryController_list",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "List technical library resources",
+        "tags": [
+          "technical-library"
+        ]
+      },
+      "post": {
+        "operationId": "LibraryController_create",
+        "parameters": [],
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Create a technical library resource",
+        "tags": [
+          "technical-library"
+        ]
+      }
+    },
+    "/api/v1/tenants/{tenantId}/projects/{projectId}/library/{resourceId}": {
+      "get": {
+        "operationId": "LibraryController_get",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Get a technical library resource",
+        "tags": [
+          "technical-library"
+        ]
+      },
+      "patch": {
+        "operationId": "LibraryController_update",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Update a technical library resource",
+        "tags": [
+          "technical-library"
+        ]
+      },
+      "delete": {
+        "operationId": "LibraryController_remove",
+        "parameters": [],
+        "responses": {
+          "204": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Soft-delete a technical library resource",
+        "tags": [
+          "technical-library"
+        ]
+      }
+    },
+    "/api/v1/tenants/{tenantId}/api-keys": {
+      "get": {
+        "operationId": "ApiKeysController_list",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "List tenant API keys (metadata only)",
+        "tags": [
+          "api-keys"
+        ]
+      },
+      "post": {
+        "operationId": "ApiKeysController_create",
+        "parameters": [],
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Create an API key; the token is returned once",
+        "tags": [
+          "api-keys"
+        ]
+      }
+    },
+    "/api/v1/tenants/{tenantId}/api-keys/{apiKeyId}/revoke": {
+      "post": {
+        "operationId": "ApiKeysController_revoke",
+        "parameters": [],
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Revoke an API key",
+        "tags": [
+          "api-keys"
+        ]
+      }
+    },
+    "/api/v1/tenants/{tenantId}/projects/{projectId}/passport": {
+      "get": {
+        "operationId": "BuildingPassportController_get",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Get the building passport for a project",
+        "tags": [
+          "building-passport"
         ]
       }
     }
