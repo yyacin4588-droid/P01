@@ -179,6 +179,40 @@ export interface BimClashFilters {
   readonly page?: number;
 }
 
+export interface AcceptanceFilters {
+  readonly search?: string;
+  readonly status?: string;
+  readonly type?: string;
+  readonly page?: number;
+}
+
+export interface WarrantyFilters {
+  readonly search?: string;
+  readonly status?: string;
+  readonly type?: string;
+  readonly page?: number;
+}
+
+export interface MaintenanceFilters {
+  readonly search?: string;
+  readonly status?: string;
+  readonly type?: string;
+  readonly page?: number;
+}
+
+export interface LibraryResourceFilters {
+  readonly search?: string;
+  readonly category?: string;
+  readonly status?: string;
+  readonly language?: string;
+  readonly page?: number;
+}
+
+export interface ApiKeyFilters {
+  readonly includeRevoked?: boolean;
+  readonly page?: number;
+}
+
 export const queryKeys = {
   me: ['me'] as const,
   tenant: (tenantId: string) => ['tenant', tenantId] as const,
@@ -235,6 +269,8 @@ export const queryKeys = {
       filters.overdue ?? false,
       filters.page ?? 1,
     ] as const,
+  snagsDirectory: (tenantId: string, projectId: string) =>
+    ['snags', tenantId, projectId, 'directory'] as const,
   qualityChecks: (tenantId: string, projectId: string, filters: QualityCheckFilters = {}) =>
     [
       'quality-checks',
@@ -424,6 +460,8 @@ export const queryKeys = {
       filters.status ?? '',
       filters.page ?? 1,
     ] as const,
+  equipmentDirectory: (tenantId: string, projectId: string) =>
+    ['equipment', tenantId, projectId, 'directory'] as const,
   workforce: (tenantId: string, projectId: string, filters: WorkforceFilters = {}) =>
     [
       'workforce',
@@ -510,4 +548,57 @@ export const queryKeys = {
   whatsappConfig: (tenantId: string) => ['whatsapp-config', tenantId] as const,
   whatsappMessages: (tenantId: string, direction?: string) =>
     ['whatsapp-messages', tenantId, direction ?? 'all'] as const,
+  acceptances: (tenantId: string, projectId: string, filters: AcceptanceFilters = {}) =>
+    [
+      'acceptances',
+      tenantId,
+      projectId,
+      filters.search ?? '',
+      filters.status ?? '',
+      filters.type ?? '',
+      filters.page ?? 1,
+    ] as const,
+  acceptancesDirectory: (tenantId: string, projectId: string) =>
+    ['acceptances', tenantId, projectId, 'directory'] as const,
+  warranties: (tenantId: string, projectId: string, filters: WarrantyFilters = {}) =>
+    [
+      'warranties',
+      tenantId,
+      projectId,
+      filters.search ?? '',
+      filters.status ?? '',
+      filters.type ?? '',
+      filters.page ?? 1,
+    ] as const,
+  maintenance: (tenantId: string, projectId: string, filters: MaintenanceFilters = {}) =>
+    [
+      'maintenance',
+      tenantId,
+      projectId,
+      filters.search ?? '',
+      filters.status ?? '',
+      filters.type ?? '',
+      filters.page ?? 1,
+    ] as const,
+  maintenanceDirectory: (tenantId: string, projectId: string) =>
+    ['maintenance', tenantId, projectId, 'directory'] as const,
+  libraryResources: (
+    tenantId: string,
+    projectId: string,
+    filters: LibraryResourceFilters = {},
+  ) =>
+    [
+      'library-resources',
+      tenantId,
+      projectId,
+      filters.search ?? '',
+      filters.category ?? '',
+      filters.status ?? '',
+      filters.language ?? '',
+      filters.page ?? 1,
+    ] as const,
+  buildingPassport: (tenantId: string, projectId: string) =>
+    ['building-passport', tenantId, projectId] as const,
+  apiKeys: (tenantId: string, filters: ApiKeyFilters = {}) =>
+    ['api-keys', tenantId, filters.includeRevoked ?? false, filters.page ?? 1] as const,
 };

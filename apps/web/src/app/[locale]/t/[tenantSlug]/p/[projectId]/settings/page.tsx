@@ -29,6 +29,7 @@ import { useArchiveProject } from '@/lib/mutations';
 import { queryKeys } from '@/lib/query-keys';
 import { useProjectContext } from '@/components/projects/project-context';
 import { ProjectFormDialog } from '@/components/projects/project-form-dialog';
+import { ApiKeysCard } from '@/components/p6/api-keys-card';
 import { useWorkspace } from '@/components/workspace/workspace-context';
 
 export default function ProjectSettingsPage() {
@@ -138,6 +139,8 @@ export default function ProjectSettingsPage() {
           ) : null}
         </CardContent>
       </Card>
+
+      <ApiKeysCard />
 
       {canDelete ? (
         <Card className="border-destructive/40">

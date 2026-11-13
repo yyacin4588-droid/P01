@@ -5,6 +5,8 @@ import type {
   addProjectMemberSchema,
   archiveDocumentSchema,
   askAiSchema,
+  createAcceptanceSchema,
+  createApiKeySchema,
   createBimElementLinkSchema,
   createBimModelSchema,
   createBimPointCloudSchema,
@@ -20,7 +22,9 @@ import type {
   createEquipmentSchema,
   createFloorSchema,
   createInvoiceSchema,
+  createLibraryResourceSchema,
   createLotSchema,
+  createMaintenanceSchema,
   createMaterialSchema,
   createMeetingSchema,
   createObservationSchema,
@@ -42,12 +46,15 @@ import type {
   createStockMovementSchema,
   createTaskSchema,
   createTenantSchema,
+  createWarrantySchema,
   createWorkforceSchema,
   createZoneSchema,
   detectBimClashesSchema,
   ingestDocumentSchema,
+  linkAcceptanceSnagSchema,
   sendWhatsAppSchema,
   updateAiRecommendationSchema,
+  updateAcceptanceSchema,
   updateBimClashSchema,
   updateBimModelSchema,
   updateBuildingSchema,
@@ -58,7 +65,9 @@ import type {
   updateEquipmentSchema,
   updateFloorSchema,
   updateInvoiceSchema,
+  updateLibraryResourceSchema,
   updateLotSchema,
+  updateMaintenanceSchema,
   updateMaterialSchema,
   updateMeetingSchema,
   updateObservationSchema,
@@ -74,6 +83,7 @@ import type {
   updateStakeholderSchema,
   updateStockItemSchema,
   updateTaskSchema,
+  updateWarrantySchema,
   updateWorkforceSchema,
   updateZoneSchema,
   upsertWhatsAppConfigSchema,
@@ -82,10 +92,12 @@ import type { z } from 'zod';
 import { apiFetch } from './api';
 import { queryKeys } from './query-keys';
 import type {
+  AcceptanceResponse,
   AiAskResponse,
   AiGenerateRecommendationsResponse,
   AiIngestionResponse,
   AiRecommendationResponse,
+  ApiKeyResponse,
   ArchivedResponse,
   BimClashDetectionResult,
   BimClashRecord,
@@ -96,6 +108,7 @@ import type {
   Building,
   CertificationRecord,
   ContractRecord,
+  CreatedApiKeyResponse,
   DecisionRecord,
   DocumentRecord,
   DocumentVersionRecord,
@@ -103,7 +116,9 @@ import type {
   EquipmentRecord,
   Floor,
   InvoiceRecord,
+  LibraryResourceResponse,
   Lot,
+  MaintenanceResponse,
   MaterialRecord,
   MeetingRecord,
   NotificationPage,
@@ -131,6 +146,7 @@ import type {
   StockMovementRecord,
   TaskRecord,
   TenantCreateResponse,
+  WarrantyResponse,
   WhatsAppConfigResponse,
   WhatsAppSendResponse,
   WorkforceRecord,
@@ -1810,6 +1826,303 @@ export function useSendWhatsApp(tenantId: string | undefined) {
       }),
     onSuccess: async () => {
       await queryClient.invalidateQueries({ queryKey: ['whatsapp-messages', tenantId ?? 'none'] });
+    },
+  });
+}
+
+/* ------------------------------------------------------------------ */
+/* P6 - reception, operations, technical library and API keys          */
+/* ------------------------------------------------------------------ */
+
+function receptionKeys(tenantId: string | undefined, projectId: string) {
+  return [
+    ['acceptances', tenantId ?? 'none', projectId],
+    ['warranties', tenantId ?? 'none', projectId],
+    ['building-passport', tenantId ?? 'none', projectId],
+  ] as const;
+}
+
+async function invalidateReception(
+  queryClient: ReturnType<typeof useQueryClient>,
+  tenantId: string | undefined,
+  projectId: string,
+) {
+  await Promise.all(
+    receptionKeys(tenantId, projectId).map((queryKey) =>
+      queryClient.invalidateQueries({ queryKey }),
+    ),
+  );
+}
+
+export function useCreateAcceptance(tenantId: string | undefined, projectId: string) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (input: Input<typeof createAcceptanceSchema>) =>
+      apiFetch<AcceptanceResponse>(
+        `/api/v1/tenants/${tenantId}/projects/${projectId}/acceptances`,
+        { method: 'POST', body: JSON.stringify(input) },
+      ),
+    onSuccess: async () => invalidateReception(queryClient, tenantId, projectId),
+  });
+}
+
+export function useUpdateAcceptance(tenantId: string | undefined, projectId: string) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({
+      acceptanceId,
+      input,
+    }: {
+      acceptanceId: string;
+      input: Input<typeof updateAcceptanceSchema>;
+    }) =>
+      apiFetch<AcceptanceResponse>(
+        `/api/v1/tenants/${tenantId}/projects/${projectId}/acceptances/${acceptanceId}`,
+        { method: 'PATCH', body: JSON.stringify(input) },
+      ),
+    onSuccess: async () => invalidateReception(queryClient, tenantId, projectId),
+  });
+}
+
+export function useDeleteAcceptance(tenantId: string | undefined, projectId: string) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (acceptanceId: string) =>
+      apiFetch<void>(
+        `/api/v1/tenants/${tenantId}/projects/${projectId}/acceptances/${acceptanceId}`,
+        { method: 'DELETE' },
+      ),
+    onSuccess: async () => invalidateReception(queryClient, tenantId, projectId),
+  });
+}
+
+export function useLinkAcceptanceSnag(tenantId: string | undefined, projectId: string) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({
+      acceptanceId,
+      input,
+    }: {
+      acceptanceId: string;
+      input: Input<typeof linkAcceptanceSnagSchema>;
+    }) =>
+      apiFetch<AcceptanceResponse>(
+        `/api/v1/tenants/${tenantId}/projects/${projectId}/acceptances/${acceptanceId}/snags`,
+        { method: 'POST', body: JSON.stringify(input) },
+      ),
+    onSuccess: async () => invalidateReception(queryClient, tenantId, projectId),
+  });
+}
+
+export function useUnlinkAcceptanceSnag(tenantId: string | undefined, projectId: string) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({ acceptanceId, snagId }: { acceptanceId: string; snagId: string }) =>
+      apiFetch<void>(
+        `/api/v1/tenants/${tenantId}/projects/${projectId}/acceptances/${acceptanceId}/snags/${snagId}`,
+        { method: 'DELETE' },
+      ),
+    onSuccess: async () => invalidateReception(queryClient, tenantId, projectId),
+  });
+}
+
+export function useCreateWarranty(tenantId: string | undefined, projectId: string) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (input: Input<typeof createWarrantySchema>) =>
+      apiFetch<WarrantyResponse>(
+        `/api/v1/tenants/${tenantId}/projects/${projectId}/warranties`,
+        { method: 'POST', body: JSON.stringify(input) },
+      ),
+    onSuccess: async () => invalidateReception(queryClient, tenantId, projectId),
+  });
+}
+
+export function useUpdateWarranty(tenantId: string | undefined, projectId: string) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({
+      warrantyId,
+      input,
+    }: {
+      warrantyId: string;
+      input: Input<typeof updateWarrantySchema>;
+    }) =>
+      apiFetch<WarrantyResponse>(
+        `/api/v1/tenants/${tenantId}/projects/${projectId}/warranties/${warrantyId}`,
+        { method: 'PATCH', body: JSON.stringify(input) },
+      ),
+    onSuccess: async () => invalidateReception(queryClient, tenantId, projectId),
+  });
+}
+
+export function useDeleteWarranty(tenantId: string | undefined, projectId: string) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (warrantyId: string) =>
+      apiFetch<void>(
+        `/api/v1/tenants/${tenantId}/projects/${projectId}/warranties/${warrantyId}`,
+        { method: 'DELETE' },
+      ),
+    onSuccess: async () => invalidateReception(queryClient, tenantId, projectId),
+  });
+}
+
+function maintenanceKeys(tenantId: string | undefined, projectId: string) {
+  return [
+    ['maintenance', tenantId ?? 'none', projectId],
+    ['building-passport', tenantId ?? 'none', projectId],
+  ] as const;
+}
+
+export function useCreateMaintenance(tenantId: string | undefined, projectId: string) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (input: Input<typeof createMaintenanceSchema>) =>
+      apiFetch<MaintenanceResponse>(
+        `/api/v1/tenants/${tenantId}/projects/${projectId}/maintenance`,
+        { method: 'POST', body: JSON.stringify(input) },
+      ),
+    onSuccess: async () => {
+      await Promise.all(
+        maintenanceKeys(tenantId, projectId).map((queryKey) =>
+          queryClient.invalidateQueries({ queryKey }),
+        ),
+      );
+    },
+  });
+}
+
+export function useUpdateMaintenance(tenantId: string | undefined, projectId: string) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({
+      maintenanceId,
+      input,
+    }: {
+      maintenanceId: string;
+      input: Input<typeof updateMaintenanceSchema>;
+    }) =>
+      apiFetch<MaintenanceResponse>(
+        `/api/v1/tenants/${tenantId}/projects/${projectId}/maintenance/${maintenanceId}`,
+        { method: 'PATCH', body: JSON.stringify(input) },
+      ),
+    onSuccess: async () => {
+      await Promise.all(
+        maintenanceKeys(tenantId, projectId).map((queryKey) =>
+          queryClient.invalidateQueries({ queryKey }),
+        ),
+      );
+    },
+  });
+}
+
+export function useDeleteMaintenance(tenantId: string | undefined, projectId: string) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (maintenanceId: string) =>
+      apiFetch<void>(
+        `/api/v1/tenants/${tenantId}/projects/${projectId}/maintenance/${maintenanceId}`,
+        { method: 'DELETE' },
+      ),
+    onSuccess: async () => {
+      await Promise.all(
+        maintenanceKeys(tenantId, projectId).map((queryKey) =>
+          queryClient.invalidateQueries({ queryKey }),
+        ),
+      );
+    },
+  });
+}
+
+function libraryKeys(tenantId: string | undefined, projectId: string) {
+  return [['library-resources', tenantId ?? 'none', projectId]] as const;
+}
+
+export function useCreateLibraryResource(tenantId: string | undefined, projectId: string) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (input: Input<typeof createLibraryResourceSchema>) =>
+      apiFetch<LibraryResourceResponse>(
+        `/api/v1/tenants/${tenantId}/projects/${projectId}/library`,
+        { method: 'POST', body: JSON.stringify(input) },
+      ),
+    onSuccess: async () => {
+      await Promise.all(
+        libraryKeys(tenantId, projectId).map((queryKey) =>
+          queryClient.invalidateQueries({ queryKey }),
+        ),
+      );
+    },
+  });
+}
+
+export function useUpdateLibraryResource(tenantId: string | undefined, projectId: string) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({
+      resourceId,
+      input,
+    }: {
+      resourceId: string;
+      input: Input<typeof updateLibraryResourceSchema>;
+    }) =>
+      apiFetch<LibraryResourceResponse>(
+        `/api/v1/tenants/${tenantId}/projects/${projectId}/library/${resourceId}`,
+        { method: 'PATCH', body: JSON.stringify(input) },
+      ),
+    onSuccess: async () => {
+      await Promise.all(
+        libraryKeys(tenantId, projectId).map((queryKey) =>
+          queryClient.invalidateQueries({ queryKey }),
+        ),
+      );
+    },
+  });
+}
+
+export function useDeleteLibraryResource(tenantId: string | undefined, projectId: string) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (resourceId: string) =>
+      apiFetch<void>(
+        `/api/v1/tenants/${tenantId}/projects/${projectId}/library/${resourceId}`,
+        { method: 'DELETE' },
+      ),
+    onSuccess: async () => {
+      await Promise.all(
+        libraryKeys(tenantId, projectId).map((queryKey) =>
+          queryClient.invalidateQueries({ queryKey }),
+        ),
+      );
+    },
+  });
+}
+
+export function useCreateApiKey(tenantId: string | undefined) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (input: Input<typeof createApiKeySchema>) =>
+      apiFetch<CreatedApiKeyResponse>(`/api/v1/tenants/${tenantId}/api-keys`, {
+        method: 'POST',
+        body: JSON.stringify(input),
+      }),
+    onSuccess: async () => {
+      await queryClient.invalidateQueries({ queryKey: ['api-keys', tenantId ?? 'none'] });
+    },
+  });
+}
+
+export function useRevokeApiKey(tenantId: string | undefined) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (apiKeyId: string) =>
+      apiFetch<ApiKeyResponse>(
+        `/api/v1/tenants/${tenantId}/api-keys/${apiKeyId}/revoke`,
+        { method: 'POST' },
+      ),
+    onSuccess: async () => {
+      await queryClient.invalidateQueries({ queryKey: ['api-keys', tenantId ?? 'none'] });
     },
   });
 }

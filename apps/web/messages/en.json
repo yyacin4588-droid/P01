@@ -62,7 +62,8 @@
     "collapse": "Collapse",
     "loadingShort": "…",
     "noProjectMembers": "No project members available. Add members to the project first.",
-    "totalItems": "{count, plural, =0 {No items} one {# item} other {# items}}"
+    "totalItems": "{count, plural, =0 {No items} one {# item} other {# items}}",
+    "delete": "Delete"
   },
   "auth": {
     "signInTitle": "Sign in",
@@ -121,7 +122,8 @@
       "library": "Technical library",
       "bim": "BIM and digital twin",
       "reception": "Handover and delivery",
-      "settings": "Settings and permissions"
+      "settings": "Settings and permissions",
+      "operations": "Operations and maintenance"
     },
     "workspaceSection": "Workspace",
     "projectSection": "Project",
@@ -2277,6 +2279,312 @@
       },
       "officialApiHint": "Integration through the official WhatsApp Cloud API only — no unofficial libraries.",
       "tenantScopeHint": "WhatsApp configuration belongs to the tenant and applies to all of its projects."
+    }
+  },
+  "reception": {
+    "title": "Reception and handover",
+    "subtitle": "Plan partial, provisional and final acceptances, track reservations, warranties and the building passport.",
+    "noAccess": "You do not have access to reception and handover.",
+    "tabs": {
+      "acceptances": "Acceptances",
+      "warranties": "Warranties",
+      "passport": "Building passport"
+    },
+    "kpi": {
+      "acceptances": "Acceptance processes",
+      "passed": "Passed",
+      "withReservations": "With reservations",
+      "openSnags": "Open snags",
+      "activeWarranties": "Active warranties",
+      "plannedMaintenance": "Planned maintenance",
+      "equipment": "Equipment",
+      "documents": "Documents"
+    },
+    "allStatuses": "All statuses",
+    "allTypes": "All types",
+    "acceptances": {
+      "title": "Acceptance processes",
+      "new": "New acceptance",
+      "createTitle": "New acceptance",
+      "editTitle": "Edit acceptance",
+      "formDescription": "Record the acceptance scope, participants and linked reservations.",
+      "emptyTitle": "No acceptance yet",
+      "emptyBody": "Create the first partial, provisional or final acceptance.",
+      "created": "Acceptance created",
+      "updated": "Acceptance updated",
+      "deleted": "Acceptance deleted",
+      "deleteTitle": "Delete acceptance",
+      "deleteBody": "Delete acceptance {reference}? Linked reservations stay in the project.",
+      "linkedSnags": "Linked reservations",
+      "noLinkedSnags": "No reservation linked yet.",
+      "selectSnag": "Select a reservation",
+      "linkSnag": "Link",
+      "unlinkSnag": "Unlink",
+      "snagLinked": "Reservation linked",
+      "snagUnlinked": "Reservation unlinked",
+      "searchPlaceholder": "Search acceptances…"
+    },
+    "warranties": {
+      "title": "Warranties",
+      "new": "New warranty",
+      "createTitle": "New warranty",
+      "editTitle": "Edit warranty",
+      "formDescription": "Track warranty periods, responsible parties and end dates.",
+      "emptyTitle": "No warranty yet",
+      "emptyBody": "Register the first warranty for the project.",
+      "created": "Warranty created",
+      "updated": "Warranty updated",
+      "deleted": "Warranty deleted",
+      "deleteTitle": "Delete warranty",
+      "deleteBody": "Delete warranty {reference}?",
+      "searchPlaceholder": "Search warranties…",
+      "daysRemaining": "{days} days left"
+    },
+    "passport": {
+      "title": "Building passport",
+      "generatedAt": "Generated on {date}",
+      "emptyTitle": "No passport data",
+      "emptyBody": "Add structures, documents and equipment to enrich the passport.",
+      "siteAddress": "Site address",
+      "plannedStart": "Planned start",
+      "plannedEnd": "Planned end",
+      "currency": "Currency",
+      "buildings": "Buildings",
+      "floors": "Floors",
+      "zones": "Zones",
+      "rooms": "Rooms",
+      "lots": "Lots",
+      "documents": "Documents",
+      "plans": "Plans",
+      "openSnags": "Open snags",
+      "activeWarranties": "Active warranties",
+      "noWarranties": "No active warranty.",
+      "upcomingMaintenance": "Upcoming maintenance",
+      "noMaintenance": "No planned or in-progress maintenance.",
+      "acceptances": "Acceptances",
+      "noAcceptances": "No acceptance recorded.",
+      "equipment": "Equipment",
+      "noEquipment": "No equipment registered."
+    },
+    "fields": {
+      "reference": "Reference",
+      "referenceHint": "Use a unique project reference.",
+      "title": "Title",
+      "required": "This field is required.",
+      "type": "Type",
+      "status": "Status",
+      "plannedDate": "Planned date",
+      "actualDate": "Actual date",
+      "building": "Building",
+      "floor": "Floor",
+      "zone": "Zone",
+      "room": "Room",
+      "lot": "Lot",
+      "none": "None",
+      "participants": "Participants",
+      "participantsHint": "One participant per line: name | organization | role | email",
+      "protocolDocument": "Acceptance protocol",
+      "notes": "Notes",
+      "startDate": "Start date",
+      "endDate": "End date",
+      "endDateHint": "The end date must be on or after the start date.",
+      "equipment": "Equipment",
+      "stakeholder": "Responsible party",
+      "document": "Document",
+      "snags": "Reservations",
+      "daysRemaining": "Days remaining"
+    },
+    "acceptanceTypes": {
+      "partial": "Partial",
+      "provisional": "Provisional",
+      "final": "Final"
+    },
+    "acceptanceStatuses": {
+      "planned": "Planned",
+      "in_progress": "In progress",
+      "passed": "Passed",
+      "with_reservations": "With reservations",
+      "rejected": "Rejected"
+    },
+    "warrantyTypes": {
+      "perfect_completion": "Perfect completion",
+      "good_operation": "Good operation",
+      "decennial": "Decennial",
+      "maintenance": "Maintenance"
+    },
+    "warrantyStatuses": {
+      "active": "Active",
+      "expired": "Expired",
+      "claimed": "Claimed"
+    }
+  },
+  "operations": {
+    "title": "Operations and maintenance",
+    "subtitle": "Plan preventive and corrective maintenance, track interventions and manage site equipment.",
+    "noAccess": "You do not have access to operations and maintenance.",
+    "tabs": {
+      "maintenance": "Maintenance",
+      "equipment": "Equipment"
+    },
+    "kpi": {
+      "total": "Interventions",
+      "planned": "Planned",
+      "inProgress": "In progress",
+      "completed": "Completed"
+    },
+    "allStatuses": "All statuses",
+    "allTypes": "All types",
+    "maintenance": {
+      "title": "Maintenance interventions",
+      "new": "New intervention",
+      "createTitle": "New intervention",
+      "editTitle": "Edit intervention",
+      "formDescription": "Schedule the intervention, assign a technician and record its cost.",
+      "emptyTitle": "No intervention yet",
+      "emptyBody": "Plan the first preventive or corrective maintenance.",
+      "created": "Intervention created",
+      "updated": "Intervention updated",
+      "deleted": "Intervention deleted",
+      "deleteTitle": "Delete intervention",
+      "deleteBody": "Delete intervention {reference}?",
+      "searchPlaceholder": "Search interventions…"
+    },
+    "fields": {
+      "reference": "Reference",
+      "referenceHint": "Use a unique project reference.",
+      "title": "Title",
+      "required": "This field is required.",
+      "type": "Type",
+      "status": "Status",
+      "scheduledDate": "Scheduled date",
+      "completedDate": "Completed date",
+      "building": "Building",
+      "floor": "Floor",
+      "zone": "Zone",
+      "room": "Room",
+      "lot": "Lot",
+      "none": "None",
+      "equipment": "Equipment",
+      "assignedTo": "Assigned to",
+      "technician": "Technician",
+      "cost": "Cost",
+      "costHint": "Enter a positive amount.",
+      "currency": "Currency",
+      "reportDocument": "Intervention report",
+      "description": "Description",
+      "notes": "Notes"
+    },
+    "maintenanceTypes": {
+      "preventive": "Preventive",
+      "corrective": "Corrective"
+    },
+    "maintenanceStatuses": {
+      "planned": "Planned",
+      "in_progress": "In progress",
+      "completed": "Completed",
+      "cancelled": "Cancelled"
+    }
+  },
+  "library": {
+    "title": "Technical library",
+    "subtitle": "Centralise standards, regulations, guides, control sheets and feedback.",
+    "noAccess": "You do not have access to the technical library.",
+    "new": "New resource",
+    "createTitle": "New resource",
+    "editTitle": "Edit resource",
+    "formDescription": "Describe the resource, its source, language and access link.",
+    "emptyTitle": "No resource yet",
+    "emptyBody": "Add the first standard, guide or technical sheet.",
+    "created": "Resource created",
+    "updated": "Resource updated",
+    "deleted": "Resource deleted",
+    "deleteTitle": "Delete resource",
+    "deleteBody": "Delete resource {title}?",
+    "searchPlaceholder": "Search the library…",
+    "allCategories": "All categories",
+    "allStatuses": "All statuses",
+    "allLanguages": "All languages",
+    "open": "Open resource",
+    "kpi": {
+      "total": "Resources",
+      "published": "Published",
+      "standards": "Standards",
+      "guides": "Guides"
+    },
+    "fields": {
+      "title": "Title",
+      "titleHint": "A clear title is required.",
+      "reference": "Reference",
+      "issuer": "Issuer",
+      "category": "Category",
+      "status": "Status",
+      "language": "Language",
+      "version": "Version",
+      "publishedAt": "Published on",
+      "tags": "Tags",
+      "tagsHint": "Separate tags with commas.",
+      "externalUrl": "External link",
+      "urlHint": "Enter a valid URL.",
+      "summary": "Summary"
+    },
+    "categories": {
+      "standard": "Standard",
+      "dtr": "DTR",
+      "regulation": "Regulation",
+      "guide": "Technical guide",
+      "material": "Material",
+      "detail": "Construction detail",
+      "control_sheet": "Control sheet",
+      "pv_template": "Minutes template",
+      "report_template": "Report template",
+      "technical_solution": "Technical solution",
+      "feedback": "Feedback"
+    },
+    "statuses": {
+      "draft": "Draft",
+      "published": "Published",
+      "archived": "Archived"
+    },
+    "languages": {
+      "ar": "Arabic",
+      "fr": "French",
+      "en": "English"
+    }
+  },
+  "apiKeys": {
+    "title": "API keys",
+    "description": "Issue tenant-scoped tokens for integrations. Tokens are shown once and stored hashed.",
+    "create": "Create key",
+    "createTitle": "Create API key",
+    "createDescription": "Name the integration and restrict it with scopes.",
+    "created": "API key created",
+    "revoked": "API key revoked",
+    "revoke": "Revoke",
+    "revokeTitle": "Revoke API key",
+    "revokeBody": "Revoke key {name}? Integrations using it will stop working immediately.",
+    "emptyBody": "No API key yet. Create one to connect an integration.",
+    "tokenTitle": "Copy your API key",
+    "tokenDescription": "This token is shown only once. Store it in your secret manager now.",
+    "copy": "Copy",
+    "copied": "Copied",
+    "copyFailed": "Copy failed. Select the token manually.",
+    "includeRevoked": "Show revoked",
+    "fields": {
+      "name": "Name",
+      "nameHint": "A name is required.",
+      "prefix": "Prefix",
+      "scopes": "Scopes",
+      "scopesHint": "Comma-separated, for example project:read, document:read",
+      "lastUsed": "Last used",
+      "expires": "Expires",
+      "status": "Status",
+      "never": "Never",
+      "noScopes": "No scope"
+    },
+    "status": {
+      "active": "Active",
+      "revoked": "Revoked",
+      "expired": "Expired"
     }
   }
 }

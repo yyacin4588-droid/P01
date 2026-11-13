@@ -62,7 +62,8 @@
     "collapse": "طي",
     "loadingShort": "…",
     "noProjectMembers": "لا يوجد أعضاء في المشروع. أضف أعضاء إلى المشروع أولًا.",
-    "totalItems": "{count, plural, =0 {لا عناصر} one {عنصر واحد} two {عنصران} few {# عناصر} many {# عنصرًا} other {# عنصر}}"
+    "totalItems": "{count, plural, =0 {لا عناصر} one {عنصر واحد} two {عنصران} few {# عناصر} many {# عنصرًا} other {# عنصر}}",
+    "delete": "حذف"
   },
   "auth": {
     "signInTitle": "تسجيل الدخول",
@@ -121,7 +122,8 @@
       "library": "المكتبة التقنية",
       "bim": "BIM والتوأم الرقمي",
       "reception": "الاستلام والتسليم",
-      "settings": "الإعدادات والصلاحيات"
+      "settings": "الإعدادات والصلاحيات",
+      "operations": "الاستغلال والصيانة"
     },
     "workspaceSection": "مساحة العمل",
     "projectSection": "المشروع",
@@ -2277,6 +2279,312 @@
       },
       "officialApiHint": "التكامل عبر WhatsApp Cloud API الرسمي فقط — لا مكتبات غير رسمية.",
       "tenantScopeHint": "إعداد WhatsApp خاص بالشركة ويطبق على جميع مشاريعها."
+    }
+  },
+  "reception": {
+    "title": "الاستلام والتسليم",
+    "subtitle": "خطّط للاستلامات الجزئية والمبدئية والنهائية وتابع التحفظات والضمانات وجواز المبنى.",
+    "noAccess": "لا تملك صلاحية الوصول إلى الاستلام والتسليم.",
+    "tabs": {
+      "acceptances": "الاستلامات",
+      "warranties": "الضمانات",
+      "passport": "جواز المبنى"
+    },
+    "kpi": {
+      "acceptances": "عمليات الاستلام",
+      "passed": "ناجحة",
+      "withReservations": "مع تحفظات",
+      "openSnags": "التحفظات المفتوحة",
+      "activeWarranties": "الضمانات السارية",
+      "plannedMaintenance": "صيانة مخططة",
+      "equipment": "المعدات",
+      "documents": "الوثائق"
+    },
+    "allStatuses": "كل الحالات",
+    "allTypes": "كل الأنواع",
+    "acceptances": {
+      "title": "عمليات الاستلام",
+      "new": "استلام جديد",
+      "createTitle": "استلام جديد",
+      "editTitle": "تعديل الاستلام",
+      "formDescription": "سجّل نطاق الاستلام والحاضرين والتحفظات المرتبطة.",
+      "emptyTitle": "لا يوجد استلام بعد",
+      "emptyBody": "أنشئ أول استلام جزئي أو مبدئي أو نهائي.",
+      "created": "تم إنشاء الاستلام",
+      "updated": "تم تحديث الاستلام",
+      "deleted": "تم حذف الاستلام",
+      "deleteTitle": "حذف الاستلام",
+      "deleteBody": "حذف الاستلام {reference}؟ تبقى التحفظات المرتبطة في المشروع.",
+      "linkedSnags": "التحفظات المرتبطة",
+      "noLinkedSnags": "لا توجد تحفظات مرتبطة.",
+      "selectSnag": "اختر تحفظًا",
+      "linkSnag": "ربط",
+      "unlinkSnag": "فك الربط",
+      "snagLinked": "تم ربط التحفظ",
+      "snagUnlinked": "تم فك ربط التحفظ",
+      "searchPlaceholder": "ابحث في الاستلامات…"
+    },
+    "warranties": {
+      "title": "الضمانات",
+      "new": "ضمان جديد",
+      "createTitle": "ضمان جديد",
+      "editTitle": "تعديل الضمان",
+      "formDescription": "تابع مدد الضمان والمسؤولين وتواريخ الانتهاء.",
+      "emptyTitle": "لا يوجد ضمان بعد",
+      "emptyBody": "سجّل أول ضمان للمشروع.",
+      "created": "تم إنشاء الضمان",
+      "updated": "تم تحديث الضمان",
+      "deleted": "تم حذف الضمان",
+      "deleteTitle": "حذف الضمان",
+      "deleteBody": "حذف الضمان {reference}؟",
+      "searchPlaceholder": "ابحث في الضمانات…",
+      "daysRemaining": "متبقٍ {days} يومًا"
+    },
+    "passport": {
+      "title": "جواز المبنى",
+      "generatedAt": "أُنشئ في {date}",
+      "emptyTitle": "لا توجد بيانات",
+      "emptyBody": "أضف المنشآت والوثائق والمعدات لإثراء الجواز.",
+      "siteAddress": "عنوان الموقع",
+      "plannedStart": "البداية المخططة",
+      "plannedEnd": "النهاية المخططة",
+      "currency": "العملة",
+      "buildings": "المباني",
+      "floors": "الطوابق",
+      "zones": "المناطق",
+      "rooms": "الأماكن",
+      "lots": "الأقسام",
+      "documents": "الوثائق",
+      "plans": "المخططات",
+      "openSnags": "التحفظات المفتوحة",
+      "activeWarranties": "الضمانات السارية",
+      "noWarranties": "لا يوجد ضمان سارٍ.",
+      "upcomingMaintenance": "الصيانة القادمة",
+      "noMaintenance": "لا توجد صيانة مخططة أو جارية.",
+      "acceptances": "الاستلامات",
+      "noAcceptances": "لا توجد استلامات مسجلة.",
+      "equipment": "المعدات",
+      "noEquipment": "لا توجد معدات مسجلة."
+    },
+    "fields": {
+      "reference": "المرجع",
+      "referenceHint": "استخدم مرجعًا فريدًا داخل المشروع.",
+      "title": "العنوان",
+      "required": "هذا الحقل مطلوب.",
+      "type": "النوع",
+      "status": "الحالة",
+      "plannedDate": "التاريخ المخطط",
+      "actualDate": "التاريخ الفعلي",
+      "building": "المبنى",
+      "floor": "الطابق",
+      "zone": "المنطقة",
+      "room": "المكان",
+      "lot": "القسم",
+      "none": "بدون",
+      "participants": "الحاضرون",
+      "participantsHint": "حاضر واحد لكل سطر: الاسم | الجهة | الدور | البريد الإلكتروني",
+      "protocolDocument": "محضر الاستلام",
+      "notes": "ملاحظات",
+      "startDate": "تاريخ البداية",
+      "endDate": "تاريخ النهاية",
+      "endDateHint": "يجب أن يكون تاريخ النهاية في تاريخ البداية أو بعده.",
+      "equipment": "المعدة",
+      "stakeholder": "الجهة المسؤولة",
+      "document": "الوثيقة",
+      "snags": "التحفظات",
+      "daysRemaining": "الأيام المتبقية"
+    },
+    "acceptanceTypes": {
+      "partial": "جزئي",
+      "provisional": "مبدئي",
+      "final": "نهائي"
+    },
+    "acceptanceStatuses": {
+      "planned": "مخطط",
+      "in_progress": "جارٍ",
+      "passed": "ناجح",
+      "with_reservations": "مع تحفظات",
+      "rejected": "مرفوض"
+    },
+    "warrantyTypes": {
+      "perfect_completion": "حسن الإنجاز",
+      "good_operation": "حسن التشغيل",
+      "decennial": "عشري",
+      "maintenance": "صيانة"
+    },
+    "warrantyStatuses": {
+      "active": "سارٍ",
+      "expired": "منتهٍ",
+      "claimed": "مُطالَب به"
+    }
+  },
+  "operations": {
+    "title": "الاستغلال والصيانة",
+    "subtitle": "خطّط للصيانة الوقائية والتصحيحية وتابع التدخلات وأدر معدات الموقع.",
+    "noAccess": "لا تملك صلاحية الوصول إلى الاستغلال والصيانة.",
+    "tabs": {
+      "maintenance": "الصيانة",
+      "equipment": "المعدات"
+    },
+    "kpi": {
+      "total": "التدخلات",
+      "planned": "مخططة",
+      "inProgress": "جارية",
+      "completed": "منجزة"
+    },
+    "allStatuses": "كل الحالات",
+    "allTypes": "كل الأنواع",
+    "maintenance": {
+      "title": "تدخلات الصيانة",
+      "new": "تدخل جديد",
+      "createTitle": "تدخل جديد",
+      "editTitle": "تعديل التدخل",
+      "formDescription": "جدول التدخل وعيّن فنيًا وسجّل تكلفته.",
+      "emptyTitle": "لا يوجد تدخل بعد",
+      "emptyBody": "خطّط أول صيانة وقائية أو تصحيحية.",
+      "created": "تم إنشاء التدخل",
+      "updated": "تم تحديث التدخل",
+      "deleted": "تم حذف التدخل",
+      "deleteTitle": "حذف التدخل",
+      "deleteBody": "حذف التدخل {reference}؟",
+      "searchPlaceholder": "ابحث في التدخلات…"
+    },
+    "fields": {
+      "reference": "المرجع",
+      "referenceHint": "استخدم مرجعًا فريدًا داخل المشروع.",
+      "title": "العنوان",
+      "required": "هذا الحقل مطلوب.",
+      "type": "النوع",
+      "status": "الحالة",
+      "scheduledDate": "التاريخ المخطط",
+      "completedDate": "تاريخ الإنجاز",
+      "building": "المبنى",
+      "floor": "الطابق",
+      "zone": "المنطقة",
+      "room": "المكان",
+      "lot": "القسم",
+      "none": "بدون",
+      "equipment": "المعدة",
+      "assignedTo": "مُعيَّن إلى",
+      "technician": "الفني",
+      "cost": "التكلفة",
+      "costHint": "أدخل مبلغًا موجبًا.",
+      "currency": "العملة",
+      "reportDocument": "تقرير التدخل",
+      "description": "الوصف",
+      "notes": "ملاحظات"
+    },
+    "maintenanceTypes": {
+      "preventive": "وقائية",
+      "corrective": "تصحيحية"
+    },
+    "maintenanceStatuses": {
+      "planned": "مخطط",
+      "in_progress": "جارٍ",
+      "completed": "منجز",
+      "cancelled": "ملغى"
+    }
+  },
+  "library": {
+    "title": "المكتبة التقنية",
+    "subtitle": "اجمع المعايير والتنظيمات والأدلة وبطاقات المراقبة والتجارب في مكان واحد.",
+    "noAccess": "لا تملك صلاحية الوصول إلى المكتبة التقنية.",
+    "new": "مورد جديد",
+    "createTitle": "مورد جديد",
+    "editTitle": "تعديل المورد",
+    "formDescription": "صف المورد ومصدره ولغته ورابط الوصول إليه.",
+    "emptyTitle": "لا يوجد مورد بعد",
+    "emptyBody": "أضف أول معيار أو دليل أو بطاقة تقنية.",
+    "created": "تم إنشاء المورد",
+    "updated": "تم تحديث المورد",
+    "deleted": "تم حذف المورد",
+    "deleteTitle": "حذف المورد",
+    "deleteBody": "حذف المورد {title}؟",
+    "searchPlaceholder": "ابحث في المكتبة…",
+    "allCategories": "كل الفئات",
+    "allStatuses": "كل الحالات",
+    "allLanguages": "كل اللغات",
+    "open": "فتح المورد",
+    "kpi": {
+      "total": "الموارد",
+      "published": "منشورة",
+      "standards": "المعايير",
+      "guides": "الأدلة"
+    },
+    "fields": {
+      "title": "العنوان",
+      "titleHint": "العنوان مطلوب.",
+      "reference": "المرجع",
+      "issuer": "الجهة المصدرة",
+      "category": "الفئة",
+      "status": "الحالة",
+      "language": "اللغة",
+      "version": "الإصدار",
+      "publishedAt": "تاريخ النشر",
+      "tags": "الكلمات المفتاحية",
+      "tagsHint": "افصل الكلمات المفتاحية بفواصل.",
+      "externalUrl": "رابط خارجي",
+      "urlHint": "أدخل رابطًا صحيحًا.",
+      "summary": "الملخص"
+    },
+    "categories": {
+      "standard": "معيار",
+      "dtr": "DTR",
+      "regulation": "تنظيم",
+      "guide": "دليل تقني",
+      "material": "مادة",
+      "detail": "تفصيل إنشائي",
+      "control_sheet": "بطاقة مراقبة",
+      "pv_template": "نموذج محضر",
+      "report_template": "نموذج تقرير",
+      "technical_solution": "حل تقني",
+      "feedback": "تجربة ميدانية"
+    },
+    "statuses": {
+      "draft": "مسودة",
+      "published": "منشور",
+      "archived": "مؤرشف"
+    },
+    "languages": {
+      "ar": "العربية",
+      "fr": "الفرنسية",
+      "en": "الإنجليزية"
+    }
+  },
+  "apiKeys": {
+    "title": "مفاتيح API",
+    "description": "أصدر رموزًا مقيدة بالشركة لتكاملاتك. تُعرض الرموز مرة واحدة وتُخزن بصمة مشفرة.",
+    "create": "إنشاء مفتاح",
+    "createTitle": "إنشاء مفتاح API",
+    "createDescription": "سمِّ التكامل وقيّده بنطاقات.",
+    "created": "تم إنشاء مفتاح API",
+    "revoked": "تم إبطال مفتاح API",
+    "revoke": "إبطال",
+    "revokeTitle": "إبطال مفتاح API",
+    "revokeBody": "إبطال المفتاح {name}؟ ستتوقف التكاملات التي تستخدمه فورًا.",
+    "emptyBody": "لا يوجد مفتاح API. أنشئ مفتاحًا لربط تكامل.",
+    "tokenTitle": "انسخ مفتاح API الآن",
+    "tokenDescription": "يُعرض هذا الرمز مرة واحدة فقط. احفظه الآن في مدير الأسرار.",
+    "copy": "نسخ",
+    "copied": "تم النسخ",
+    "copyFailed": "فشل النسخ. حدد الرمز يدويًا.",
+    "includeRevoked": "إظهار الملغاة",
+    "fields": {
+      "name": "الاسم",
+      "nameHint": "الاسم مطلوب.",
+      "prefix": "البادئة",
+      "scopes": "النطاقات",
+      "scopesHint": "مفصولة بفواصل، مثل project:read, document:read",
+      "lastUsed": "آخر استخدام",
+      "expires": "الانتهاء",
+      "status": "الحالة",
+      "never": "أبدًا",
+      "noScopes": "بلا نطاقات"
+    },
+    "status": {
+      "active": "نشط",
+      "revoked": "ملغى",
+      "expired": "منتهٍ"
     }
   }
 }

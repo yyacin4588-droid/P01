@@ -4,6 +4,8 @@ import { useQuery, type UseQueryResult } from '@tanstack/react-query';
 import { apiFetch } from './api';
 import {
   queryKeys,
+  type AcceptanceFilters,
+  type ApiKeyFilters,
   type BimClashFilters,
   type BimElementFilters,
   type BimModelFilters,
@@ -13,6 +15,8 @@ import {
   type DocumentFilters,
   type EquipmentFilters,
   type InvoiceFilters,
+  type LibraryResourceFilters,
+  type MaintenanceFilters,
   type MaterialFilters,
   type MeetingFilters,
   type ObservationFilters,
@@ -29,14 +33,18 @@ import {
   type StockItemFilters,
   type TaskFilters,
   type VisitFilters,
+  type WarrantyFilters,
   type WorkforceFilters,
 } from './query-keys';
 import type {
+  AcceptanceRecord,
+  AcceptanceResponse,
   AiConversationDetail,
   AiConversationsResponse,
   AiDashboardResponse,
   AiIngestionJobsResponse,
   AiRecommendationsResponse,
+  ApiKeyRecord,
   BimClashRecord,
   BimDashboard,
   BimElementLinkRecord,
@@ -45,6 +53,7 @@ import type {
   BimPointCloudRecord,
   BimProgressRenderRecord,
   BimQuantitiesSummary,
+  BuildingPassportResponse,
   CertificationRecord,
   ContractRecord,
   CriticalPathResult,
@@ -58,6 +67,8 @@ import type {
   FourDTimeline,
   GeneralDashboard,
   InvoiceRecord,
+  LibraryResourceRecord,
+  MaintenanceRecord,
   MaterialRecord,
   MeetingRecord,
   MeResponse,
@@ -89,6 +100,7 @@ import type {
   TenantMembersResponse,
   TenantResponse,
   McpToolsResponse,
+  WarrantyRecord,
   WhatsAppConfigResponse,
   WhatsAppMessagesResponse,
   WorkforceRecord,
@@ -1386,6 +1398,217 @@ export function useWhatsAppMessages(
         `/api/v1/tenants/${tenantId}/whatsapp/messages${buildQuery({ direction, limit: 100 })}`,
       ),
     enabled: Boolean(tenantId) && enabled,
+    retry: shouldRetry,
+  });
+}
+
+export function useAcceptances(
+  tenantId: string | undefined,
+  projectId: string | undefined,
+  filters: AcceptanceFilters = {},
+  enabled = true,
+): UseQueryResult<PagedResponse<AcceptanceRecord>> {
+  return useQuery({
+    queryKey: queryKeys.acceptances(tenantId ?? 'none', projectId ?? 'none', filters),
+    queryFn: () =>
+      apiFetch<PagedResponse<AcceptanceRecord>>(
+        `/api/v1/tenants/${tenantId}/projects/${projectId}/acceptances${buildQuery({
+          search: filters.search,
+          status: filters.status,
+          type: filters.type,
+          page: filters.page,
+          pageSize: 20,
+        })}`,
+      ),
+    enabled: Boolean(tenantId && projectId) && enabled,
+    retry: shouldRetry,
+  });
+}
+
+export function useAcceptanceDirectory(
+  tenantId: string | undefined,
+  projectId: string | undefined,
+  enabled = true,
+): UseQueryResult<PagedResponse<AcceptanceRecord>> {
+  return useQuery({
+    queryKey: queryKeys.acceptancesDirectory(tenantId ?? 'none', projectId ?? 'none'),
+    queryFn: () =>
+      apiFetch<PagedResponse<AcceptanceRecord>>(
+        `/api/v1/tenants/${tenantId}/projects/${projectId}/acceptances?page=1&pageSize=100`,
+      ),
+    enabled: Boolean(tenantId && projectId) && enabled,
+    retry: shouldRetry,
+  });
+}
+
+export function useAcceptance(
+  tenantId: string | undefined,
+  projectId: string | undefined,
+  acceptanceId: string | undefined,
+): UseQueryResult<AcceptanceResponse> {
+  return useQuery({
+    queryKey: ['acceptance', tenantId ?? 'none', projectId ?? 'none', acceptanceId ?? 'none'],
+    queryFn: () =>
+      apiFetch<AcceptanceResponse>(
+        `/api/v1/tenants/${tenantId}/projects/${projectId}/acceptances/${acceptanceId}`,
+      ),
+    enabled: Boolean(tenantId && projectId && acceptanceId),
+    retry: shouldRetry,
+  });
+}
+
+export function useWarranties(
+  tenantId: string | undefined,
+  projectId: string | undefined,
+  filters: WarrantyFilters = {},
+  enabled = true,
+): UseQueryResult<PagedResponse<WarrantyRecord>> {
+  return useQuery({
+    queryKey: queryKeys.warranties(tenantId ?? 'none', projectId ?? 'none', filters),
+    queryFn: () =>
+      apiFetch<PagedResponse<WarrantyRecord>>(
+        `/api/v1/tenants/${tenantId}/projects/${projectId}/warranties${buildQuery({
+          search: filters.search,
+          status: filters.status,
+          type: filters.type,
+          page: filters.page,
+          pageSize: 20,
+        })}`,
+      ),
+    enabled: Boolean(tenantId && projectId) && enabled,
+    retry: shouldRetry,
+  });
+}
+
+export function useMaintenance(
+  tenantId: string | undefined,
+  projectId: string | undefined,
+  filters: MaintenanceFilters = {},
+  enabled = true,
+): UseQueryResult<PagedResponse<MaintenanceRecord>> {
+  return useQuery({
+    queryKey: queryKeys.maintenance(tenantId ?? 'none', projectId ?? 'none', filters),
+    queryFn: () =>
+      apiFetch<PagedResponse<MaintenanceRecord>>(
+        `/api/v1/tenants/${tenantId}/projects/${projectId}/maintenance${buildQuery({
+          search: filters.search,
+          status: filters.status,
+          type: filters.type,
+          page: filters.page,
+          pageSize: 20,
+        })}`,
+      ),
+    enabled: Boolean(tenantId && projectId) && enabled,
+    retry: shouldRetry,
+  });
+}
+
+export function useMaintenanceDirectory(
+  tenantId: string | undefined,
+  projectId: string | undefined,
+  enabled = true,
+): UseQueryResult<PagedResponse<MaintenanceRecord>> {
+  return useQuery({
+    queryKey: queryKeys.maintenanceDirectory(tenantId ?? 'none', projectId ?? 'none'),
+    queryFn: () =>
+      apiFetch<PagedResponse<MaintenanceRecord>>(
+        `/api/v1/tenants/${tenantId}/projects/${projectId}/maintenance?page=1&pageSize=100`,
+      ),
+    enabled: Boolean(tenantId && projectId) && enabled,
+    retry: shouldRetry,
+  });
+}
+
+export function useLibraryResources(
+  tenantId: string | undefined,
+  projectId: string | undefined,
+  filters: LibraryResourceFilters = {},
+  enabled = true,
+): UseQueryResult<PagedResponse<LibraryResourceRecord>> {
+  return useQuery({
+    queryKey: queryKeys.libraryResources(tenantId ?? 'none', projectId ?? 'none', filters),
+    queryFn: () =>
+      apiFetch<PagedResponse<LibraryResourceRecord>>(
+        `/api/v1/tenants/${tenantId}/projects/${projectId}/library${buildQuery({
+          search: filters.search,
+          category: filters.category,
+          status: filters.status,
+          language: filters.language,
+          page: filters.page,
+          pageSize: 20,
+        })}`,
+      ),
+    enabled: Boolean(tenantId && projectId) && enabled,
+    retry: shouldRetry,
+  });
+}
+
+export function useBuildingPassport(
+  tenantId: string | undefined,
+  projectId: string | undefined,
+  enabled = true,
+): UseQueryResult<BuildingPassportResponse> {
+  return useQuery({
+    queryKey: queryKeys.buildingPassport(tenantId ?? 'none', projectId ?? 'none'),
+    queryFn: () =>
+      apiFetch<BuildingPassportResponse>(
+        `/api/v1/tenants/${tenantId}/projects/${projectId}/passport`,
+      ),
+    enabled: Boolean(tenantId && projectId) && enabled,
+    retry: shouldRetry,
+  });
+}
+
+export function useApiKeys(
+  tenantId: string | undefined,
+  filters: ApiKeyFilters = {},
+  enabled = true,
+): UseQueryResult<PagedResponse<ApiKeyRecord>> {
+  return useQuery({
+    queryKey: queryKeys.apiKeys(tenantId ?? 'none', filters),
+    queryFn: () =>
+      apiFetch<PagedResponse<ApiKeyRecord>>(
+        `/api/v1/tenants/${tenantId}/api-keys${buildQuery({
+          includeRevoked: filters.includeRevoked ? 'true' : undefined,
+          page: filters.page,
+          pageSize: 50,
+        })}`,
+      ),
+    enabled: Boolean(tenantId) && enabled,
+    retry: shouldRetry,
+  });
+}
+
+export function useEquipmentDirectory(
+  tenantId: string | undefined,
+  projectId: string | undefined,
+  enabled = true,
+): UseQueryResult<PagedResponse<EquipmentRecord>> {
+  return useQuery({
+    queryKey: queryKeys.equipmentDirectory(tenantId ?? 'none', projectId ?? 'none'),
+    queryFn: () =>
+      apiFetch<PagedResponse<EquipmentRecord>>(
+        `/api/v1/tenants/${tenantId}/projects/${projectId}/equipment?page=1&pageSize=100`,
+      ),
+    enabled: Boolean(tenantId && projectId) && enabled,
+    staleTime: 60_000,
+    retry: shouldRetry,
+  });
+}
+
+export function useSnagDirectory(
+  tenantId: string | undefined,
+  projectId: string | undefined,
+  enabled = true,
+): UseQueryResult<PagedResponse<SnagRecord>> {
+  return useQuery({
+    queryKey: queryKeys.snagsDirectory(tenantId ?? 'none', projectId ?? 'none'),
+    queryFn: () =>
+      apiFetch<PagedResponse<SnagRecord>>(
+        `/api/v1/tenants/${tenantId}/projects/${projectId}/snags?page=1&pageSize=100`,
+      ),
+    enabled: Boolean(tenantId && projectId) && enabled,
+    staleTime: 60_000,
     retry: shouldRetry,
   });
 }

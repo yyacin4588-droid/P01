@@ -14,6 +14,7 @@ import {
   Sparkles,
   TriangleAlert,
   Users,
+  Wrench,
   type LucideIcon,
 } from 'lucide-react';
 
@@ -151,8 +152,8 @@ export const NAV_ITEMS: readonly NavItemDefinition[] = [
     phase: 'P6',
     scope: 'project',
     segment: 'library',
-    permissions: ['project:read'],
-    implemented: false,
+    permissions: ['library:read'],
+    implemented: true,
   },
   {
     key: 'bim',
@@ -171,8 +172,18 @@ export const NAV_ITEMS: readonly NavItemDefinition[] = [
     phase: 'P6',
     scope: 'project',
     segment: 'reception',
-    permissions: ['project:read'],
-    implemented: false,
+    permissions: ['reception:read'],
+    implemented: true,
+  },
+  {
+    key: 'operations',
+    group: 'intelligence',
+    icon: Wrench,
+    phase: 'P6',
+    scope: 'project',
+    segment: 'operations',
+    permissions: ['maintenance:read', 'resource:read'],
+    implemented: true,
   },
   {
     key: 'settings',

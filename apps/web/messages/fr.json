@@ -62,7 +62,8 @@
     "collapse": "Réduire",
     "loadingShort": "…",
     "noProjectMembers": "Aucun membre du projet disponible. Ajoutez d’abord des membres au projet.",
-    "totalItems": "{count, plural, =0 {Aucun élément} one {# élément} other {# éléments}}"
+    "totalItems": "{count, plural, =0 {Aucun élément} one {# élément} other {# éléments}}",
+    "delete": "Supprimer"
   },
   "auth": {
     "signInTitle": "Connexion",
@@ -121,7 +122,8 @@
       "library": "Bibliothèque technique",
       "bim": "BIM et jumeau numérique",
       "reception": "Réception et livraison",
-      "settings": "Paramètres et autorisations"
+      "settings": "Paramètres et autorisations",
+      "operations": "Exploitation et maintenance"
     },
     "workspaceSection": "Espace de travail",
     "projectSection": "Projet",
@@ -2277,6 +2279,312 @@
       },
       "officialApiHint": "Intégration via l’API officielle WhatsApp Cloud uniquement — aucune bibliothèque non officielle.",
       "tenantScopeHint": "La configuration WhatsApp est propre à l’entreprise et s’applique à tous ses projets."
+    }
+  },
+  "reception": {
+    "title": "Réception et livraison",
+    "subtitle": "Planifiez les réceptions partielles, provisoires et définitives, suivez les réserves, les garanties et le passeport du bâtiment.",
+    "noAccess": "Vous n’avez pas accès à la réception et à la livraison.",
+    "tabs": {
+      "acceptances": "Réceptions",
+      "warranties": "Garanties",
+      "passport": "Passeport du bâtiment"
+    },
+    "kpi": {
+      "acceptances": "Processus de réception",
+      "passed": "Réussies",
+      "withReservations": "Avec réserves",
+      "openSnags": "Réserves ouvertes",
+      "activeWarranties": "Garanties actives",
+      "plannedMaintenance": "Maintenance planifiée",
+      "equipment": "Équipements",
+      "documents": "Documents"
+    },
+    "allStatuses": "Tous les statuts",
+    "allTypes": "Tous les types",
+    "acceptances": {
+      "title": "Processus de réception",
+      "new": "Nouvelle réception",
+      "createTitle": "Nouvelle réception",
+      "editTitle": "Modifier la réception",
+      "formDescription": "Enregistrez le périmètre, les participants et les réserves liées.",
+      "emptyTitle": "Aucune réception",
+      "emptyBody": "Créez la première réception partielle, provisoire ou définitive.",
+      "created": "Réception créée",
+      "updated": "Réception mise à jour",
+      "deleted": "Réception supprimée",
+      "deleteTitle": "Supprimer la réception",
+      "deleteBody": "Supprimer la réception {reference} ? Les réserves liées restent dans le projet.",
+      "linkedSnags": "Réserves liées",
+      "noLinkedSnags": "Aucune réserve liée.",
+      "selectSnag": "Sélectionner une réserve",
+      "linkSnag": "Lier",
+      "unlinkSnag": "Délier",
+      "snagLinked": "Réserve liée",
+      "snagUnlinked": "Réserve déliée",
+      "searchPlaceholder": "Rechercher une réception…"
+    },
+    "warranties": {
+      "title": "Garanties",
+      "new": "Nouvelle garantie",
+      "createTitle": "Nouvelle garantie",
+      "editTitle": "Modifier la garantie",
+      "formDescription": "Suivez les périodes de garantie, les responsables et les échéances.",
+      "emptyTitle": "Aucune garantie",
+      "emptyBody": "Enregistrez la première garantie du projet.",
+      "created": "Garantie créée",
+      "updated": "Garantie mise à jour",
+      "deleted": "Garantie supprimée",
+      "deleteTitle": "Supprimer la garantie",
+      "deleteBody": "Supprimer la garantie {reference} ?",
+      "searchPlaceholder": "Rechercher une garantie…",
+      "daysRemaining": "{days} jours restants"
+    },
+    "passport": {
+      "title": "Passeport du bâtiment",
+      "generatedAt": "Généré le {date}",
+      "emptyTitle": "Aucune donnée",
+      "emptyBody": "Ajoutez des structures, documents et équipements pour enrichir le passeport.",
+      "siteAddress": "Adresse du site",
+      "plannedStart": "Début prévu",
+      "plannedEnd": "Fin prévue",
+      "currency": "Devise",
+      "buildings": "Bâtiments",
+      "floors": "Niveaux",
+      "zones": "Zones",
+      "rooms": "Locaux",
+      "lots": "Lots",
+      "documents": "Documents",
+      "plans": "Plans",
+      "openSnags": "Réserves ouvertes",
+      "activeWarranties": "Garanties actives",
+      "noWarranties": "Aucune garantie active.",
+      "upcomingMaintenance": "Maintenance à venir",
+      "noMaintenance": "Aucune maintenance planifiée ou en cours.",
+      "acceptances": "Réceptions",
+      "noAcceptances": "Aucune réception enregistrée.",
+      "equipment": "Équipements",
+      "noEquipment": "Aucun équipement enregistré."
+    },
+    "fields": {
+      "reference": "Référence",
+      "referenceHint": "Utilisez une référence unique au projet.",
+      "title": "Intitulé",
+      "required": "Ce champ est obligatoire.",
+      "type": "Type",
+      "status": "Statut",
+      "plannedDate": "Date prévue",
+      "actualDate": "Date réelle",
+      "building": "Bâtiment",
+      "floor": "Niveau",
+      "zone": "Zone",
+      "room": "Local",
+      "lot": "Lot",
+      "none": "Aucun",
+      "participants": "Participants",
+      "participantsHint": "Un participant par ligne : nom | organisme | rôle | e-mail",
+      "protocolDocument": "Procès-verbal de réception",
+      "notes": "Notes",
+      "startDate": "Date de début",
+      "endDate": "Date de fin",
+      "endDateHint": "La date de fin doit être postérieure ou égale à la date de début.",
+      "equipment": "Équipement",
+      "stakeholder": "Responsable",
+      "document": "Document",
+      "snags": "Réserves",
+      "daysRemaining": "Jours restants"
+    },
+    "acceptanceTypes": {
+      "partial": "Partielle",
+      "provisional": "Provisoire",
+      "final": "Définitive"
+    },
+    "acceptanceStatuses": {
+      "planned": "Planifiée",
+      "in_progress": "En cours",
+      "passed": "Réussie",
+      "with_reservations": "Avec réserves",
+      "rejected": "Refusée"
+    },
+    "warrantyTypes": {
+      "perfect_completion": "Parfait achèvement",
+      "good_operation": "Bon fonctionnement",
+      "decennial": "Décennale",
+      "maintenance": "Entretien"
+    },
+    "warrantyStatuses": {
+      "active": "Active",
+      "expired": "Expirée",
+      "claimed": "Mise en jeu"
+    }
+  },
+  "operations": {
+    "title": "Exploitation et maintenance",
+    "subtitle": "Planifiez la maintenance préventive et corrective, suivez les interventions et gérez les équipements du chantier.",
+    "noAccess": "Vous n’avez pas accès à l’exploitation et à la maintenance.",
+    "tabs": {
+      "maintenance": "Maintenance",
+      "equipment": "Équipements"
+    },
+    "kpi": {
+      "total": "Interventions",
+      "planned": "Planifiées",
+      "inProgress": "En cours",
+      "completed": "Terminées"
+    },
+    "allStatuses": "Tous les statuts",
+    "allTypes": "Tous les types",
+    "maintenance": {
+      "title": "Interventions de maintenance",
+      "new": "Nouvelle intervention",
+      "createTitle": "Nouvelle intervention",
+      "editTitle": "Modifier l’intervention",
+      "formDescription": "Planifiez l’intervention, affectez un technicien et enregistrez son coût.",
+      "emptyTitle": "Aucune intervention",
+      "emptyBody": "Planifiez la première maintenance préventive ou corrective.",
+      "created": "Intervention créée",
+      "updated": "Intervention mise à jour",
+      "deleted": "Intervention supprimée",
+      "deleteTitle": "Supprimer l’intervention",
+      "deleteBody": "Supprimer l’intervention {reference} ?",
+      "searchPlaceholder": "Rechercher une intervention…"
+    },
+    "fields": {
+      "reference": "Référence",
+      "referenceHint": "Utilisez une référence unique au projet.",
+      "title": "Intitulé",
+      "required": "Ce champ est obligatoire.",
+      "type": "Type",
+      "status": "Statut",
+      "scheduledDate": "Date planifiée",
+      "completedDate": "Date d’achèvement",
+      "building": "Bâtiment",
+      "floor": "Niveau",
+      "zone": "Zone",
+      "room": "Local",
+      "lot": "Lot",
+      "none": "Aucun",
+      "equipment": "Équipement",
+      "assignedTo": "Affecté à",
+      "technician": "Technicien",
+      "cost": "Coût",
+      "costHint": "Saisissez un montant positif.",
+      "currency": "Devise",
+      "reportDocument": "Rapport d’intervention",
+      "description": "Description",
+      "notes": "Notes"
+    },
+    "maintenanceTypes": {
+      "preventive": "Préventive",
+      "corrective": "Corrective"
+    },
+    "maintenanceStatuses": {
+      "planned": "Planifiée",
+      "in_progress": "En cours",
+      "completed": "Terminée",
+      "cancelled": "Annulée"
+    }
+  },
+  "library": {
+    "title": "Bibliothèque technique",
+    "subtitle": "Centralisez les normes, la réglementation, les guides, les fiches de contrôle et les retours d’expérience.",
+    "noAccess": "Vous n’avez pas accès à la bibliothèque technique.",
+    "new": "Nouvelle ressource",
+    "createTitle": "Nouvelle ressource",
+    "editTitle": "Modifier la ressource",
+    "formDescription": "Décrivez la ressource, sa source, sa langue et son lien d’accès.",
+    "emptyTitle": "Aucune ressource",
+    "emptyBody": "Ajoutez la première norme, guide ou fiche technique.",
+    "created": "Ressource créée",
+    "updated": "Ressource mise à jour",
+    "deleted": "Ressource supprimée",
+    "deleteTitle": "Supprimer la ressource",
+    "deleteBody": "Supprimer la ressource {title} ?",
+    "searchPlaceholder": "Rechercher dans la bibliothèque…",
+    "allCategories": "Toutes les catégories",
+    "allStatuses": "Tous les statuts",
+    "allLanguages": "Toutes les langues",
+    "open": "Ouvrir la ressource",
+    "kpi": {
+      "total": "Ressources",
+      "published": "Publiées",
+      "standards": "Normes",
+      "guides": "Guides"
+    },
+    "fields": {
+      "title": "Intitulé",
+      "titleHint": "Un intitulé clair est obligatoire.",
+      "reference": "Référence",
+      "issuer": "Émetteur",
+      "category": "Catégorie",
+      "status": "Statut",
+      "language": "Langue",
+      "version": "Version",
+      "publishedAt": "Publiée le",
+      "tags": "Mots-clés",
+      "tagsHint": "Séparez les mots-clés par des virgules.",
+      "externalUrl": "Lien externe",
+      "urlHint": "Saisissez une URL valide.",
+      "summary": "Résumé"
+    },
+    "categories": {
+      "standard": "Norme",
+      "dtr": "DTR",
+      "regulation": "Réglementation",
+      "guide": "Guide technique",
+      "material": "Matériau",
+      "detail": "Détail constructif",
+      "control_sheet": "Fiche de contrôle",
+      "pv_template": "Modèle de PV",
+      "report_template": "Modèle de rapport",
+      "technical_solution": "Solution technique",
+      "feedback": "Retour d’expérience"
+    },
+    "statuses": {
+      "draft": "Brouillon",
+      "published": "Publiée",
+      "archived": "Archivée"
+    },
+    "languages": {
+      "ar": "Arabe",
+      "fr": "Français",
+      "en": "Anglais"
+    }
+  },
+  "apiKeys": {
+    "title": "Clés API",
+    "description": "Émettez des jetons limités au tenant pour vos intégrations. Les jetons sont affichés une seule fois et stockés hachés.",
+    "create": "Créer une clé",
+    "createTitle": "Créer une clé API",
+    "createDescription": "Nommez l’intégration et limitez-la par des portées.",
+    "created": "Clé API créée",
+    "revoked": "Clé API révoquée",
+    "revoke": "Révoquer",
+    "revokeTitle": "Révoquer la clé API",
+    "revokeBody": "Révoquer la clé {name} ? Les intégrations qui l’utilisent cesseront de fonctionner immédiatement.",
+    "emptyBody": "Aucune clé API. Créez-en une pour connecter une intégration.",
+    "tokenTitle": "Copiez votre clé API",
+    "tokenDescription": "Ce jeton n’est affiché qu’une seule fois. Enregistrez-le maintenant dans votre gestionnaire de secrets.",
+    "copy": "Copier",
+    "copied": "Copié",
+    "copyFailed": "La copie a échoué. Sélectionnez le jeton manuellement.",
+    "includeRevoked": "Afficher les révoquées",
+    "fields": {
+      "name": "Nom",
+      "nameHint": "Un nom est obligatoire.",
+      "prefix": "Préfixe",
+      "scopes": "Portées",
+      "scopesHint": "Séparées par des virgules, par exemple project:read, document:read",
+      "lastUsed": "Dernière utilisation",
+      "expires": "Expiration",
+      "status": "Statut",
+      "never": "Jamais",
+      "noScopes": "Aucune portée"
+    },
+    "status": {
+      "active": "Active",
+      "revoked": "Révoquée",
+      "expired": "Expirée"
     }
   }
 }

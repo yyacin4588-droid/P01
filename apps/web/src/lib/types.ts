@@ -1,4 +1,6 @@
 import type {
+  AcceptanceStatus,
+  AcceptanceType,
   AiCitationSourceType,
   AiIngestionStatus,
   AiMessageRole,
@@ -22,6 +24,10 @@ import type {
   EquipmentStatus,
   FileScanStatus,
   InvoiceStatus,
+  LibraryCategory,
+  LibraryStatus,
+  MaintenanceStatus,
+  MaintenanceType,
   MaterialUnit,
   MeetingStatus,
   MeetingType,
@@ -45,6 +51,8 @@ import type {
   TaskStatus,
   VisaDecision,
   VisitStatus,
+  WarrantyStatus,
+  WarrantyType,
   WhatsAppMessageStatus,
   WorkforceStatus,
 } from '@p01/shared';
@@ -1394,4 +1402,196 @@ export interface WhatsAppMessagesResponse {
 
 export interface WhatsAppSendResponse {
   readonly message: WhatsAppMessageRecord;
+}
+
+/* ------------------------------------------------------------------ */
+/* P6 - reception, operations, technical library and API keys          */
+/* ------------------------------------------------------------------ */
+
+export interface AcceptanceParticipant {
+  readonly name: string;
+  readonly organization?: string | null;
+  readonly role?: string | null;
+  readonly email?: string | null;
+}
+
+export interface AcceptanceSnagRecord {
+  readonly snagId: string;
+  readonly reference: string;
+  readonly title: string;
+  readonly status: string;
+  readonly priority: string;
+  readonly dueDate: string | null;
+}
+
+export interface AcceptanceRecord {
+  readonly id: string;
+  readonly tenantId: string;
+  readonly projectId: string;
+  readonly reference: string;
+  readonly title: string;
+  readonly type: AcceptanceType;
+  readonly status: AcceptanceStatus;
+  readonly buildingId: string | null;
+  readonly zoneId: string | null;
+  readonly lotId: string | null;
+  readonly plannedDate: string | null;
+  readonly actualDate: string | null;
+  readonly participants: readonly AcceptanceParticipant[];
+  readonly notes: string | null;
+  readonly protocolDocumentId: string | null;
+  readonly snagCount: number;
+  readonly snags?: readonly AcceptanceSnagRecord[];
+  readonly createdAt: string;
+  readonly updatedAt: string;
+}
+
+export interface AcceptanceResponse {
+  readonly acceptance: AcceptanceRecord;
+}
+
+export interface WarrantyRecord {
+  readonly id: string;
+  readonly tenantId: string;
+  readonly projectId: string;
+  readonly reference: string;
+  readonly title: string;
+  readonly type: WarrantyType;
+  readonly status: WarrantyStatus;
+  readonly buildingId: string | null;
+  readonly lotId: string | null;
+  readonly equipmentId: string | null;
+  readonly stakeholderId: string | null;
+  readonly startDate: string;
+  readonly endDate: string;
+  readonly daysRemaining: number;
+  readonly documentId: string | null;
+  readonly notes: string | null;
+  readonly createdAt: string;
+  readonly updatedAt: string;
+}
+
+export interface WarrantyResponse {
+  readonly warranty: WarrantyRecord;
+}
+
+export interface MaintenanceRecord {
+  readonly id: string;
+  readonly tenantId: string;
+  readonly projectId: string;
+  readonly reference: string;
+  readonly title: string;
+  readonly type: MaintenanceType;
+  readonly status: MaintenanceStatus;
+  readonly buildingId: string | null;
+  readonly lotId: string | null;
+  readonly equipmentId: string | null;
+  readonly scheduledDate: string | null;
+  readonly completedDate: string | null;
+  readonly technician: string | null;
+  readonly assignedTo: string | null;
+  readonly cost: string;
+  readonly currency: string;
+  readonly description: string | null;
+  readonly reportDocumentId: string | null;
+  readonly notes: string | null;
+  readonly createdAt: string;
+  readonly updatedAt: string;
+}
+
+export interface MaintenanceResponse {
+  readonly maintenance: MaintenanceRecord;
+}
+
+export interface LibraryResourceRecord {
+  readonly id: string;
+  readonly tenantId: string;
+  readonly projectId: string;
+  readonly title: string;
+  readonly reference: string | null;
+  readonly category: LibraryCategory;
+  readonly status: LibraryStatus;
+  readonly issuer: string | null;
+  readonly version: string | null;
+  readonly language: string;
+  readonly tags: readonly string[];
+  readonly summary: string | null;
+  readonly fileId: string | null;
+  readonly externalUrl: string | null;
+  readonly publishedAt: string | null;
+  readonly createdAt: string;
+  readonly updatedAt: string;
+}
+
+export interface LibraryResourceResponse {
+  readonly resource: LibraryResourceRecord;
+}
+
+export interface ApiKeyRecord {
+  readonly id: string;
+  readonly tenantId: string;
+  readonly name: string;
+  readonly prefix: string;
+  readonly scopes: readonly string[];
+  readonly lastUsedAt: string | null;
+  readonly expiresAt: string | null;
+  readonly revokedAt: string | null;
+  readonly createdAt: string;
+  readonly updatedAt: string;
+}
+
+export interface ApiKeyResponse {
+  readonly apiKey: ApiKeyRecord;
+}
+
+export interface CreatedApiKeyResponse {
+  readonly apiKey: ApiKeyRecord;
+  readonly token: string;
+}
+
+export interface PassportEquipmentItem {
+  readonly id: string;
+  readonly code: string;
+  readonly name: string;
+  readonly category: string | null;
+  readonly status: string;
+  readonly location: string | null;
+}
+
+export interface BuildingPassportRecord {
+  readonly project: {
+    readonly id: string;
+    readonly code: string;
+    readonly name: string;
+    readonly status: string;
+    readonly currency: string;
+    readonly siteAddress: string | null;
+    readonly plannedStartDate: string | null;
+    readonly plannedEndDate: string | null;
+  };
+  readonly structure: {
+    readonly buildings: number;
+    readonly floors: number;
+    readonly zones: number;
+    readonly rooms: number;
+    readonly lots: number;
+  };
+  readonly documents: {
+    readonly total: number;
+    readonly plans: number;
+    readonly reports: number;
+    readonly certificates: number;
+  };
+  readonly quality: {
+    readonly openSnags: number;
+  };
+  readonly equipment: readonly PassportEquipmentItem[];
+  readonly warranties: readonly WarrantyRecord[];
+  readonly maintenance: readonly MaintenanceRecord[];
+  readonly acceptances: readonly AcceptanceRecord[];
+  readonly generatedAt: string;
+}
+
+export interface BuildingPassportResponse {
+  readonly passport: BuildingPassportRecord;
 }
