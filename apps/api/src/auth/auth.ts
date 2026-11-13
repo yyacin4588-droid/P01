@@ -28,10 +28,11 @@ const authSchema = {
 };
 
 export async function createAuth(db: Database, config: AuthFactoryConfig) {
-  const [{ betterAuth }, { drizzleAdapter }, { twoFactor }] = await Promise.all([
+  const [{ betterAuth }, { drizzleAdapter }, { twoFactor }, { bearer }] = await Promise.all([
     import('better-auth'),
     import('better-auth/adapters/drizzle'),
     import('better-auth/plugins/two-factor'),
+    import('better-auth/plugins/bearer'),
   ]);
 
   return betterAuth({
@@ -108,6 +109,9 @@ export async function createAuth(db: Database, config: AuthFactoryConfig) {
           durationSeconds: 900,
         },
       }),
+      // Mobile clients store the signed opaque session token returned in
+      // `set-auth-token` and send it as `Authorization: Bearer`.
+      bearer(),
     ],
   });
 }

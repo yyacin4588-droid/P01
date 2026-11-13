@@ -26,6 +26,7 @@ import { PhotosController } from './field/photos.controller.js';
 import { QualityChecksController } from './field/quality-checks.controller.js';
 import { SnagsController } from './field/snags.controller.js';
 import { SiteVisitsController } from './field/visits.controller.js';
+import { SyncController } from './sync/sync.controller.js';
 import { HealthController } from './health/health.controller.js';
 import { MeController } from './me/me.controller.js';
 import { MembersController } from './members/members.controller.js';
@@ -74,6 +75,7 @@ import { WarrantiesController } from './operations/warranties.controller.js';
     FilesController,
     SiteVisitsController,
     ObservationsController,
+    SyncController,
     SnagsController,
     QualityChecksController,
     PhotosController,

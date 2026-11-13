@@ -3,6 +3,7 @@ import {
   check,
   foreignKey,
   index,
+  integer,
   jsonb,
   numeric,
   pgEnum,
@@ -425,3 +426,84 @@ export type ObservationRow = typeof observations.$inferSelect;
 export type SnagRow = typeof snags.$inferSelect;
 export type QualityCheckRow = typeof qualityChecks.$inferSelect;
 export type PhotoRow = typeof photos.$inferSelect;
+
+export const videos = pgTable(
+  'videos',
+  {
+    id: primaryId(),
+    tenantId: uuid('tenant_id')
+      .notNull()
+      .references(() => tenants.id, { onDelete: 'restrict' }),
+    projectId: uuid('project_id').notNull(),
+    fileId: uuid('file_id').notNull(),
+    visitId: uuid('visit_id'),
+    observationId: uuid('observation_id'),
+    snagId: uuid('snag_id'),
+    qualityCheckId: uuid('quality_check_id'),
+    caption: text('caption'),
+    recordedAt: timestamp('recorded_at', { withTimezone: true, mode: 'date' }),
+    durationSeconds: integer('duration_seconds'),
+    gpsLatitude: numeric('gps_latitude', { precision: 9, scale: 6 }),
+    gpsLongitude: numeric('gps_longitude', { precision: 9, scale: 6 }),
+    ...auditActorColumns(),
+    ...auditColumns(),
+    deletedAt: deletedAt(),
+  },
+  (table) => [
+    foreignKey({
+      columns: [table.tenantId, table.projectId],
+      foreignColumns: [projects.tenantId, projects.id],
+      name: 'videos_project_fk',
+    }).onDelete('restrict'),
+    foreignKey({
+      columns: [table.tenantId, table.projectId, table.fileId],
+      foreignColumns: [files.tenantId, files.projectId, files.id],
+      name: 'videos_file_fk',
+    }).onDelete('restrict'),
+    foreignKey({
+      columns: [table.tenantId, table.projectId, table.visitId],
+      foreignColumns: [siteVisits.tenantId, siteVisits.projectId, siteVisits.id],
+      name: 'videos_visit_fk',
+    }).onDelete('restrict'),
+    foreignKey({
+      columns: [table.tenantId, table.projectId, table.observationId],
+      foreignColumns: [observations.tenantId, observations.projectId, observations.id],
+      name: 'videos_observation_fk',
+    }).onDelete('restrict'),
+    foreignKey({
+      columns: [table.tenantId, table.projectId, table.snagId],
+      foreignColumns: [snags.tenantId, snags.projectId, snags.id],
+      name: 'videos_snag_fk',
+    }).onDelete('restrict'),
+    foreignKey({
+      columns: [table.tenantId, table.projectId, table.qualityCheckId],
+      foreignColumns: [qualityChecks.tenantId, qualityChecks.projectId, qualityChecks.id],
+      name: 'videos_quality_check_fk',
+    }).onDelete('restrict'),
+    uniqueIndex('videos_tenant_file_uq').on(table.tenantId, table.fileId),
+    uniqueIndex('videos_tenant_project_id_uq').on(table.tenantId, table.projectId, table.id),
+    index('videos_tenant_project_recorded_idx').on(
+      table.tenantId,
+      table.projectId,
+      table.recordedAt,
+    ),
+    check(
+      'videos_context_ck',
+      sql`${table.visitId} is not null
+          or ${table.observationId} is not null
+          or ${table.snagId} is not null
+          or ${table.qualityCheckId} is not null`,
+    ),
+    check(
+      'videos_duration_ck',
+      sql`${table.durationSeconds} is null or ${table.durationSeconds} >= 0`,
+    ),
+    check(
+      'videos_gps_ck',
+      sql`(${table.gpsLatitude} is null or ${table.gpsLatitude} between -90 and 90)
+          and (${table.gpsLongitude} is null or ${table.gpsLongitude} between -180 and 180)`,
+    ),
+  ],
+);
+
+export type VideoRow = typeof videos.$inferSelect;

@@ -13,5 +13,6 @@ export * from './parties';
 export * from './planning';
 export * from './project';
 export * from './resources';
+export * from './sync';
 export * from './role';
 export * from './tenant';

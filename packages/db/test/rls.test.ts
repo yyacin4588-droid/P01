@@ -182,8 +182,34 @@ describe('schema invariants', () => {
     }
   });
 
-  it('starts every tenant_id index with tenant_id', async () => {
+  it('refreshes updated_at on every table through a trigger', async () => {
     const result = await db.appPool.query<{ table_name: string }>(`
+      select c.relname as table_name
+      from pg_class c
+      join pg_namespace n on n.oid = c.relnamespace
+      where n.nspname = 'public'
+        and c.relkind = 'r'
+        and exists (
+          select 1
+          from information_schema.columns col
+          where col.table_schema = 'public'
+            and col.table_name = c.relname
+            and col.column_name = 'updated_at'
+        )
+        and not exists (
+          select 1
+          from pg_trigger t
+          where t.tgrelid = c.oid
+            and t.tgname = 'set_updated_at'
+            and not t.tgisinternal
+        )
+      order by c.relname
+    `);
+
+    expect(result.rows).toEqual([]);
+  });
+
+  it('starts every tenant_id index with tenant_id', async () => {    const result = await db.appPool.query<{ table_name: string }>(`
       select c.relname as table_name
       from pg_class c
       join pg_namespace n on n.oid = c.relnamespace

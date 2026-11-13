@@ -17,3 +17,4 @@ export * from './redact';
 export * from './resources';
 export * from './roles';
 export * from './slug';
+export * from './sync';

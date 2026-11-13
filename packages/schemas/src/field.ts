@@ -326,6 +326,50 @@ export const createPhotoSchema = z
 
 export type CreatePhotoInput = z.infer<typeof createPhotoSchema>;
 
+export const createVideoSchema = z
+  .object({
+    fileId: uuidSchema,
+    visitId: uuidSchema.nullable().optional(),
+    observationId: uuidSchema.nullable().optional(),
+    snagId: uuidSchema.nullable().optional(),
+    qualityCheckId: uuidSchema.nullable().optional(),
+    caption: optionalText(1_000),
+    recordedAt: optionalDateSchema,
+    durationSeconds: z.number().int().min(0).max(86_400).nullable().optional(),
+    gpsLatitude: latitudeSchema.nullable().optional(),
+    gpsLongitude: longitudeSchema.nullable().optional(),
+  })
+  .strict()
+  .refine(
+    (value) =>
+      isDefined(value.visitId) ||
+      isDefined(value.observationId) ||
+      isDefined(value.snagId) ||
+      isDefined(value.qualityCheckId),
+    { message: 'A video must be attached to a visit, observation, snag or quality check' },
+  );
+
+export type CreateVideoInput = z.infer<typeof createVideoSchema>;
+
+export const listVideosQuerySchema = paginationSchema
+  .extend({
+    visitId: uuidSchema.optional(),
+    observationId: uuidSchema.optional(),
+    snagId: uuidSchema.optional(),
+    qualityCheckId: uuidSchema.optional(),
+  })
+  .strict();
+
+export type ListVideosQuery = z.infer<typeof listVideosQuerySchema>;
+
+export const videoIdParamSchema = z.object({
+  tenantId: uuidSchema,
+  projectId: uuidSchema,
+  videoId: uuidSchema,
+});
+
+export type VideoIdParam = z.infer<typeof videoIdParamSchema>;
+
 export const listPhotosQuerySchema = paginationSchema
   .extend({
     visitId: uuidSchema.optional(),

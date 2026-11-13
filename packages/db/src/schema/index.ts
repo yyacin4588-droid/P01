@@ -14,4 +14,5 @@ export * from './parties';
 export * from './planning';
 export * from './projects';
 export * from './resources';
+export * from './sync';
 export * from './types';

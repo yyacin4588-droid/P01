@@ -21,6 +21,7 @@ export * from './services/project-structure';
 export * from './services/resources';
 export * from './services/projects';
 export * from './services/roles';
+export * from './services/sync';
 export * from './services/tenants';
 export * from './services/whatsapp';
 export { syncPermissions } from './seed/permissions';

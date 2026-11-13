@@ -1196,6 +1196,46 @@
         ]
       }
     },
+    "/api/v1/tenants/{tenantId}/projects/{projectId}/sync/pull": {
+      "get": {
+        "operationId": "SyncController_pull",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Pull project changes for the offline mobile database",
+        "tags": [
+          "sync"
+        ]
+      }
+    },
+    "/api/v1/tenants/{tenantId}/projects/{projectId}/sync/push": {
+      "post": {
+        "operationId": "SyncController_push",
+        "parameters": [],
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Push an offline batch with idempotency and conflict reporting",
+        "tags": [
+          "sync"
+        ]
+      }
+    },
     "/api/v1/tenants/{tenantId}/projects/{projectId}/snags": {
       "get": {
         "operationId": "SnagsController_list",
