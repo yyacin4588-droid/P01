@@ -48,6 +48,12 @@ import { TenantsController } from './tenants/tenants.controller.js';
 import { WhatsAppController } from './whatsapp/whatsapp.controller.js';
 import { WhatsAppWebhookController } from './whatsapp/whatsapp-webhook.controller.js';
 import { WhatsAppService } from './whatsapp/whatsapp.service.js';
+import { AcceptancesController } from './operations/acceptances.controller.js';
+import { ApiKeysController } from './operations/api-keys.controller.js';
+import { BuildingPassportController } from './operations/building-passport.controller.js';
+import { LibraryController } from './operations/library.controller.js';
+import { MaintenanceController } from './operations/maintenance.controller.js';
+import { WarrantiesController } from './operations/warranties.controller.js';
 
 @Module({
   controllers: [
@@ -95,6 +101,12 @@ import { WhatsAppService } from './whatsapp/whatsapp.service.js';
     AiController,
     WhatsAppController,
     WhatsAppWebhookController,
+    AcceptancesController,
+    WarrantiesController,
+    MaintenanceController,
+    LibraryController,
+    ApiKeysController,
+    BuildingPassportController,
   ],
   providers: [FilesService, ExportsService, BimService, AiService, WhatsAppService],
 })

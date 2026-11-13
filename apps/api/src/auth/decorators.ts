@@ -1,5 +1,5 @@
 import { SetMetadata, createParamDecorator, type ExecutionContext } from '@nestjs/common';
-import type { MembershipContext } from '@p01/db';
+import type { ApiKeyPrincipal, MembershipContext } from '@p01/db';
 import type { PermissionKey } from '@p01/shared';
 import type { Request } from 'express';
 
@@ -29,6 +29,7 @@ export interface AuthSessionInfo {
 export interface AuthenticatedRequest extends Request {
   auth?: AuthSessionInfo;
   tenant?: MembershipContext;
+  apiKey?: ApiKeyPrincipal;
 }
 
 export const CurrentUser = createParamDecorator(

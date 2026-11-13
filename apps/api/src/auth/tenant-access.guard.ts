@@ -56,6 +56,13 @@ export class TenantAccessGuard implements CanActivate {
       ? permission
       : [permission];
 
+    if (request.apiKey && request.apiKey.tenantId !== tenantId) {
+      throw new ForbiddenException({
+        code: 'API_KEY_TENANT_MISMATCH',
+        message: 'The API key does not belong to this tenant',
+      });
+    }
+
     const membership = await getMembershipContext(
       this.authService.database,
       tenantId,
@@ -68,6 +75,22 @@ export class TenantAccessGuard implements CanActivate {
         message: 'This tenant is not active',
         details: { status: membership.tenantStatus },
       });
+    }
+
+    if (request.apiKey) {
+      const scopes = request.apiKey.scopes;
+      const allowed = requiredPermissions.some(
+        (required) => scopes.includes(required) && membership.permissions.includes(required),
+      );
+      if (!allowed) {
+        throw new ForbiddenException({
+          code: 'FORBIDDEN',
+          message: 'The API key does not grant the required scope',
+          details: { permissions: requiredPermissions, scopes },
+        });
+      }
+      request.tenant = membership;
+      return true;
     }
 
     if (roleRequiresMfa(membership.roles) && !request.auth.user.twoFactorEnabled) {
