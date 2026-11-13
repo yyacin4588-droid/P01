@@ -8,6 +8,7 @@ export * from './field';
 export * from './finance';
 export * from './member';
 export * from './notification';
+export * from './operations';
 export * from './parties';
 export * from './planning';
 export * from './project';

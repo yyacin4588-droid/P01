@@ -13,6 +13,7 @@ export * from './services/field';
 export * from './services/finance';
 export * from './services/members';
 export * from './services/notifications';
+export * from './services/operations';
 export * from './services/pagination';
 export * from './services/parties';
 export * from './services/planning';

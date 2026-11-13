@@ -9,6 +9,7 @@ export * from './field';
 export * from './finance';
 export * from './identity';
 export * from './notifications';
+export * from './operations';
 export * from './parties';
 export * from './planning';
 export * from './projects';
