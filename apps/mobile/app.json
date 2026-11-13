@@ -1,0 +1,55 @@
+{
+  "expo": {
+    "name": "P01 Chantier",
+    "slug": "p01-mobile",
+    "version": "0.1.0",
+    "scheme": "p01",
+    "orientation": "portrait",
+    "userInterfaceStyle": "automatic",
+    "newArchEnabled": true,
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "test.p01.mobile"
+    },
+    "android": {
+      "package": "test.p01.mobile"
+    },
+    "web": {
+      "bundler": "metro",
+      "output": "single"
+    },
+    "plugins": [
+      "expo-router",
+      "expo-secure-store",
+      [
+        "expo-sqlite",
+        {
+          "useSQLCipher": true
+        }
+      ],
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "L’application utilise la galerie pour joindre les photos du chantier.",
+          "cameraPermission": "L’application utilise la caméra pour photographier et filmer le chantier."
+        }
+      ],
+      [
+        "expo-location",
+        {
+          "locationWhenInUsePermission": "L’application associe les photos du chantier à leur position GPS."
+        }
+      ],
+      [
+        "expo-speech-recognition",
+        {
+          "microphonePermission": "L’application utilise le micro pour dicter les observations.",
+          "speechRecognitionPermission": "L’application transcrit la dictée en texte pour les observations."
+        }
+      ]
+    ],
+    "experiments": {
+      "typedRoutes": false
+    }
+  }
+}

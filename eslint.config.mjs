@@ -61,6 +61,8 @@ export default tseslint.config(
           './packages/schemas/tsconfig.test.json',
           './packages/bim/tsconfig.test.json',
           './packages/ai/tsconfig.test.json',
+          './packages/offline/tsconfig.test.json',
+          './apps/mobile/tsconfig.json',
           './e2e/tsconfig.json',
         ],
         tsconfigRootDir: import.meta.dirname,
@@ -72,6 +74,21 @@ export default tseslint.config(
       '@typescript-eslint/no-unsafe-member-access': 'off',
       '@typescript-eslint/no-explicit-any': 'off',
       'no-console': 'off',
+    },
+  },
+  {
+    files: ['**/*.js', '**/*.cjs'],
+    languageOptions: {
+      parserOptions: {
+        projectService: false,
+      },
+      sourceType: 'commonjs',
+    },
+    rules: {
+      '@typescript-eslint/consistent-type-imports': 'off',
+      '@typescript-eslint/no-floating-promises': 'off',
+      '@typescript-eslint/no-misused-promises': 'off',
+      '@typescript-eslint/no-require-imports': 'off',
     },
   },
   {
