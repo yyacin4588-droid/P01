@@ -14,6 +14,8 @@ export const DOCUMENT_TYPES = [
   'calculation_note',
   'administrative',
   'contractual',
+  'recolement',
+  'doe',
   'other',
 ] as const;
 export type DocumentType = (typeof DOCUMENT_TYPES)[number];

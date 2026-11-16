@@ -28,6 +28,8 @@ export const documentTypeEnum = pgEnum('document_type', [
   'calculation_note',
   'administrative',
   'contractual',
+  'recolement',
+  'doe',
   'other',
 ]);
 
