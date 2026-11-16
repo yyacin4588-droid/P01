@@ -1,0 +1,48 @@
+{
+	email {$ACME_EMAIL}
+	admin off
+}
+
+{$P01_DOMAIN} {
+	encode zstd gzip
+
+	handle /health {
+		reverse_proxy api:4000
+	}
+
+	handle /api/* {
+		reverse_proxy api:4000
+	}
+
+	handle {
+		reverse_proxy web:3000
+	}
+
+	header {
+		Strict-Transport-Security "max-age=63072000; includeSubDomains"
+		X-Content-Type-Options "nosniff"
+		Referrer-Policy "strict-origin-when-cross-origin"
+		-Server
+	}
+
+	log {
+		output stdout
+		format json
+	}
+}
+
+# Presigned S3 URLs are signed with this host, so the path must be preserved.
+# DNS: storage.<domain> must point to the same server.
+storage.{$P01_DOMAIN} {
+	reverse_proxy minio:9000
+
+	header {
+		Strict-Transport-Security "max-age=63072000; includeSubDomains"
+		-Server
+	}
+
+	log {
+		output stdout
+		format json
+	}
+}

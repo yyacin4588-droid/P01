@@ -1,0 +1,41 @@
+# syntax=docker/dockerfile:1
+# Production image for the Next.js web application. Build from the repository root:
+#   docker build -f apps/web/Dockerfile \
+#     --build-arg NEXT_PUBLIC_API_URL=https://p01.example.com -t p01-web .
+FROM node:24-bookworm-slim AS base
+ENV PNPM_HOME=/pnpm
+ENV PATH=$PNPM_HOME:$PATH
+RUN corepack enable
+WORKDIR /app
+
+FROM base AS build
+ARG NEXT_PUBLIC_API_URL
+ENV NEXT_PUBLIC_API_URL=$NEXT_PUBLIC_API_URL
+ENV NEXT_TELEMETRY_DISABLED=1
+COPY package.json pnpm-lock.yaml pnpm-workspace.yaml turbo.json tsconfig.base.json ./
+COPY apps/api/package.json apps/api/package.json
+COPY apps/mobile/package.json apps/mobile/package.json
+COPY apps/web/package.json apps/web/package.json
+COPY packages/ai/package.json packages/ai/package.json
+COPY packages/bim/package.json packages/bim/package.json
+COPY packages/db/package.json packages/db/package.json
+COPY packages/offline/package.json packages/offline/package.json
+COPY packages/schemas/package.json packages/schemas/package.json
+COPY packages/shared/package.json packages/shared/package.json
+COPY packages/ui/package.json packages/ui/package.json
+RUN pnpm install --frozen-lockfile
+COPY packages packages
+COPY apps/web apps/web
+RUN pnpm build:packages && pnpm --filter @p01/web build
+
+FROM base AS runtime
+ENV NODE_ENV=production
+ENV NEXT_TELEMETRY_DISABLED=1
+ENV PORT=3000
+COPY --from=build /app/apps/web/.next/standalone ./
+COPY --from=build /app/apps/web/.next/static ./apps/web/.next/static
+COPY --from=build /app/apps/web/public ./apps/web/public
+COPY --from=build /app/apps/web/messages ./apps/web/messages
+USER node
+EXPOSE 3000
+CMD ["node", "apps/web/server.js"]

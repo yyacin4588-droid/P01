@@ -14,6 +14,7 @@ next-env.d.ts
 .DS_Store
 Thumbs.db
 .data/
+infra/backup/pgbackrest.conf
 e2e-report/
 test-results/
 playwright-report/

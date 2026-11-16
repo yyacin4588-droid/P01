@@ -1,0 +1,37 @@
+# pgBackRest — copy to pgbackrest.conf and fill the secrets.
+# The file is mounted read-only into the postgres and backup containers.
+# See docs/runbooks/restore-full.md and docs/runbooks/restore-table.md.
+
+[p01]
+pg1-path=/var/lib/postgresql/18/docker
+pg1-port=5432
+pg1-socket-path=/var/run/postgresql
+
+[global]
+repo1-type=s3
+repo1-s3-bucket=p01-backups
+repo1-s3-endpoint=minio:9000
+repo1-s3-region=us-east-1
+repo1-s3-key=<minio-access-key>
+repo1-s3-key-secret=<minio-secret-key>
+repo1-s3-uri-style=path
+repo1-path=/pgbackrest
+
+# Encrypt the repository. Keep the passphrase in the secret manager, not in git.
+repo1-cipher-type=aes-256-cbc
+repo1-cipher-pass=<long-random-passphrase>
+
+# Retention: 4 weekly full backups, 14 daily differentials, 30 days of WAL.
+repo1-retention-full=4
+repo1-retention-diff=14
+repo1-retention-archive=30
+
+compress-type=zst
+start-fast=y
+delta=y
+archive-async=y
+spool-path=/var/spool/pgbackrest
+process-max=2
+log-level-console=info
+log-level-file=detail
+log-path=/var/log/pgbackrest
