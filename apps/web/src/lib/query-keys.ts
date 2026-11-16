@@ -601,4 +601,7 @@ export const queryKeys = {
     ['building-passport', tenantId, projectId] as const,
   apiKeys: (tenantId: string, filters: ApiKeyFilters = {}) =>
     ['api-keys', tenantId, filters.includeRevoked ?? false, filters.page ?? 1] as const,
+  adminSystem: (tenantId: string) => ['admin-system', tenantId] as const,
+  auditEntries: (tenantId: string, page: number) =>
+    ['audit-entries', tenantId, page] as const,
 };

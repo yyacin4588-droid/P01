@@ -123,7 +123,8 @@
       "bim": "BIM والتوأم الرقمي",
       "reception": "الاستلام والتسليم",
       "settings": "الإعدادات والصلاحيات",
-      "operations": "الاستغلال والصيانة"
+      "operations": "الاستغلال والصيانة",
+      "admin": "الإدارة"
     },
     "workspaceSection": "مساحة العمل",
     "projectSection": "المشروع",
@@ -579,6 +580,8 @@
       "calculation_note": "مذكرة حسابية",
       "administrative": "وثيقة إدارية",
       "contractual": "وثيقة تعاقدية",
+      "recolement": "مخطط مطابق للتنفيذ",
+      "doe": "ملف الأعمال المنفذة",
       "other": "أخرى"
     },
     "statuses": {
@@ -2284,6 +2287,13 @@
   "reception": {
     "title": "الاستلام والتسليم",
     "subtitle": "خطّط للاستلامات الجزئية والمبدئية والنهائية وتابع التحفظات والضمانات وجواز المبنى.",
+    "archive": {
+      "label": "أرشيف المشروع",
+      "preparing": "جارٍ التحضير…",
+      "zip": "أرشيف نهاية المشروع (ZIP)",
+      "doe": "ملف الأعمال المنفذة (PDF)",
+      "downloaded": "التنزيل جاهز"
+    },
     "noAccess": "لا تملك صلاحية الوصول إلى الاستلام والتسليم.",
     "tabs": {
       "acceptances": "الاستلامات",
@@ -2585,6 +2595,100 @@
       "active": "نشط",
       "revoked": "ملغى",
       "expired": "منتهٍ"
+    }
+  },
+  "admin": {
+    "title": "الإدارة",
+    "subtitle": "راقب حالة المنصة والتكاملات وسياسة النسخ الاحتياطي وسجل التدقيق غير القابل للتعديل لهذه الشركة.",
+    "noAccess": "لا تملك صلاحية الوصول إلى إدارة الشركة.",
+    "refresh": "تحديث",
+    "refreshing": "جارٍ التحديث…",
+    "status": {
+      "up": "يعمل",
+      "down": "غير متاح",
+      "configured": "مُهيأ",
+      "notConfigured": "غير مُهيأ",
+      "enabled": "مفعّل",
+      "disabled": "معطّل"
+    },
+    "drivers": {
+      "local": "تخزين محلي",
+      "s3": "S3 / MinIO"
+    },
+    "scanModes": {
+      "clamd": "ClamAV",
+      "none": "معطّل"
+    },
+    "duration": {
+      "days": "{count} ي",
+      "hours": "{count} س",
+      "minutes": "{count} د"
+    },
+    "counts": {
+      "members": "الأعضاء",
+      "projects": "المشاريع",
+      "documents": "الوثائق",
+      "files": "الملفات",
+      "storage": "التخزين المستخدم",
+      "auditEntries": "مدخلات التدقيق",
+      "apiKeys": "مفاتيح API",
+      "activeApiKeys": "المفاتيح النشطة"
+    },
+    "system": {
+      "title": "حالة النظام",
+      "description": "إعدادات التشغيل كما يبلّغ عنها الخادم.",
+      "version": "الإصدار",
+      "environment": "البيئة",
+      "node": "Node.js",
+      "uptime": "مدة التشغيل",
+      "database": "قاعدة البيانات",
+      "storage": "التخزين الكائني",
+      "scan": "فحص الفيروسات",
+      "ai": "مزوّد الذكاء الاصطناعي",
+      "whatsapp": "واتساب"
+    },
+    "data": {
+      "title": "بيانات الشركة",
+      "description": "ملخص العزل والنشاط لهذه الشركة.",
+      "activeMembers": "الأعضاء النشطون",
+      "generatedAt": "أُنشئ في",
+      "tenant": "معرّف الشركة"
+    },
+    "backup": {
+      "title": "سياسة النسخ الاحتياطي",
+      "description": "أهداف الاستعادة والاحتفاظ المستهدفة لهذا النشر.",
+      "provider": "المزوّد",
+      "pointInTimeRecovery": "الاستعادة إلى لحظة محددة",
+      "rpo": "هدف نقطة الاستعادة",
+      "rto": "هدف زمن الاستعادة",
+      "retention": "مدة احتفاظ التدقيق",
+      "encryption": "مستودع مشفّر",
+      "auditObjectLock": "قفل كائنات التدقيق",
+      "minutes": "{count} دقيقة",
+      "hours": "{count} ساعة",
+      "years": "{count} سنة"
+    },
+    "integrations": {
+      "title": "التكاملات",
+      "description": "اربط هذه الشركة بواجهة WhatsApp Business Cloud API الرسمية."
+    },
+    "audit": {
+      "title": "سجل التدقيق",
+      "description": "سجل إضافي فقط بسلسلة هاش لكل تغيير في هذه الشركة.",
+      "exportJsonl": "تصدير JSONL",
+      "exportCsv": "تصدير CSV",
+      "exported": "تم تصدير سجل التدقيق",
+      "empty": "لا توجد مدخلات تدقيق بعد.",
+      "noAccess": "تحتاج صلاحية قراءة التدقيق لعرض السجل.",
+      "systemActor": "النظام",
+      "fields": {
+        "createdAt": "التاريخ",
+        "action": "الإجراء",
+        "resource": "المورد",
+        "actor": "الفاعل",
+        "ip": "عنوان IP",
+        "hash": "الهاش"
+      }
     }
   }
 }

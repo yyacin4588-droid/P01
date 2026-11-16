@@ -1595,3 +1595,75 @@ export interface BuildingPassportRecord {
 export interface BuildingPassportResponse {
   readonly passport: BuildingPassportRecord;
 }
+
+export interface AuditEntryRecord {
+  readonly id: string;
+  readonly tenantId: string | null;
+  readonly projectId: string | null;
+  readonly actorUserId: string | null;
+  readonly action: string;
+  readonly resourceType: string;
+  readonly resourceId: string;
+  readonly before: Record<string, unknown> | null;
+  readonly after: Record<string, unknown> | null;
+  readonly ip: string | null;
+  readonly userAgent: string | null;
+  readonly prevHash: string;
+  readonly hash: string;
+  readonly createdAt: string;
+}
+
+export interface AdminSystemStatus {
+  readonly generatedAt: string;
+  readonly app: {
+    readonly name: string;
+    readonly version: string;
+    readonly environment: string;
+    readonly nodeVersion: string;
+    readonly uptimeSeconds: number;
+  };
+  readonly database: {
+    readonly status: 'up' | 'down';
+    readonly latencyMs: number;
+  };
+  readonly storage: {
+    readonly driver: string;
+  };
+  readonly scan: {
+    readonly mode: string;
+  };
+  readonly ai: {
+    readonly provider: string;
+    readonly embeddingProvider: string;
+    readonly embeddingDimensions: number;
+  };
+  readonly whatsapp: {
+    readonly configured: boolean;
+    readonly displayPhone: string | null;
+    readonly phoneNumberId: string | null;
+  };
+  readonly backup: {
+    readonly provider: string;
+    readonly pointInTimeRecovery: boolean;
+    readonly rpoMinutes: number;
+    readonly rtoHours: number;
+    readonly retentionYears: number;
+    readonly auditObjectLock: boolean;
+    readonly encryptedRepository: boolean;
+  };
+  readonly counts: {
+    readonly members: number;
+    readonly activeMembers: number;
+    readonly projects: number;
+    readonly documents: number;
+    readonly files: number;
+    readonly storageBytes: number;
+    readonly auditEntries: number;
+    readonly apiKeys: number;
+    readonly activeApiKeys: number;
+  };
+}
+
+export interface AdminSystemResponse {
+  readonly system: AdminSystemStatus;
+}

@@ -1,6 +1,6 @@
 'use client';
 
-import { Check, Laptop, LogOut, Moon, ShieldCheck, Sun, UserRound } from 'lucide-react';
+import { Check, Laptop, LogOut, Moon, Settings, ShieldCheck, Sun, UserRound } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
 import { useState } from 'react';
 import {
@@ -17,6 +17,7 @@ import {
 import { Link, usePathname, useRouter } from '@/i18n/navigation';
 import { localeLabel, routing, type AppLocale } from '@/i18n/routing';
 import { authClient } from '@/lib/auth-client';
+import { hasPermission } from '@/lib/permissions';
 import { useMe } from '@/lib/queries';
 import { useMounted, useThemeStore, type ThemePreference } from '@/lib/theme';
 import { useWorkspace } from '@/components/workspace/workspace-context';
@@ -30,11 +31,12 @@ const themeIcons = {
 export function ProfileMenu() {
   const t = useTranslations('common');
   const securityT = useTranslations('security');
+  const adminT = useTranslations('admin');
   const locale = useLocale();
   const pathname = usePathname();
   const router = useRouter();
   const me = useMe();
-  const { membership } = useWorkspace();
+  const { membership, tenant, permissions } = useWorkspace();
   const mounted = useMounted();
   const preference = useThemeStore((state) => state.preference);
   const setPreference = useThemeStore((state) => state.setPreference);
@@ -125,6 +127,15 @@ export function ProfileMenu() {
             <Check className="size-4 text-success" aria-hidden="true" />
           ) : null}
         </Link>
+        {hasPermission(permissions, 'admin:manage') ? (
+          <Link
+            href={`/t/${tenant.slug}/admin`}
+            className="relative flex cursor-default select-none items-center gap-2 rounded-md px-2 py-1.5 text-sm outline-none transition-colors hover:bg-accent hover:text-accent-foreground focus:bg-accent focus:text-accent-foreground"
+          >
+            <Settings aria-hidden="true" className="size-4" />
+            <span className="flex-1">{adminT('title')}</span>
+          </Link>
+        ) : null}
         <DropdownMenuSeparator />
         <button
           type="button"

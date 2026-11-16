@@ -37,6 +37,7 @@ import {
   BuildingPassportTab,
   WarrantiesTab,
 } from '@/components/p6/reception-tabs';
+import { ArchiveActions } from '@/components/p6/archive-actions';
 
 export default function ReceptionPage() {
   const t = useTranslations('reception');
@@ -126,9 +127,12 @@ export default function ReceptionPage() {
 
   return (
     <div className="space-y-6">
-      <div>
-        <h1 className="text-2xl font-semibold tracking-tight">{t('title')}</h1>
-        <p className="text-sm text-muted-foreground">{t('subtitle')}</p>
+      <div className="flex flex-wrap items-start justify-between gap-3">
+        <div>
+          <h1 className="text-2xl font-semibold tracking-tight">{t('title')}</h1>
+          <p className="text-sm text-muted-foreground">{t('subtitle')}</p>
+        </div>
+        <ArchiveActions tenantId={tenant.id} projectId={project.id} />
       </div>
 
       <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">

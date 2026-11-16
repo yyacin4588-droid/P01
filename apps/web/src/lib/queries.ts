@@ -39,12 +39,14 @@ import {
 import type {
   AcceptanceRecord,
   AcceptanceResponse,
+  AdminSystemResponse,
   AiConversationDetail,
   AiConversationsResponse,
   AiDashboardResponse,
   AiIngestionJobsResponse,
   AiRecommendationsResponse,
   ApiKeyRecord,
+  AuditEntryRecord,
   BimClashRecord,
   BimDashboard,
   BimElementLinkRecord,
@@ -1609,6 +1611,35 @@ export function useSnagDirectory(
       ),
     enabled: Boolean(tenantId && projectId) && enabled,
     staleTime: 60_000,
+    retry: shouldRetry,
+  });
+}
+
+export function useAdminSystem(
+  tenantId: string | undefined,
+  enabled = true,
+): UseQueryResult<AdminSystemResponse> {
+  return useQuery({
+    queryKey: queryKeys.adminSystem(tenantId ?? 'none'),
+    queryFn: () => apiFetch<AdminSystemResponse>(`/api/v1/tenants/${tenantId}/admin/system`),
+    enabled: Boolean(tenantId) && enabled,
+    staleTime: 30_000,
+    retry: shouldRetry,
+  });
+}
+
+export function useAuditEntries(
+  tenantId: string | undefined,
+  page: number,
+  enabled = true,
+): UseQueryResult<PagedResponse<AuditEntryRecord>> {
+  return useQuery({
+    queryKey: queryKeys.auditEntries(tenantId ?? 'none', page),
+    queryFn: () =>
+      apiFetch<PagedResponse<AuditEntryRecord>>(
+        `/api/v1/tenants/${tenantId}/audit${buildQuery({ page, pageSize: 20 })}`,
+      ),
+    enabled: Boolean(tenantId) && enabled,
     retry: shouldRetry,
   });
 }

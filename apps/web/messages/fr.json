@@ -123,7 +123,8 @@
       "bim": "BIM et jumeau numérique",
       "reception": "Réception et livraison",
       "settings": "Paramètres et autorisations",
-      "operations": "Exploitation et maintenance"
+      "operations": "Exploitation et maintenance",
+      "admin": "Administration"
     },
     "workspaceSection": "Espace de travail",
     "projectSection": "Projet",
@@ -579,6 +580,8 @@
       "calculation_note": "Note de calcul",
       "administrative": "Document administratif",
       "contractual": "Document contractuel",
+      "recolement": "Plan de récolement",
+      "doe": "Dossier des ouvrages exécutés",
       "other": "Autre"
     },
     "statuses": {
@@ -2284,6 +2287,13 @@
   "reception": {
     "title": "Réception et livraison",
     "subtitle": "Planifiez les réceptions partielles, provisoires et définitives, suivez les réserves, les garanties et le passeport du bâtiment.",
+    "archive": {
+      "label": "Archive du projet",
+      "preparing": "Préparation…",
+      "zip": "Archive de fin de projet (ZIP)",
+      "doe": "Dossier des ouvrages exécutés (PDF)",
+      "downloaded": "Téléchargement prêt"
+    },
     "noAccess": "Vous n’avez pas accès à la réception et à la livraison.",
     "tabs": {
       "acceptances": "Réceptions",
@@ -2585,6 +2595,100 @@
       "active": "Active",
       "revoked": "Révoquée",
       "expired": "Expirée"
+    }
+  },
+  "admin": {
+    "title": "Administration",
+    "subtitle": "Surveillez l’état de la plateforme, les intégrations, la politique de sauvegarde et le journal d’audit immuable de cette entreprise.",
+    "noAccess": "Vous n’avez pas accès à l’administration de l’entreprise.",
+    "refresh": "Actualiser",
+    "refreshing": "Actualisation…",
+    "status": {
+      "up": "Opérationnel",
+      "down": "Indisponible",
+      "configured": "Configuré",
+      "notConfigured": "Non configuré",
+      "enabled": "Activé",
+      "disabled": "Désactivé"
+    },
+    "drivers": {
+      "local": "Stockage local",
+      "s3": "S3 / MinIO"
+    },
+    "scanModes": {
+      "clamd": "ClamAV",
+      "none": "Désactivé"
+    },
+    "duration": {
+      "days": "{count} j",
+      "hours": "{count} h",
+      "minutes": "{count} min"
+    },
+    "counts": {
+      "members": "Membres",
+      "projects": "Projets",
+      "documents": "Documents",
+      "files": "Fichiers",
+      "storage": "Stockage utilisé",
+      "auditEntries": "Entrées d’audit",
+      "apiKeys": "Clés API",
+      "activeApiKeys": "Clés actives"
+    },
+    "system": {
+      "title": "État du système",
+      "description": "Configuration d’exécution rapportée par l’API.",
+      "version": "Version",
+      "environment": "Environnement",
+      "node": "Node.js",
+      "uptime": "Disponibilité",
+      "database": "Base de données",
+      "storage": "Stockage objet",
+      "scan": "Analyse antivirus",
+      "ai": "Fournisseur IA",
+      "whatsapp": "WhatsApp"
+    },
+    "data": {
+      "title": "Données de l’entreprise",
+      "description": "Synthèse d’isolation et d’activité pour cette entreprise.",
+      "activeMembers": "Membres actifs",
+      "generatedAt": "Généré le",
+      "tenant": "Identifiant de l’entreprise"
+    },
+    "backup": {
+      "title": "Politique de sauvegarde",
+      "description": "Objectifs de reprise et rétention cibles pour ce déploiement.",
+      "provider": "Fournisseur",
+      "pointInTimeRecovery": "Restauration à un instant précis",
+      "rpo": "Objectif de point de reprise",
+      "rto": "Objectif de temps de reprise",
+      "retention": "Rétention d’audit",
+      "encryption": "Dépôt chiffré",
+      "auditObjectLock": "Verrouillage des objets d’audit",
+      "minutes": "{count} minutes",
+      "hours": "{count} heures",
+      "years": "{count} ans"
+    },
+    "integrations": {
+      "title": "Intégrations",
+      "description": "Connectez cette entreprise à l’API officielle WhatsApp Business Cloud."
+    },
+    "audit": {
+      "title": "Journal d’audit",
+      "description": "Enregistrement en ajout seul et chaîné par empreinte de chaque modification de cette entreprise.",
+      "exportJsonl": "Exporter JSONL",
+      "exportCsv": "Exporter CSV",
+      "exported": "Journal d’audit exporté",
+      "empty": "Aucune entrée d’audit pour le moment.",
+      "noAccess": "La permission de lecture d’audit est requise pour consulter le journal.",
+      "systemActor": "Système",
+      "fields": {
+        "createdAt": "Date",
+        "action": "Action",
+        "resource": "Ressource",
+        "actor": "Acteur",
+        "ip": "Adresse IP",
+        "hash": "Empreinte"
+      }
     }
   }
 }

@@ -123,7 +123,8 @@
       "bim": "BIM and digital twin",
       "reception": "Handover and delivery",
       "settings": "Settings and permissions",
-      "operations": "Operations and maintenance"
+      "operations": "Operations and maintenance",
+      "admin": "Administration"
     },
     "workspaceSection": "Workspace",
     "projectSection": "Project",
@@ -579,6 +580,8 @@
       "calculation_note": "Calculation note",
       "administrative": "Administrative document",
       "contractual": "Contractual document",
+      "recolement": "As-built drawing",
+      "doe": "Operation and maintenance file",
       "other": "Other"
     },
     "statuses": {
@@ -2284,6 +2287,13 @@
   "reception": {
     "title": "Reception and handover",
     "subtitle": "Plan partial, provisional and final acceptances, track reservations, warranties and the building passport.",
+    "archive": {
+      "label": "Project archive",
+      "preparing": "Preparing…",
+      "zip": "End-of-project archive (ZIP)",
+      "doe": "Operation and maintenance file (PDF)",
+      "downloaded": "Download ready"
+    },
     "noAccess": "You do not have access to reception and handover.",
     "tabs": {
       "acceptances": "Acceptances",
@@ -2585,6 +2595,100 @@
       "active": "Active",
       "revoked": "Revoked",
       "expired": "Expired"
+    }
+  },
+  "admin": {
+    "title": "Administration",
+    "subtitle": "Monitor platform status, integrations, backup policy and the immutable audit trail for this company.",
+    "noAccess": "You do not have access to company administration.",
+    "refresh": "Refresh",
+    "refreshing": "Refreshing…",
+    "status": {
+      "up": "Operational",
+      "down": "Unavailable",
+      "configured": "Configured",
+      "notConfigured": "Not configured",
+      "enabled": "Enabled",
+      "disabled": "Disabled"
+    },
+    "drivers": {
+      "local": "Local storage",
+      "s3": "S3 / MinIO"
+    },
+    "scanModes": {
+      "clamd": "ClamAV",
+      "none": "Disabled"
+    },
+    "duration": {
+      "days": "{count} d",
+      "hours": "{count} h",
+      "minutes": "{count} min"
+    },
+    "counts": {
+      "members": "Members",
+      "projects": "Projects",
+      "documents": "Documents",
+      "files": "Files",
+      "storage": "Storage used",
+      "auditEntries": "Audit entries",
+      "apiKeys": "API keys",
+      "activeApiKeys": "Active keys"
+    },
+    "system": {
+      "title": "System status",
+      "description": "Runtime configuration reported by the API.",
+      "version": "Version",
+      "environment": "Environment",
+      "node": "Node.js",
+      "uptime": "Uptime",
+      "database": "Database",
+      "storage": "Object storage",
+      "scan": "Virus scanning",
+      "ai": "AI provider",
+      "whatsapp": "WhatsApp"
+    },
+    "data": {
+      "title": "Tenant data",
+      "description": "Isolation and activity summary for this company.",
+      "activeMembers": "Active members",
+      "generatedAt": "Generated at",
+      "tenant": "Tenant identifier"
+    },
+    "backup": {
+      "title": "Backup policy",
+      "description": "Target recovery objectives and retention for this deployment.",
+      "provider": "Provider",
+      "pointInTimeRecovery": "Point-in-time recovery",
+      "rpo": "Recovery point objective",
+      "rto": "Recovery time objective",
+      "retention": "Audit retention",
+      "encryption": "Encrypted repository",
+      "auditObjectLock": "Audit object lock",
+      "minutes": "{count} minutes",
+      "hours": "{count} hours",
+      "years": "{count} years"
+    },
+    "integrations": {
+      "title": "Integrations",
+      "description": "Connect this company to the official WhatsApp Business Cloud API."
+    },
+    "audit": {
+      "title": "Audit trail",
+      "description": "Append-only, hash-chained record of every change in this company.",
+      "exportJsonl": "Export JSONL",
+      "exportCsv": "Export CSV",
+      "exported": "Audit trail exported",
+      "empty": "No audit entry yet.",
+      "noAccess": "You need the audit read permission to inspect the audit trail.",
+      "systemActor": "System",
+      "fields": {
+        "createdAt": "Date",
+        "action": "Action",
+        "resource": "Resource",
+        "actor": "Actor",
+        "ip": "IP address",
+        "hash": "Hash"
+      }
     }
   }
 }

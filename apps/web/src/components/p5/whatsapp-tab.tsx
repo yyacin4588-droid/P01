@@ -52,7 +52,7 @@ type ConfigFormOutput = z.output<typeof upsertWhatsAppConfigSchema>;
 type SendFormInput = z.input<typeof sendWhatsAppSchema>;
 type SendFormOutput = z.output<typeof sendWhatsAppSchema>;
 
-function ConfigForm({ tenantId }: { readonly tenantId: string }) {
+export function ConfigForm({ tenantId }: { readonly tenantId: string }) {
   const t = useTranslations('assistant');
   const errorMessage = useErrorMessage();
   const config = useWhatsAppConfig(tenantId);
