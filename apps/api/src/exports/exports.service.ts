@@ -1,4 +1,4 @@
-import { Inject, Injectable, Logger, type OnModuleDestroy } from '@nestjs/common';
+import { Inject, Injectable } from '@nestjs/common';
 import {
   getProject,
   listDocuments,
@@ -8,7 +8,6 @@ import {
   recordExportAudit,
 } from '@p01/db';
 import {
-  DomainError,
   exportEnumLabel,
   getExportCatalog,
   type DocumentType,
@@ -20,8 +19,8 @@ import {
   type ExportResourceDefinition,
 } from '@p01/shared';
 import ExcelJS from 'exceljs';
-import { chromium, type Browser } from 'playwright';
 import { DatabaseService } from '../core/database.service.js';
+import { PdfRenderer } from '../common/pdf-renderer.service.js';
 
 const EXPORT_PAGE_SIZE = 500;
 
@@ -290,11 +289,11 @@ function buildHtml(table: ExportTable): string {
 }
 
 @Injectable()
-export class ExportsService implements OnModuleDestroy {
-  private readonly logger = new Logger(ExportsService.name);
-  private browserPromise: Promise<Browser> | null = null;
-
-  constructor(@Inject(DatabaseService) private readonly db: DatabaseService) {}
+export class ExportsService {
+  constructor(
+    @Inject(DatabaseService) private readonly db: DatabaseService,
+    @Inject(PdfRenderer) private readonly pdf: PdfRenderer,
+  ) {}
 
   async generate(request: ExportRequest): Promise<ExportResult> {
     const project = await getProject(this.db, request.tenantId, request.userId, request.projectId);
@@ -320,20 +319,6 @@ export class ExportsService implements OnModuleDestroy {
           : 'application/pdf',
       rowCount: rows.length,
     };
-  }
-
-  async onModuleDestroy(): Promise<void> {
-    if (!this.browserPromise) {
-      return;
-    }
-    const pending = this.browserPromise;
-    this.browserPromise = null;
-    try {
-      const browser = await pending;
-      await browser.close();
-    } catch {
-      // The renderer never started; nothing to close.
-    }
   }
 
   private async loadRows(
@@ -379,44 +364,12 @@ export class ExportsService implements OnModuleDestroy {
   }
 
   private async renderPdf(table: ExportTable): Promise<Buffer> {
-    const browser = await this.getBrowser();
-    const context = await browser.newContext();
-    try {
-      const page = await context.newPage();
-      await page.setContent(buildHtml(table), { waitUntil: 'load' });
-      const pdf = await page.pdf({
-        format: 'A4',
-        landscape: table.definition.columns.length > 6,
-        printBackground: true,
-        displayHeaderFooter: true,
-        headerTemplate: '<div></div>',
-        footerTemplate: `<div style="width:100%; padding:0 12mm; font-size:8px; color:#64748b; display:flex; justify-content:space-between; font-family:'Segoe UI', Arial, sans-serif;">
+    return this.pdf.render(buildHtml(table), {
+      landscape: table.definition.columns.length > 6,
+      footerHtml: `<div style="width:100%; padding:0 12mm; font-size:8px; color:#64748b; display:flex; justify-content:space-between; font-family:'Segoe UI', Arial, sans-serif;">
           <span>${escapeHtml(table.metadata.confidential)}</span>
           <span>${escapeHtml(table.metadata.page)} <span class="pageNumber"></span> / <span class="totalPages"></span></span>
         </div>`,
-        margin: { top: '14mm', bottom: '16mm', left: '10mm', right: '10mm' },
-      });
-      return Buffer.from(pdf);
-    } finally {
-      await context.close();
-    }
-  }
-
-  private async getBrowser(): Promise<Browser> {
-    if (!this.browserPromise) {
-      this.browserPromise = chromium.launch({ headless: true }).catch((error: unknown) => {
-        this.browserPromise = null;
-        this.logger.error(
-          'Chromium launch failed for PDF export',
-          error instanceof Error ? error.stack : String(error),
-        );
-        throw new DomainError(
-          'EXPORT_RENDERER_UNAVAILABLE',
-          'The PDF renderer is not available on this server',
-          503,
-        );
-      });
-    }
-    return this.browserPromise;
+    });
   }
 }

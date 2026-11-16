@@ -4317,6 +4317,86 @@
           "building-passport"
         ]
       }
+    },
+    "/api/v1/tenants/{tenantId}/projects/{projectId}/archive": {
+      "get": {
+        "operationId": "ArchiveController_download",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Download the end-of-project archive as a ZIP with index and DOE",
+        "tags": [
+          "archive"
+        ]
+      }
+    },
+    "/api/v1/tenants/{tenantId}/projects/{projectId}/archive/doe": {
+      "get": {
+        "operationId": "ArchiveController_doe",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Download the operation and maintenance file (DOE) as PDF",
+        "tags": [
+          "archive"
+        ]
+      }
+    },
+    "/api/v1/tenants/{tenantId}/admin/system": {
+      "get": {
+        "operationId": "AdminController_system",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Read tenant administration status and operational counters",
+        "tags": [
+          "admin"
+        ]
+      }
+    },
+    "/api/v1/tenants/{tenantId}/admin/audit-export": {
+      "get": {
+        "operationId": "AdminController_auditExport",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Export the append-only audit trail as JSONL or CSV",
+        "tags": [
+          "admin"
+        ]
+      }
     }
   },
   "info": {

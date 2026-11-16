@@ -1,8 +1,12 @@
 import { Module } from '@nestjs/common';
+import { AdminController } from './admin/admin.controller.js';
+import { ArchiveController } from './archive/archive.controller.js';
+import { ArchiveService } from './archive/archive.service.js';
 import { AiController } from './ai/ai.controller.js';
 import { AiService } from './ai/ai.service.js';
 import { AuditController } from './audit/audit.controller.js';
 import { AuthController } from './auth/auth.controller.js';
+import { PdfRenderer } from './common/pdf-renderer.service.js';
 import { DecisionsController } from './collaboration/decisions.controller.js';
 import { MeetingsController } from './collaboration/meetings.controller.js';
 import { TasksController } from './collaboration/tasks.controller.js';
@@ -109,7 +113,17 @@ import { WarrantiesController } from './operations/warranties.controller.js';
     LibraryController,
     ApiKeysController,
     BuildingPassportController,
+    ArchiveController,
+    AdminController,
   ],
-  providers: [FilesService, ExportsService, BimService, AiService, WhatsAppService],
+  providers: [
+    FilesService,
+    ExportsService,
+    BimService,
+    AiService,
+    WhatsAppService,
+    PdfRenderer,
+    ArchiveService,
+  ],
 })
 export class ApiModule {}

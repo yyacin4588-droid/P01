@@ -1,5 +1,6 @@
 export * from './database';
 export * from './schema';
+export * from './services/admin';
 export * from './services/audit';
 export * from './services/ai';
 export * from './services/bim';
