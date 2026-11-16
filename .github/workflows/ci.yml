@@ -185,3 +185,51 @@ jobs:
           scan-ref: infra
           severity: HIGH,CRITICAL
           exit-code: '1'
+
+  images:
+    name: Build and scan container images
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    permissions:
+      contents: read
+      packages: write
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: api
+            dockerfile: apps/api/Dockerfile
+          - name: web
+            dockerfile: apps/web/Dockerfile
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Build image
+        run: |
+          docker build \
+            -f "${{ matrix.dockerfile }}" \
+            --build-arg NEXT_PUBLIC_API_URL=https://p01.example.com \
+            -t "p01-${{ matrix.name }}:${{ github.sha }}" \
+            .
+
+      - name: Scan image
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
+        with:
+          image-ref: p01-${{ matrix.name }}:${{ github.sha }}
+          severity: HIGH,CRITICAL
+          exit-code: '1'
+          ignore-unfixed: true
+
+      - name: Log in to GHCR
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        run: echo "${{ secrets.GITHUB_TOKEN }}" | docker login ghcr.io -u "${{ github.actor }}" --password-stdin
+
+      - name: Push image
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        run: |
+          image="ghcr.io/${GITHUB_REPOSITORY,,}/p01-${{ matrix.name }}"
+          docker tag "p01-${{ matrix.name }}:${{ github.sha }}" "$image:${{ github.sha }}"
+          docker tag "p01-${{ matrix.name }}:${{ github.sha }}" "$image:latest"
+          docker push "$image:${{ github.sha }}"
+          docker push "$image:latest"
