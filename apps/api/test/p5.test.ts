@@ -376,6 +376,36 @@ describe('P5 AI assistant and WhatsApp integration', () => {
     expect(dashboard.body.dashboard.recommendationsOpen).toBeGreaterThanOrEqual(1);
   });
 
+  it('answers Arabic questions about snags with tool citations', async () => {
+    const reference = `SNG-AR-${runId}`;
+    await alpha.agent
+      .post(`/api/v1/tenants/${alpha.tenantId}/projects/${alphaProjectId}/snags`)
+      .send({
+        reference,
+        title: 'Fissure au niveau 3',
+        description: 'Fissure active sur le voile du niveau 3.',
+        priority: 'medium',
+      })
+      .expect(201);
+
+    const answer = await alpha.agent
+      .post(`/api/v1/tenants/${alpha.tenantId}/projects/${alphaProjectId}/ai/ask`)
+      .send({ question: 'ما هي التحفظات المفتوحة في المشروع؟' })
+      .expect(201);
+
+    const toolNames = (
+      answer.body.toolCalls as ReadonlyArray<{ name: string; status: string }>
+    ).map((tool) => tool.name);
+    expect(toolNames).toContain('list_snags');
+    const citations = answer.body.citations as ReadonlyArray<{
+      sourceType: string;
+      label: string;
+    }>;
+    expect(citations.some((citation) => citation.sourceType === 'snag')).toBe(true);
+    expect(citations.some((citation) => citation.label.includes(reference))).toBe(true);
+    expect(answer.body.assistantMessage.content).toContain(reference);
+  });
+
   it('exposes read-only MCP tools scoped to the active project', async () => {
     const initialize = await alpha.agent
       .post(`/api/v1/tenants/${alpha.tenantId}/projects/${alphaProjectId}/ai/mcp`)

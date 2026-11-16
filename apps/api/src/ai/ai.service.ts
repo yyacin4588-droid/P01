@@ -87,9 +87,16 @@ const TEXT_EXTENSIONS = new Set([
   'yml',
 ]);
 
-const SNAG_HINT = /\b(snag|snags|r[ée]serve?s?|تحفظ|تحفظات|ملاحظة|ملاحظات)\b/iu;
-const TASK_HINT = /\b(task|tasks|t[âa]ches?|مهمة|مهام)\b/iu;
-const RECOMMENDATION_HINT = /\b(recommendation|recommendations|توصية|توصيات)\b/iu;
+function keywordPattern(source: string): RegExp {
+  // `\b` only understands ASCII word characters, so Arabic keywords never
+  // matched with it. Unicode-aware lookarounds keep the same whole-word
+  // behaviour for Latin and Arabic scripts alike.
+  return new RegExp(`(?<![\\p{L}\\p{N}])(?:${source})(?![\\p{L}\\p{N}])`, 'iu');
+}
+
+const SNAG_HINT = keywordPattern('snags?|r[ée]serves?|(?:ال)?تحفظ(?:ات)?|(?:ال)?ملاحظ(?:ة|ات)');
+const TASK_HINT = keywordPattern('tasks?|t[âa]ches?|(?:ال)?مهم(?:ة|ات)|(?:ال)?مهام');
+const RECOMMENDATION_HINT = keywordPattern('recommendations?|(?:ال)?توصي(?:ة|ات)');
 
 interface ProjectToolContext {
   readonly tenantId: string;
