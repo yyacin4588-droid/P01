@@ -5,9 +5,11 @@ import { DomainError, MAX_UPLOAD_SIZE_BYTES, newId } from '@p01/shared';
 import { DatabaseService } from '../core/database.service.js';
 import { StorageService } from '../storage/storage.service.js';
 import { VirusScannerService } from '../storage/virus-scanner.service.js';
+import { inspectFileSignature } from './file-signature.js';
 
 const UPLOAD_TTL_SECONDS = 900;
 const DOWNLOAD_TTL_SECONDS = 300;
+const SIGNATURE_PREFIX_BYTES = 512;
 
 export interface InitializedUpload {
   readonly file: FileRecord;
@@ -99,6 +101,29 @@ export class FilesService {
         'The uploaded file checksum does not match the declared checksum',
         409,
         { fileId, computedChecksumSha256: checksumSha256 },
+      );
+    }
+
+    const prefix = await this.storage.readPrefix(file.storageKey, SIGNATURE_PREFIX_BYTES);
+    const signature = inspectFileSignature(prefix, {
+      contentType: file.contentType,
+      originalName: file.originalName,
+    });
+    if (!signature.ok) {
+      await markFileScanResult(this.db, tenantId, userId, projectId, fileId, {
+        scanStatus: 'failed',
+        scanMessage: `File signature rejected: ${signature.reason}`,
+        checksumSha256,
+      });
+      throw new DomainError(
+        'FILE_TYPE_MISMATCH',
+        'The uploaded file content does not match its declared type',
+        415,
+        {
+          fileId,
+          declaredContentType: file.contentType,
+          detectedType: signature.detected,
+        },
       );
     }
 

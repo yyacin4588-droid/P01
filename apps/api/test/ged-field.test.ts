@@ -246,6 +246,43 @@ describe('document GED lifecycle', () => {
     expect(actions).toContain('document.archived');
   });
 
+  it('rejects a file whose content does not match its declared type', async () => {
+    const content = Buffer.from('This is not a PDF payload', 'utf8');
+    const init = await alpha.agent
+      .post(`/api/v1/tenants/${alpha.tenantId}/projects/${projectId}/files`)
+      .send({
+        originalName: 'fake.pdf',
+        contentType: 'application/pdf',
+        sizeBytes: content.length,
+      })
+      .expect(201);
+
+    const fileId = init.body.file.id as string;
+    const upload = init.body.upload as {
+      readonly url: string;
+      readonly method: 'PUT';
+      readonly headers: Record<string, string>;
+    };
+    const pushed = await fetch(upload.url, {
+      method: upload.method,
+      headers: upload.headers,
+      body: new Uint8Array(content),
+    });
+    expect(pushed.status).toBe(204);
+
+    const rejected = await alpha.agent
+      .post(`/api/v1/tenants/${alpha.tenantId}/projects/${projectId}/files/${fileId}/complete`)
+      .send({})
+      .expect(415);
+    expect(rejected.body.error.code).toBe('FILE_TYPE_MISMATCH');
+
+    const record = await alpha.agent
+      .get(`/api/v1/tenants/${alpha.tenantId}/projects/${projectId}/files/${fileId}`)
+      .expect(200);
+    expect(record.body.file.scanStatus).toBe('failed');
+    expect(record.body.file.scanMessage).toContain('File signature rejected');
+  });
+
   it('rejects a document version built from an unscanned file', async () => {
     const init = await alpha.agent
       .post(`/api/v1/tenants/${alpha.tenantId}/projects/${projectId}/files`)

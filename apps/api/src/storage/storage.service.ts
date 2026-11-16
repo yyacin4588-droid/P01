@@ -68,6 +68,26 @@ export class StorageService implements OnModuleInit {
     return this.driver.getObject(key);
   }
 
+  async readPrefix(key: string, maxBytes: number): Promise<Buffer> {
+    const stream = await this.driver.getObject(key);
+    const chunks: Buffer[] = [];
+    let total = 0;
+    try {
+      for await (const chunk of stream) {
+        if (total >= maxBytes) {
+          break;
+        }
+        const buffer = Buffer.isBuffer(chunk) ? chunk : Buffer.from(chunk as Uint8Array);
+        const slice = buffer.subarray(0, maxBytes - total);
+        chunks.push(slice);
+        total += slice.length;
+      }
+    } finally {
+      stream.destroy();
+    }
+    return Buffer.concat(chunks);
+  }
+
   headObject(key: string): Promise<StorageObjectHead | null> {
     return this.driver.headObject(key);
   }
