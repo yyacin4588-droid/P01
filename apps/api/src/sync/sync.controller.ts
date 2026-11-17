@@ -1,5 +1,6 @@
 import { Body, Controller, Get, Inject, Param, Post, Query, UseGuards } from '@nestjs/common';
 import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
+import { Throttle } from '@nestjs/throttler';
 import { pullProjectChanges, pushProjectChanges } from '@p01/db';
 import {
   syncPullQuerySchema,
@@ -18,6 +19,7 @@ import {
 import { SessionGuard } from '../auth/session.guard.js';
 import { TenantAccessGuard } from '../auth/tenant-access.guard.js';
 import { ZodValidationPipe } from '../common/zod-validation.pipe.js';
+import { RATE_LIMITS } from '../common/rate-limits.js';
 import { DatabaseService } from '../core/database.service.js';
 
 const syncParamsSchema = z.object({
@@ -36,6 +38,7 @@ export class SyncController {
 
   @Get('pull')
   @RequirePermission(SYNC_PULL_PERMISSIONS)
+  @Throttle({ default: RATE_LIMITS.sync })
   @ApiOperation({ summary: 'Pull project changes for the offline mobile database' })
   async pull(
     @CurrentUser() user: AuthUser,
@@ -56,6 +59,7 @@ export class SyncController {
 
   @Post('push')
   @RequirePermission(SYNC_PUSH_PERMISSIONS)
+  @Throttle({ default: RATE_LIMITS.sync })
   @ApiOperation({ summary: 'Push an offline batch with idempotency and conflict reporting' })
   async push(
     @CurrentUser() user: AuthUser,

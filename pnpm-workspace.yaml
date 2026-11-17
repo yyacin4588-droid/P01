@@ -46,6 +46,7 @@ minimumReleaseAgeExclude:
   - expo-location@58.0.22
   - expo-sqlite@58.0.17
   - expo@58.0.25
+  - '@nestjs/throttler@6.8.0'
 
 allowBuilds:
   '@scarf/scarf': true

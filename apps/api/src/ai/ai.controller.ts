@@ -12,6 +12,7 @@ import {
   UseGuards,
 } from '@nestjs/common';
 import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
+import { Throttle } from '@nestjs/throttler';
 import {
   askAiSchema,
   aiRecommendationIdParamSchema,
@@ -35,6 +36,7 @@ import { CurrentUser, RequirePermission, type AuthUser } from '../auth/decorator
 import { SessionGuard } from '../auth/session.guard.js';
 import { TenantAccessGuard } from '../auth/tenant-access.guard.js';
 import { ZodValidationPipe } from '../common/zod-validation.pipe.js';
+import { RATE_LIMITS } from '../common/rate-limits.js';
 import { AiService } from './ai.service.js';
 
 const conversationParamSchema = z.object({
@@ -54,6 +56,7 @@ export class AiController {
 
   @Post('ask')
   @RequirePermission('ai:use')
+  @Throttle({ default: RATE_LIMITS.ai })
   @ApiOperation({ summary: 'Ask the project assistant and persist the cited answer' })
   async ask(
     @CurrentUser() user: AuthUser,
@@ -116,6 +119,7 @@ export class AiController {
 
   @Post('ingest')
   @RequirePermission('ai:use')
+  @Throttle({ default: RATE_LIMITS.ai })
   @ApiOperation({ summary: 'Index a clean document version for retrieval' })
   async ingest(
     @CurrentUser() user: AuthUser,
@@ -155,6 +159,7 @@ export class AiController {
   @Post('recommendations/generate')
   @HttpCode(200)
   @RequirePermission('ai:use')
+  @Throttle({ default: RATE_LIMITS.ai })
   @ApiOperation({ summary: 'Generate deterministic recommendations from project signals' })
   async generateRecommendations(
     @CurrentUser() user: AuthUser,
@@ -211,6 +216,7 @@ export class AiController {
   @Post('mcp')
   @HttpCode(200)
   @RequirePermission('ai:use')
+  @Throttle({ default: RATE_LIMITS.ai })
   @ApiOperation({ summary: 'MCP JSON-RPC endpoint exposing project tools' })
   async mcp(
     @CurrentUser() user: AuthUser,

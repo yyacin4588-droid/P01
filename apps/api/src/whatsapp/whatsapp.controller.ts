@@ -11,6 +11,7 @@ import {
   UseGuards,
 } from '@nestjs/common';
 import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
+import { Throttle } from '@nestjs/throttler';
 import {
   listWhatsAppMessagesQuerySchema,
   sendWhatsAppSchema,
@@ -24,6 +25,7 @@ import { CurrentUser, RequirePermission, type AuthUser } from '../auth/decorator
 import { SessionGuard } from '../auth/session.guard.js';
 import { TenantAccessGuard } from '../auth/tenant-access.guard.js';
 import { ZodValidationPipe } from '../common/zod-validation.pipe.js';
+import { RATE_LIMITS } from '../common/rate-limits.js';
 import { WhatsAppService } from './whatsapp.service.js';
 
 const tenantParamSchema = z.object({ tenantId: z.uuid() });
@@ -96,6 +98,7 @@ export class WhatsAppController {
 
   @Post('send')
   @RequirePermission('tenant:update')
+  @Throttle({ default: RATE_LIMITS.whatsapp })
   @ApiOperation({ summary: 'Send a WhatsApp text or approved template message' })
   async send(
     @CurrentUser() user: AuthUser,

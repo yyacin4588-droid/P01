@@ -13,6 +13,7 @@
 4. `.env.production` مشتق من `.env.example` مع:
    - `NODE_ENV=production`
    - `STORAGE_DRIVER=s3` و`CLAMAV_MODE=clamd` (يفرضهما مخطط البيئة)
+   - `REDIS_PASSWORD` عشوائي وآمن لعناوين URL (بدون `@` أو `:`)، و`RATE_LIMIT_MAX`/`RATE_LIMIT_TTL_MS` حسب الحمل المتوقع
    - `BETTER_AUTH_SECRET` و`DATA_ENCRYPTION_KEY` عشوائيان
    - `CORS_ORIGINS` و`WEB_ORIGIN` و`API_PUBLIC_URL` على النطاق الحقيقي
    - `SEED_DEV_DATA=false`
@@ -46,9 +47,9 @@ docker compose -f infra/docker/docker-compose.prod.yml pull
 
 ## 3. أول نشر
 
-1. شغّل PostgreSQL وMinIO وClamAV:
+1. شغّل PostgreSQL وMinIO وRedis وClamAV:
    ```bash
-   docker compose -f infra/docker/docker-compose.prod.yml up -d postgres minio clamd
+   docker compose -f infra/docker/docker-compose.prod.yml up -d postgres minio redis clamd
    ```
 2. أنشئ الأدوار وقاعدة البيانات (مرة واحدة):
    ```bash

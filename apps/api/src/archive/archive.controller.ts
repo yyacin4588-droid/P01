@@ -9,6 +9,7 @@ import {
   UseGuards,
 } from '@nestjs/common';
 import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
+import { Throttle } from '@nestjs/throttler';
 import { documentIdParamSchema } from '@p01/schemas';
 import type { ExportLocale } from '@p01/shared';
 import type { Response } from 'express';
@@ -17,6 +18,7 @@ import { CurrentUser, RequirePermission, type AuthUser } from '../auth/decorator
 import { SessionGuard } from '../auth/session.guard.js';
 import { TenantAccessGuard } from '../auth/tenant-access.guard.js';
 import { ZodValidationPipe } from '../common/zod-validation.pipe.js';
+import { RATE_LIMITS } from '../common/rate-limits.js';
 import { ArchiveService } from './archive.service.js';
 
 const projectParamsSchema = documentIdParamSchema.pick({ tenantId: true, projectId: true });
@@ -29,6 +31,7 @@ type ArchiveQuery = z.infer<typeof archiveQuerySchema>;
 
 @ApiTags('archive')
 @ApiBearerAuth()
+@Throttle({ default: RATE_LIMITS.archive })
 @Controller('api/v1/tenants/:tenantId/projects/:projectId/archive')
 @UseGuards(SessionGuard, TenantAccessGuard)
 export class ArchiveController {

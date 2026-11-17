@@ -9,6 +9,7 @@ import {
   UseGuards,
 } from '@nestjs/common';
 import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
+import { Throttle } from '@nestjs/throttler';
 import {
   appendAudit,
   getTenantAdminSummary,
@@ -24,6 +25,7 @@ import { CurrentUser, RequirePermission, type AuthUser } from '../auth/decorator
 import { SessionGuard } from '../auth/session.guard.js';
 import { TenantAccessGuard } from '../auth/tenant-access.guard.js';
 import { ZodValidationPipe } from '../common/zod-validation.pipe.js';
+import { RATE_LIMITS } from '../common/rate-limits.js';
 import { env } from '../config/env.js';
 import { DatabaseService } from '../core/database.service.js';
 
@@ -145,6 +147,7 @@ export class AdminController {
 
   @Get('audit-export')
   @RequirePermission('audit:read')
+  @Throttle({ default: RATE_LIMITS.auditExport })
   @ApiOperation({ summary: 'Export the append-only audit trail as JSONL or CSV' })
   async auditExport(
     @CurrentUser() user: AuthUser,

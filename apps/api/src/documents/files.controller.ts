@@ -1,5 +1,6 @@
 import { Body, Controller, Get, Inject, Param, Post, UseGuards } from '@nestjs/common';
 import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
+import { Throttle } from '@nestjs/throttler';
 import { getFileRecord } from '@p01/db';
 import {
   documentUploadCompleteSchema,
@@ -13,6 +14,7 @@ import { CurrentUser, RequirePermission, type AuthUser } from '../auth/decorator
 import { SessionGuard } from '../auth/session.guard.js';
 import { TenantAccessGuard } from '../auth/tenant-access.guard.js';
 import { ZodValidationPipe } from '../common/zod-validation.pipe.js';
+import { RATE_LIMITS } from '../common/rate-limits.js';
 import { DatabaseService } from '../core/database.service.js';
 import { FilesService } from './files.service.js';
 
@@ -31,6 +33,7 @@ export class FilesController {
 
   @Post()
   @RequirePermission(uploadPermissions)
+  @Throttle({ default: RATE_LIMITS.uploads })
   @ApiOperation({ summary: 'Initialize a direct upload and return a time-limited upload URL' })
   async initialize(
     @CurrentUser() user: AuthUser,
@@ -43,6 +46,7 @@ export class FilesController {
 
   @Post(':fileId/complete')
   @RequirePermission(uploadPermissions)
+  @Throttle({ default: RATE_LIMITS.uploads })
   @ApiOperation({ summary: 'Verify, checksum and scan an uploaded file' })
   async complete(
     @CurrentUser() user: AuthUser,

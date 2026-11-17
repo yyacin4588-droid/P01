@@ -24,6 +24,11 @@ const environmentSchema = z.object({
   DATA_ENCRYPTION_KEY: z.string().min(1),
   DATABASE_URL: z.string().min(1),
   AUTH_DATABASE_URL: z.string().min(1),
+  REDIS_URL: z.url().optional(),
+  RATE_LIMIT_ENABLED: z.enum(['auto', 'always', 'never']).default('auto'),
+  RATE_LIMIT_TTL_MS: z.coerce.number().int().min(1_000).max(3_600_000).default(60_000),
+  RATE_LIMIT_MAX: z.coerce.number().int().min(1).max(1_000_000).default(300),
+  RATE_LIMIT_BLOCK_MS: z.coerce.number().int().min(0).max(86_400_000).default(60_000),
   SEED_DEV_DATA: z.enum(['true', 'false']).default('false'),
   STORAGE_DRIVER: z.enum(['local', 's3']).default('local'),
   STORAGE_LOCAL_ROOT: z.string().min(1).default('.data/storage'),
@@ -74,6 +79,20 @@ const schema = environmentSchema.superRefine((value, context) => {
     }
   }
   if (value.NODE_ENV === 'production') {
+    if (!value.REDIS_URL) {
+      context.addIssue({
+        code: 'custom',
+        path: ['REDIS_URL'],
+        message: 'Production requires a Redis URL for shared rate limiting',
+      });
+    }
+    if (value.RATE_LIMIT_ENABLED === 'never') {
+      context.addIssue({
+        code: 'custom',
+        path: ['RATE_LIMIT_ENABLED'],
+        message: 'Rate limiting cannot be disabled in production',
+      });
+    }
     if (value.STORAGE_DRIVER !== 's3') {
       context.addIssue({
         code: 'custom',
@@ -134,6 +153,15 @@ export const env = {
   totpIssuer: values.TOTP_ISSUER,
   databaseUrl: values.DATABASE_URL,
   authDatabaseUrl: values.AUTH_DATABASE_URL,
+  redisUrl: values.REDIS_URL ?? '',
+  rateLimit: {
+    enabled:
+      values.RATE_LIMIT_ENABLED === 'always' ||
+      (values.RATE_LIMIT_ENABLED === 'auto' && values.NODE_ENV !== 'test'),
+    ttlMs: values.RATE_LIMIT_TTL_MS,
+    max: values.RATE_LIMIT_MAX,
+    blockMs: values.RATE_LIMIT_BLOCK_MS,
+  },
   storage: {
     driver: values.STORAGE_DRIVER,
     localRoot: values.STORAGE_LOCAL_ROOT,

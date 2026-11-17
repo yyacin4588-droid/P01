@@ -74,6 +74,25 @@ services:
     restart: 'no'
     logging: *default-logging
 
+  redis:
+    image: redis:8-alpine
+    restart: unless-stopped
+    environment:
+      REDIS_PASSWORD: ${REDIS_PASSWORD:?REDIS_PASSWORD is required}
+    command:
+      - sh
+      - -c
+      - exec redis-server --appendonly yes --requirepass "$$REDIS_PASSWORD"
+    volumes:
+      - p01-redis:/data
+    healthcheck:
+      test: ['CMD-SHELL', 'REDISCLI_AUTH="$$REDIS_PASSWORD" redis-cli ping | grep -q PONG']
+      interval: 10s
+      timeout: 5s
+      retries: 20
+      start_period: 10s
+    logging: *default-logging
+
   clamd:
     image: clamav/clamav:1.4
     restart: unless-stopped
@@ -101,6 +120,8 @@ services:
         condition: service_healthy
       minio:
         condition: service_healthy
+      redis:
+        condition: service_healthy
       clamd:
         condition: service_healthy
     environment:
@@ -120,6 +141,11 @@ services:
       DATABASE_URL: postgres://app_user:${APP_DB_PASSWORD}@postgres:5432/${APP_DB_NAME:-p01}
       AUTH_DATABASE_URL: postgres://app_auth:${AUTH_DB_PASSWORD}@postgres:5432/${APP_DB_NAME:-p01}
       MIGRATION_DATABASE_URL: postgres://postgres:${POSTGRES_PASSWORD}@postgres:5432/postgres
+      REDIS_URL: redis://:${REDIS_PASSWORD:?REDIS_PASSWORD is required}@redis:6379
+      RATE_LIMIT_ENABLED: auto
+      RATE_LIMIT_TTL_MS: ${RATE_LIMIT_TTL_MS:-60000}
+      RATE_LIMIT_MAX: ${RATE_LIMIT_MAX:-300}
+      RATE_LIMIT_BLOCK_MS: ${RATE_LIMIT_BLOCK_MS:-60000}
       SEED_DEV_DATA: 'false'
       STORAGE_DRIVER: s3
       STORAGE_S3_ENDPOINT: ${STORAGE_S3_ENDPOINT:?STORAGE_S3_ENDPOINT is required (https://storage.<domain>)}
@@ -228,6 +254,7 @@ services:
 volumes:
   p01-postgres:
   p01-minio:
+  p01-redis:
   p01-clamav:
   p01-caddy-data:
   p01-caddy-config:

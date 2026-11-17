@@ -12,10 +12,13 @@ import {
   type RawBodyRequest,
 } from '@nestjs/common';
 import { ApiOperation, ApiTags } from '@nestjs/swagger';
+import { Throttle } from '@nestjs/throttler';
 import type { Request } from 'express';
+import { RATE_LIMITS } from '../common/rate-limits.js';
 import { WhatsAppService, type WhatsAppWebhookPayload } from './whatsapp.service.js';
 
 @ApiTags('whatsapp-webhooks')
+@Throttle({ default: RATE_LIMITS.whatsappWebhook })
 @Controller('api/v1/webhooks/whatsapp')
 export class WhatsAppWebhookController {
   constructor(@Inject(WhatsAppService) private readonly whatsapp: WhatsAppService) {}
