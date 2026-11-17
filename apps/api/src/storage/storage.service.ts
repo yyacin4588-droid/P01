@@ -96,6 +96,10 @@ export class StorageService implements OnModuleInit {
     return this.driver.hashObject(key);
   }
 
+  moveObject(sourceKey: string, destinationKey: string): Promise<void> {
+    return this.driver.moveObject(sourceKey, destinationKey);
+  }
+
   deleteObject(key: string): Promise<void> {
     return this.driver.deleteObject(key);
   }

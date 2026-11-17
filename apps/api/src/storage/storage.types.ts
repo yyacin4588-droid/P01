@@ -37,5 +37,6 @@ export interface StorageDriver {
   getObject(key: string): Promise<Readable>;
   headObject(key: string): Promise<StorageObjectHead | null>;
   hashObject(key: string): Promise<string>;
+  moveObject(sourceKey: string, destinationKey: string): Promise<void>;
   deleteObject(key: string): Promise<void>;
 }

@@ -4,6 +4,8 @@ import ExcelJS from 'exceljs';
 import { chromium } from 'playwright';
 import type supertest from 'supertest';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { StorageService } from '../src/storage/storage.service.js';
+import { quarantineKeyForCleanKey } from '../src/storage/storage-keys.js';
 import {
   registerUserWithTotp,
   startTestApp,
@@ -164,6 +166,58 @@ afterAll(async () => {
 });
 
 describe('document GED lifecycle', () => {
+  it('keeps an upload in quarantine until the scan promotes it to the clean prefix', async () => {
+    const storage = app.get(StorageService);
+    const content = Buffer.from(`%PDF-1.7 quarantine ${runId}\n`, 'utf8');
+
+    const init = await alpha.agent
+      .post(`/api/v1/tenants/${alpha.tenantId}/projects/${projectId}/files`)
+      .send({
+        originalName: 'quarantine.pdf',
+        contentType: 'application/pdf',
+        sizeBytes: content.length,
+      })
+      .expect(201);
+
+    const fileId = init.body.file.id as string;
+    const cleanKey = init.body.file.storageKey as string;
+    const quarantineKey = quarantineKeyForCleanKey(cleanKey);
+    expect(cleanKey).toContain(`/project/${projectId}/files/`);
+    expect(quarantineKey).toContain(`/quarantine/${projectId}/files/`);
+
+    const upload = init.body.upload as {
+      readonly url: string;
+      readonly method: 'PUT';
+      readonly headers: Record<string, string>;
+    };
+    const pushed = await fetch(upload.url, {
+      method: upload.method,
+      headers: upload.headers,
+      body: new Uint8Array(content),
+    });
+    expect(pushed.status).toBe(204);
+
+    expect(await storage.headObject(quarantineKey)).not.toBeNull();
+    expect(await storage.headObject(cleanKey)).toBeNull();
+
+    const checksum = createHash('sha256').update(content).digest('hex');
+    const complete = await alpha.agent
+      .post(`/api/v1/tenants/${alpha.tenantId}/projects/${projectId}/files/${fileId}/complete`)
+      .send({ checksumSha256: checksum })
+      .expect(201);
+    expect(complete.body.file.scanStatus).toBe('clean');
+
+    expect(await storage.headObject(quarantineKey)).toBeNull();
+    expect(await storage.headObject(cleanKey)).not.toBeNull();
+
+    const download = await alpha.agent
+      .get(`/api/v1/tenants/${alpha.tenantId}/projects/${projectId}/files/${fileId}/download`)
+      .expect(200);
+    const fetched = await fetch(download.body.download.url as string);
+    expect(fetched.status).toBe(200);
+    expect(Buffer.from(await fetched.arrayBuffer()).equals(content)).toBe(true);
+  });
+
   it('uploads, scans, versions, visas and archives a document with audit entries', async () => {
     const fileId = await uploadCleanFile(alpha, projectId, {
       name: 'plan-rdc.pdf',

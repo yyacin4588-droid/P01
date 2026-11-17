@@ -153,6 +153,29 @@ export class LocalStorageDriver implements StorageDriver {
     return hash.digest('hex');
   }
 
+  async moveObject(sourceKey: string, destinationKey: string): Promise<void> {
+    if (sourceKey === destinationKey) {
+      return;
+    }
+    const source = this.resolveObjectPath(sourceKey);
+    const destination = this.resolveObjectPath(destinationKey);
+    await mkdir(dirname(destination), { recursive: true });
+    try {
+      await rename(source, destination);
+      return;
+    } catch (error) {
+      if ((error as NodeJS.ErrnoException).code !== 'ENOENT') {
+        throw error;
+      }
+    }
+    // A retried promotion may find the source already moved. Treat an existing
+    // destination as success so scan completion stays idempotent.
+    const existing = await this.headObject(destinationKey);
+    if (!existing) {
+      throw new Error(`Cannot move missing object ${sourceKey}`);
+    }
+  }
+
   async deleteObject(key: string): Promise<void> {
     await rm(this.resolveObjectPath(key), { force: true });
   }

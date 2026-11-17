@@ -125,6 +125,7 @@ export class S3StorageDriver implements StorageDriver {
     method: 'GET' | 'HEAD' | 'PUT' | 'DELETE',
     key: string,
     body?: Buffer,
+    extraHeaders: Readonly<Record<string, string>> = {},
   ): Promise<Response> {
     const url = this.buildUrl(key);
     const now = new Date();
@@ -132,8 +133,16 @@ export class S3StorageDriver implements StorageDriver {
     const dateStamp = timestamp.slice(0, 8);
     const credentialScope = `${dateStamp}/${this.region}/s3/aws4_request`;
     const payloadHash = body ? sha256Hex(body) : EMPTY_SHA256;
-    const canonicalHeaders = `host:${url.host}\nx-amz-content-sha256:${payloadHash}\nx-amz-date:${timestamp}\n`;
-    const signedHeaders = 'host;x-amz-content-sha256;x-amz-date';
+    const requestHeaders: Record<string, string> = {
+      'x-amz-content-sha256': payloadHash,
+      'x-amz-date': timestamp,
+      ...extraHeaders,
+    };
+    const headerNames = Object.keys(requestHeaders).sort();
+    const canonicalHeaders = `host:${url.host}\n${headerNames
+      .map((name) => `${name}:${requestHeaders[name]!.trim()}`)
+      .join('\n')}\n`;
+    const signedHeaders = ['host', ...headerNames].join(';');
     const canonicalRequest = [
       method,
       url.pathname,
@@ -154,9 +163,8 @@ export class S3StorageDriver implements StorageDriver {
     const response = await fetch(url, {
       method,
       headers: {
+        ...requestHeaders,
         Authorization: authorization,
-        'x-amz-content-sha256': payloadHash,
-        'x-amz-date': timestamp,
       },
       body: body ? new Uint8Array(body) : undefined,
       signal: AbortSignal.timeout(60_000),
@@ -254,6 +262,28 @@ export class S3StorageDriver implements StorageDriver {
       hash.update(chunk as Buffer);
     }
     return hash.digest('hex');
+  }
+
+  async moveObject(sourceKey: string, destinationKey: string): Promise<void> {
+    if (sourceKey === destinationKey) {
+      return;
+    }
+    const copySource = `/${this.bucket}/${sourceKey
+      .split('/')
+      .map(encodeRfc3986)
+      .join('/')}`;
+    const response = await this.request('PUT', destinationKey, undefined, {
+      'x-amz-copy-source': copySource,
+    });
+    if (response.status === 404) {
+      // A retried promotion may find the source already moved.
+      const existing = await this.headObject(destinationKey);
+      if (existing) {
+        return;
+      }
+    }
+    await this.assertOk(response, 'COPY', `${sourceKey} -> ${destinationKey}`);
+    await this.deleteObject(sourceKey);
   }
 
   async deleteObject(key: string): Promise<void> {

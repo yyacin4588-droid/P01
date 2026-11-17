@@ -4,6 +4,7 @@ import type { DocumentUploadCompleteInput, InitFileUploadInput } from '@p01/sche
 import { DomainError, MAX_UPLOAD_SIZE_BYTES, newId } from '@p01/shared';
 import { DatabaseService } from '../core/database.service.js';
 import { StorageService } from '../storage/storage.service.js';
+import { buildFileStorageKeys, quarantineKeyForCleanKey } from '../storage/storage-keys.js';
 import { VirusScannerService } from '../storage/virus-scanner.service.js';
 import { inspectFileSignature } from './file-signature.js';
 
@@ -44,19 +45,22 @@ export class FilesService {
     projectId: string,
     input: InitFileUploadInput,
   ): Promise<InitializedUpload> {
-    const storageKey = `tenant/${tenantId}/project/${projectId}/files/${newId()}/${sanitizeFileName(
-      input.originalName,
-    )}`;
+    const keys = buildFileStorageKeys(
+      tenantId,
+      projectId,
+      newId(),
+      sanitizeFileName(input.originalName),
+    );
     const file = await createFileRecord(this.db, {
       tenantId,
       projectId,
       userId,
-      storageKey,
+      storageKey: keys.cleanKey,
       originalName: input.originalName,
       contentType: input.contentType,
       sizeBytes: input.sizeBytes,
     });
-    const upload = await this.storage.createUploadUrl(storageKey, {
+    const upload = await this.storage.createUploadUrl(keys.quarantineKey, {
       contentType: input.contentType,
       maxSizeBytes: Math.min(input.sizeBytes, MAX_UPLOAD_SIZE_BYTES),
       expiresInSeconds: UPLOAD_TTL_SECONDS,
@@ -76,7 +80,10 @@ export class FilesService {
       return file;
     }
 
-    const head = await this.storage.headObject(file.storageKey);
+    const quarantineKey = quarantineKeyForCleanKey(file.storageKey);
+    const sourceKey = await this.resolveUploadSource(file.storageKey, quarantineKey);
+
+    const head = await this.storage.headObject(sourceKey);
     if (!head) {
       throw new DomainError('FILE_UPLOAD_INCOMPLETE', 'The file has not been uploaded yet', 409, {
         fileId,
@@ -91,7 +98,7 @@ export class FilesService {
       );
     }
 
-    const checksumSha256 = await this.storage.hashObject(file.storageKey);
+    const checksumSha256 = await this.storage.hashObject(sourceKey);
     if (
       input.checksumSha256 &&
       input.checksumSha256.toLowerCase() !== checksumSha256.toLowerCase()
@@ -104,7 +111,7 @@ export class FilesService {
       );
     }
 
-    const prefix = await this.storage.readPrefix(file.storageKey, SIGNATURE_PREFIX_BYTES);
+    const prefix = await this.storage.readPrefix(sourceKey, SIGNATURE_PREFIX_BYTES);
     const signature = inspectFileSignature(prefix, {
       contentType: file.contentType,
       originalName: file.originalName,
@@ -127,14 +134,59 @@ export class FilesService {
       );
     }
 
-    const source = await this.storage.getObject(file.storageKey);
+    const source = await this.storage.getObject(sourceKey);
     const scan = await this.scanner.scan(source);
 
+    if (scan.status !== 'clean') {
+      return markFileScanResult(this.db, tenantId, userId, projectId, fileId, {
+        scanStatus: scan.status,
+        scanMessage: scan.message,
+        checksumSha256,
+      });
+    }
+
+    // Infected or failed objects stay in quarantine and are never exposed by
+    // the download endpoint. Only clean objects are promoted to the final key.
+    await this.promoteToClean(sourceKey, file.storageKey);
+
     return markFileScanResult(this.db, tenantId, userId, projectId, fileId, {
-      scanStatus: scan.status,
+      scanStatus: 'clean',
       scanMessage: scan.message,
       checksumSha256,
     });
+  }
+
+  private async resolveUploadSource(cleanKey: string, quarantineKey: string): Promise<string> {
+    const quarantined = await this.storage.headObject(quarantineKey);
+    if (quarantined) {
+      return quarantineKey;
+    }
+    // Pending uploads initialized before the quarantine layout still live at
+    // the clean key; accept them so an upgrade does not strand uploads.
+    const legacy = await this.storage.headObject(cleanKey);
+    if (legacy) {
+      return cleanKey;
+    }
+    throw new DomainError('FILE_UPLOAD_INCOMPLETE', 'The file has not been uploaded yet', 409);
+  }
+
+  private async promoteToClean(sourceKey: string, cleanKey: string): Promise<void> {
+    if (sourceKey === cleanKey) {
+      return;
+    }
+    const quarantined = await this.storage.headObject(sourceKey);
+    if (!quarantined) {
+      const promoted = await this.storage.headObject(cleanKey);
+      if (promoted) {
+        return;
+      }
+      throw new DomainError(
+        'FILE_UPLOAD_INCOMPLETE',
+        'The quarantined file disappeared before promotion',
+        409,
+      );
+    }
+    await this.storage.moveObject(sourceKey, cleanKey);
   }
 
   async getDownloadUrl(
