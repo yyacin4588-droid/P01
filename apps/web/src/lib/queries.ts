@@ -11,6 +11,7 @@ import {
   type BimModelFilters,
   type CertificationFilters,
   type ContractFilters,
+  type DailyReportFilters,
   type DecisionFilters,
   type DocumentFilters,
   type EquipmentFilters,
@@ -59,6 +60,7 @@ import type {
   CertificationRecord,
   ContractRecord,
   CriticalPathResult,
+  DailyReportRecord,
   DecisionRecord,
   DocumentDashboard,
   DocumentDetail,
@@ -305,6 +307,30 @@ export function useSiteVisits(
           pageSize: 20,
           search: filters.search,
           status: filters.status,
+        })}`,
+      ),
+    enabled: Boolean(tenantId && projectId),
+    placeholderData: (previous) => previous,
+    retry: shouldRetry,
+  });
+}
+
+export function useDailyReports(
+  tenantId: string | undefined,
+  projectId: string | undefined,
+  filters: DailyReportFilters,
+): UseQueryResult<PagedResponse<DailyReportRecord>> {
+  return useQuery({
+    queryKey: queryKeys.dailyReports(tenantId ?? 'none', projectId ?? 'none', filters),
+    queryFn: () =>
+      apiFetch<PagedResponse<DailyReportRecord>>(
+        `/api/v1/tenants/${tenantId}/projects/${projectId}/daily-reports${buildQuery({
+          page: filters.page ?? 1,
+          pageSize: 20,
+          search: filters.search,
+          status: filters.status,
+          from: filters.from,
+          to: filters.to,
         })}`,
       ),
     enabled: Boolean(tenantId && projectId),

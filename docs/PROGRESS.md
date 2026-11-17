@@ -432,7 +432,7 @@ Lighthouse a11y ✅ 100 (sign-in) / 100 (projects)
 3. ⏳ استبدال GIF بـMP4 عند توفر `ffmpeg` في صورة العمال.
 4. ⏳ ترقية كشف التصادمات إلى تقاطع مثلثات/BVH أو IfcOpenShell خلف نفس العقد (ADR-0012).
 5. ⏳ مقارنة prévu/réalisé، جولة WebXR، وPotree للمسح النقطي — نطاق P4 المتبقي.
-6. ⏳ تقرير الأشغال اليومي وبث SSE للوحات (مؤجل من P2/P3).
+6. ⏳ بث SSE للوحات (مؤجل من P2/P3).
 
 ## ما أُنجز في P5 (الذكاء الاصطناعي وWhatsApp)
 
@@ -493,6 +493,18 @@ Lighthouse a11y ✅ 100 (sign-in) / 100 (projects)
 10. ✅ فحص magic bytes للملفات: `inspectFileSignature` يرفض التنفيذيات (MZ/ELF/Mach-O/shebang) وعدم تطابق العائلة الثنائية (PDF/صور/ZIP/Office/فيديو/صوت/IFC) مع النوع المعلن أو الامتداد، ويسجل `FILE_TYPE_MISMATCH` ويضع الملف في `failed` قبل الفحص. 10 اختبارات وحدة + اختبار تكامل رفع.
 11. ✅ R-03 throttling: `ThrottlerGuard` عالمي عبر `APP_GUARD`، تخزين Redis Lua مع fallback داخلي، حدود أشد للمساعد/الملفات/الأرشيف/التصدير/تصدير التدقيق/WhatsApp/المزامنة، استثناء `/api/auth`، إضافة خدمة Redis إلى `docker-compose.prod.yml`، واختبار 429 يثبت `RATE_LIMITED` و`Retry-After`.
 12. ✅ R-02 حجر صحي فعلي: الرفع يوقّع مفتاح `tenant/{tenantId}/quarantine/...`، والفحص والتحقق من البصمة يحدثان قبل النقل إلى `tenant/{tenantId}/project/{projectId}/files/...` عبر `StorageService.moveObject`؛ الملفات المصابة أو الفاشلة تبقى معزولة بلا رابط تنزيل، مع اختبار تكامل يثبت غياب الكائن النهائي قبل `clean`.
+
+## ما أُنجز بعد P6 — التقرير اليومي للأشغال (2026-11-17)
+
+1. ✅ مخطط قاعدة البيانات (هجرة 0012): جدول `daily_reports` بنطاق مشروع، حالة `draft|submitted|approved`، تاريخ يومي فريد لكل مشروع (مع الحذف الناعم)، عدّادا العمال والمعدات، حرارة `NUMERIC(5,2)` بين -80 و80، حقول الأشغال والحوادث والتوريدات والملاحظات، `prepared_by`، تدقيق كامل، RLS/FORCE وسياسات tenant+project، وgrants وتريغر `set_updated_at`.
+2. ✅ مخططات zod: `createDailyReportSchema` (تاريخ `YYYY-MM-DD` صالح تقويميًا، عدّادات 0..100000، حرارة -80..80)، `updateDailyReportSchema` (يتطلب حقلًا واحدًا على الأقل ويشمل الحالة)، `listDailyReportsQuerySchema` (حالة/من/إلى/بحث)، ومعرّف المسار.
+3. ✅ خدمات النطاق في `@p01/db`: إنشاء يبدأ دائمًا `draft` و`preparedBy = المنشئ`، قائمة مفلترة، قراءة، تعديل مع منع تعديل المحتوى بعد الاعتماد (`DAILY_REPORT_LOCKED`)، انتقالات صارمة (`draft→submitted→approved` مع إرجاع `submitted→draft`)، حذف ناعم للمسودات فقط، وتدقيق `daily_report.created/updated/deleted`، وترجمة قيد التاريخ المكرر إلى `DAILY_REPORT_DATE_TAKEN`.
+4. ✅ API: `/api/v1/tenants/:tenantId/projects/:projectId/daily-reports` (GET/POST/GET:id/PATCH:id/DELETE:id) بصلاحيات `site_visit:read/create/update`، وتسجيلها في `ApiModule` وتصديرها في OpenAPI.
+5. ✅ واجهة الويب: تبويب «التقارير اليومية» داخل صفحة التقارير، مع فلاتر البحث والحالة، جدول بالموارد والحالة، نموذج إنشاء/تعديل، نافذة تفاصيل، أزرار إرسال/اعتماد/إرجاع، وحذف مؤكد للمسودات فقط، وترجمة ar/fr/en وRTL.
+6. ✅ i18n: namespace `dailyReports` كامل + `reports.tabs.daily` + رموز أخطاء `DAILY_REPORT_*` في اللغات الثلاث.
+7. ✅ الاختبارات: 10 اختبارات تكامل API تغطي الإنشاء، تفرد التاريخ، التحقق من المدخلات، الفلاتر، التعديل، دورة الحالة الكاملة، قفل المعتمد، حذف المسودة وإعادة استخدام التاريخ، المصادقة، وعزل المستأجرين.
+8. ✅ إصلاح `openapi:export`: البناء عبر `nest build` ثم تشغيل الملف المترجم، لأن `tsx` لا يصدر `emitDecoratorMetadata` المطلوب لحقن `ThrottlerGuard` العالمي.
+9. ✅ التحقق الكامل: `pnpm lint && pnpm typecheck && pnpm test && pnpm build` بعد إضافة التقرير اليومي.
 
 ## ما تبقى لإغلاق P6
 

@@ -1,6 +1,7 @@
 import { sql } from 'drizzle-orm';
 import {
   check,
+  date,
   foreignKey,
   index,
   integer,
@@ -44,6 +45,11 @@ export const qualityCheckStatusEnum = pgEnum('quality_check_status', [
   'planned',
   'completed',
   'cancelled',
+]);
+export const dailyReportStatusEnum = pgEnum('daily_report_status', [
+  'draft',
+  'submitted',
+  'approved',
 ]);
 
 export const siteVisits = pgTable(
@@ -507,3 +513,58 @@ export const videos = pgTable(
 );
 
 export type VideoRow = typeof videos.$inferSelect;
+
+export const dailyReports = pgTable(
+  'daily_reports',
+  {
+    id: primaryId(),
+    tenantId: uuid('tenant_id')
+      .notNull()
+      .references(() => tenants.id, { onDelete: 'restrict' }),
+    projectId: uuid('project_id').notNull(),
+    reportDate: date('report_date', { mode: 'string' }).notNull(),
+    weather: text('weather'),
+    temperatureCelsius: numeric('temperature_celsius', { precision: 5, scale: 2 }),
+    workforceCount: integer('workforce_count').notNull().default(0),
+    equipmentCount: integer('equipment_count').notNull().default(0),
+    worksExecuted: text('works_executed'),
+    incidents: text('incidents'),
+    deliveries: text('deliveries'),
+    notes: text('notes'),
+    status: dailyReportStatusEnum('status').notNull().default('draft'),
+    preparedBy: uuid('prepared_by').references(() => users.id, { onDelete: 'set null' }),
+    ...auditActorColumns(),
+    ...auditColumns(),
+    deletedAt: deletedAt(),
+  },
+  (table) => [
+    foreignKey({
+      columns: [table.tenantId, table.projectId],
+      foreignColumns: [projects.tenantId, projects.id],
+      name: 'daily_reports_project_fk',
+    }).onDelete('restrict'),
+    uniqueIndex('daily_reports_tenant_project_date_uq')
+      .on(table.tenantId, table.projectId, table.reportDate)
+      .where(sql`${table.deletedAt} is null`),
+    uniqueIndex('daily_reports_tenant_project_id_uq').on(
+      table.tenantId,
+      table.projectId,
+      table.id,
+    ),
+    index('daily_reports_tenant_project_status_idx').on(
+      table.tenantId,
+      table.projectId,
+      table.status,
+    ),
+    check(
+      'daily_reports_counts_ck',
+      sql`${table.workforceCount} >= 0 and ${table.equipmentCount} >= 0`,
+    ),
+    check(
+      'daily_reports_temperature_ck',
+      sql`${table.temperatureCelsius} is null or ${table.temperatureCelsius} between -80 and 80`,
+    ),
+  ],
+);
+
+export type DailyReportRow = typeof dailyReports.$inferSelect;

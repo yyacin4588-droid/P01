@@ -51,6 +51,9 @@ export type VisaDecision = (typeof VISA_DECISIONS)[number];
 export const VISIT_STATUSES = ['planned', 'completed', 'cancelled'] as const;
 export type VisitStatus = (typeof VISIT_STATUSES)[number];
 
+export const DAILY_REPORT_STATUSES = ['draft', 'submitted', 'approved'] as const;
+export type DailyReportStatus = (typeof DAILY_REPORT_STATUSES)[number];
+
 export const OBSERVATION_SEVERITIES = ['low', 'medium', 'high', 'critical'] as const;
 export type ObservationSeverity = (typeof OBSERVATION_SEVERITIES)[number];
 

@@ -1142,7 +1142,8 @@
     "subtitle": "Produce, review and archive site reports and meeting minutes.",
     "tabs": {
       "reports": "Reports",
-      "minutes": "Minutes"
+      "minutes": "Minutes",
+      "daily": "Daily reports"
     },
     "newReport": "New report",
     "newMinutes": "New minutes",
@@ -1169,6 +1170,63 @@
       "total": "Total documents"
     }
   },
+  "dailyReports": {
+    "title": "Daily reports",
+    "subtitle": "Record each day’s weather, workforce, equipment, executed works, incidents and deliveries.",
+    "newReport": "New daily report",
+    "searchPlaceholder": "Search works or notes…",
+    "filterStatus": "Filter by status",
+    "allStatuses": "All statuses",
+    "clearFilters": "Clear filters",
+    "emptyTitle": "No daily reports yet",
+    "emptyBody": "Create the first daily report to document site progress.",
+    "noResultsTitle": "No matching reports",
+    "noResultsBody": "Adjust the search or filters.",
+    "createTitle": "Create a daily report",
+    "editTitle": "Edit daily report",
+    "formDescription": "Document the weather, resources and executed works; the report is locked once approved.",
+    "created": "Daily report created.",
+    "updated": "Daily report updated.",
+    "deleted": "Daily report deleted.",
+    "open": "View",
+    "submit": "Submit",
+    "approve": "Approve",
+    "returnToDraft": "Return to draft",
+    "detailTitle": "Report of {date}",
+    "detailDescription": "Daily report details and status.",
+    "deleteTitle": "Delete daily report",
+    "deleteBody": "The report of {date} will be permanently deleted. This action cannot be undone.",
+    "table": {
+      "reportDate": "Date",
+      "weather": "Weather",
+      "workforce": "Workforce",
+      "equipment": "Equipment",
+      "status": "Status",
+      "updatedAt": "Last update"
+    },
+    "statuses": {
+      "draft": "Draft",
+      "submitted": "Submitted",
+      "approved": "Approved"
+    },
+    "transitions": {
+      "submitted": "Report submitted for approval.",
+      "approved": "Daily report approved.",
+      "draft": "Report returned to draft."
+    },
+    "fields": {
+      "reportDate": "Date",
+      "weather": "Weather",
+      "temperatureCelsius": "Temperature (°C)",
+      "temperatureHint": "Enter a temperature between -80 and 80.",
+      "workforceCount": "Workforce on site",
+      "equipmentCount": "Equipment on site",
+      "worksExecuted": "Executed works",
+      "incidents": "Incidents",
+      "deliveries": "Deliveries",
+      "notes": "Notes"
+    }
+  },
   "exports": {
     "label": "Export",
     "xlsx": "Excel workbook",
@@ -1188,6 +1246,10 @@
       "AUTH_REQUIRED": "You must sign in to continue.",
       "MFA_REQUIRED": "Two-factor authentication must be enabled to continue.",
       "FORBIDDEN": "You do not have permission to perform this action.",
+      "DAILY_REPORT_NOT_FOUND": "Daily report not found.",
+      "DAILY_REPORT_DATE_TAKEN": "A daily report already exists for this date.",
+      "DAILY_REPORT_STATUS_INVALID": "This status transition is not allowed.",
+      "DAILY_REPORT_LOCKED": "An approved report is locked; only drafts can be deleted.",
       "TENANT_NOT_FOUND": "Company not found or access denied.",
       "TENANT_SLUG_TAKEN": "This company identifier is already used.",
       "TENANT_SUSPENDED": "The company is suspended. Contact the platform administrator.",

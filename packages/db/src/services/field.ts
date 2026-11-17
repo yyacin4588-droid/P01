@@ -1,6 +1,7 @@
 import {
   DomainError,
   newId,
+  type DailyReportStatus,
   type ObservationSeverity,
   type ObservationStatus,
   type QualityCheckResult,
@@ -13,6 +14,7 @@ import { and, desc, eq, ilike, isNull, lt, or, sql } from 'drizzle-orm';
 import type { AppTransaction, Database } from '../database';
 import {
   buildings,
+  dailyReports,
   floors,
   lots,
   observations,
@@ -50,6 +52,31 @@ export interface UpdateSiteVisitInput {
   readonly notes?: string | null;
   readonly status?: VisitStatus;
   readonly reportDocumentId?: string | null;
+}
+
+export interface CreateDailyReportInput {
+  readonly reportDate: string;
+  readonly weather?: string | null;
+  readonly temperatureCelsius?: number | null;
+  readonly workforceCount?: number;
+  readonly equipmentCount?: number;
+  readonly worksExecuted?: string | null;
+  readonly incidents?: string | null;
+  readonly deliveries?: string | null;
+  readonly notes?: string | null;
+}
+
+export interface UpdateDailyReportInput {
+  readonly reportDate?: string;
+  readonly weather?: string | null;
+  readonly temperatureCelsius?: number | null;
+  readonly workforceCount?: number;
+  readonly equipmentCount?: number;
+  readonly worksExecuted?: string | null;
+  readonly incidents?: string | null;
+  readonly deliveries?: string | null;
+  readonly notes?: string | null;
+  readonly status?: DailyReportStatus;
 }
 
 export interface CreateObservationInput {
@@ -177,6 +204,27 @@ export interface SiteVisitRecord {
   readonly updatedAt: string;
 }
 
+export interface DailyReportRecord {
+  readonly id: string;
+  readonly tenantId: string;
+  readonly projectId: string;
+  readonly reportDate: string;
+  readonly weather: string | null;
+  readonly temperatureCelsius: string | null;
+  readonly workforceCount: number;
+  readonly equipmentCount: number;
+  readonly worksExecuted: string | null;
+  readonly incidents: string | null;
+  readonly deliveries: string | null;
+  readonly notes: string | null;
+  readonly status: DailyReportStatus;
+  readonly preparedBy: string | null;
+  readonly createdBy: string | null;
+  readonly updatedBy: string | null;
+  readonly createdAt: string;
+  readonly updatedAt: string;
+}
+
 export interface ObservationRecord {
   readonly id: string;
   readonly tenantId: string;
@@ -282,6 +330,15 @@ export interface ListSiteVisitsOptions {
   readonly search?: string;
 }
 
+export interface ListDailyReportsOptions {
+  readonly page: number;
+  readonly pageSize: number;
+  readonly status?: DailyReportStatus;
+  readonly from?: string;
+  readonly to?: string;
+  readonly search?: string;
+}
+
 export interface ListObservationsOptions {
   readonly page: number;
   readonly pageSize: number;
@@ -348,6 +405,31 @@ function mapSiteVisit(row: SiteVisitRow): SiteVisitRecord {
     notes: row.notes,
     status: row.status,
     reportDocumentId: row.reportDocumentId,
+    createdBy: row.createdBy,
+    updatedBy: row.updatedBy,
+    createdAt: row.createdAt.toISOString(),
+    updatedAt: row.updatedAt.toISOString(),
+  };
+}
+
+type DailyReportRow = typeof dailyReports.$inferSelect;
+
+function mapDailyReport(row: DailyReportRow): DailyReportRecord {
+  return {
+    id: row.id,
+    tenantId: row.tenantId,
+    projectId: row.projectId,
+    reportDate: row.reportDate,
+    weather: row.weather,
+    temperatureCelsius: row.temperatureCelsius,
+    workforceCount: row.workforceCount,
+    equipmentCount: row.equipmentCount,
+    worksExecuted: row.worksExecuted,
+    incidents: row.incidents,
+    deliveries: row.deliveries,
+    notes: row.notes,
+    status: row.status,
+    preparedBy: row.preparedBy,
     createdBy: row.createdBy,
     updatedBy: row.updatedBy,
     createdAt: row.createdAt.toISOString(),
@@ -481,6 +563,30 @@ async function loadSiteVisitRow(
     throw new DomainError('SITE_VISIT_NOT_FOUND', 'Site visit not found', 404);
   }
   return visit;
+}
+
+async function loadDailyReportRow(
+  tx: AppTransaction,
+  tenantId: string,
+  projectId: string,
+  reportId: string,
+): Promise<DailyReportRow> {
+  const [report] = await tx
+    .select()
+    .from(dailyReports)
+    .where(
+      and(
+        eq(dailyReports.tenantId, tenantId),
+        eq(dailyReports.projectId, projectId),
+        eq(dailyReports.id, reportId),
+        isNull(dailyReports.deletedAt),
+      ),
+    )
+    .limit(1);
+  if (!report) {
+    throw new DomainError('DAILY_REPORT_NOT_FOUND', 'Daily report not found', 404);
+  }
+  return report;
 }
 
 export async function loadObservationRow(
@@ -859,6 +965,290 @@ export async function updateSiteVisit(
     }
     throw error;
   }
+}
+
+const DAILY_REPORT_TRANSITIONS: Record<DailyReportStatus, readonly DailyReportStatus[]> = {
+  draft: ['submitted'],
+  submitted: ['draft', 'approved'],
+  approved: [],
+};
+
+function assertDailyReportTransition(from: DailyReportStatus, to: DailyReportStatus): void {
+  if (from === to) {
+    return;
+  }
+  if (!DAILY_REPORT_TRANSITIONS[from].includes(to)) {
+    throw new DomainError(
+      'DAILY_REPORT_STATUS_INVALID',
+      `A daily report cannot move from ${from} to ${to}`,
+      409,
+      { from, to },
+    );
+  }
+}
+
+function temperatureValue(value: number | null | undefined): string | null {
+  return value === undefined || value === null ? null : value.toFixed(2);
+}
+
+export async function createDailyReport(
+  db: Database,
+  tenantId: string,
+  userId: string,
+  projectId: string,
+  input: CreateDailyReportInput,
+): Promise<DailyReportRecord> {
+  try {
+    return await db.withTenant(tenantId, userId, async (tx) => {
+      await loadProjectRow(tx, tenantId, projectId);
+      const reportId = newId();
+      await tx.insert(dailyReports).values({
+        id: reportId,
+        tenantId,
+        projectId,
+        reportDate: input.reportDate,
+        weather: input.weather ?? null,
+        temperatureCelsius: temperatureValue(input.temperatureCelsius),
+        workforceCount: input.workforceCount ?? 0,
+        equipmentCount: input.equipmentCount ?? 0,
+        worksExecuted: input.worksExecuted ?? null,
+        incidents: input.incidents ?? null,
+        deliveries: input.deliveries ?? null,
+        notes: input.notes ?? null,
+        status: 'draft',
+        preparedBy: userId,
+        createdBy: userId,
+        updatedBy: userId,
+      });
+
+      await appendAudit(tx, {
+        tenantId,
+        projectId,
+        actorUserId: userId,
+        action: 'daily_report.created',
+        resourceType: 'daily_report',
+        resourceId: reportId,
+        after: {
+          reportDate: input.reportDate,
+          workforceCount: input.workforceCount ?? 0,
+          equipmentCount: input.equipmentCount ?? 0,
+          status: 'draft',
+        },
+      });
+
+      const report = await loadDailyReportRow(tx, tenantId, projectId, reportId);
+      return mapDailyReport(report);
+    });
+  } catch (error) {
+    if (isUniqueViolation(error, 'daily_reports_tenant_project_date_uq')) {
+      throw new DomainError(
+        'DAILY_REPORT_DATE_TAKEN',
+        'A daily report already exists for this date',
+        409,
+      );
+    }
+    throw error;
+  }
+}
+
+export async function listDailyReports(
+  db: Database,
+  tenantId: string,
+  userId: string,
+  projectId: string,
+  options: ListDailyReportsOptions,
+): Promise<PageResult<DailyReportRecord>> {
+  return db.withTenant(tenantId, userId, async (tx) => {
+    await loadProjectRow(tx, tenantId, projectId);
+    const conditions = [
+      eq(dailyReports.tenantId, tenantId),
+      eq(dailyReports.projectId, projectId),
+      isNull(dailyReports.deletedAt),
+    ];
+    if (options.status) {
+      conditions.push(eq(dailyReports.status, options.status));
+    }
+    if (options.from) {
+      conditions.push(sql`${dailyReports.reportDate} >= ${options.from}`);
+    }
+    if (options.to) {
+      conditions.push(sql`${dailyReports.reportDate} <= ${options.to}`);
+    }
+    if (options.search) {
+      const pattern = `%${options.search}%`;
+      const search = or(
+        ilike(dailyReports.weather, pattern),
+        ilike(dailyReports.worksExecuted, pattern),
+        ilike(dailyReports.incidents, pattern),
+        ilike(dailyReports.deliveries, pattern),
+        ilike(dailyReports.notes, pattern),
+      );
+      if (search) {
+        conditions.push(search);
+      }
+    }
+    const where = and(...conditions);
+    const offset = (options.page - 1) * options.pageSize;
+    const [rows, totalRows] = await Promise.all([
+      tx
+        .select()
+        .from(dailyReports)
+        .where(where)
+        .orderBy(desc(dailyReports.reportDate), desc(dailyReports.id))
+        .limit(options.pageSize)
+        .offset(offset),
+      tx
+        .select({ count: sql<number>`count(*)::int` })
+        .from(dailyReports)
+        .where(where),
+    ]);
+    return {
+      items: rows.map(mapDailyReport),
+      page: options.page,
+      pageSize: options.pageSize,
+      total: totalRows[0]?.count ?? 0,
+    };
+  });
+}
+
+export async function getDailyReport(
+  db: Database,
+  tenantId: string,
+  userId: string,
+  projectId: string,
+  reportId: string,
+): Promise<DailyReportRecord> {
+  return db.withTenant(tenantId, userId, async (tx) => {
+    const report = await loadDailyReportRow(tx, tenantId, projectId, reportId);
+    return mapDailyReport(report);
+  });
+}
+
+export async function updateDailyReport(
+  db: Database,
+  tenantId: string,
+  userId: string,
+  projectId: string,
+  reportId: string,
+  input: UpdateDailyReportInput,
+): Promise<DailyReportRecord> {
+  try {
+    return await db.withTenant(tenantId, userId, async (tx) => {
+      const before = await loadDailyReportRow(tx, tenantId, projectId, reportId);
+
+      if (input.status !== undefined) {
+        assertDailyReportTransition(before.status, input.status);
+      }
+      const contentChanged =
+        input.reportDate !== undefined ||
+        input.weather !== undefined ||
+        input.temperatureCelsius !== undefined ||
+        input.workforceCount !== undefined ||
+        input.equipmentCount !== undefined ||
+        input.worksExecuted !== undefined ||
+        input.incidents !== undefined ||
+        input.deliveries !== undefined ||
+        input.notes !== undefined;
+      if (before.status === 'approved' && contentChanged) {
+        throw new DomainError(
+          'DAILY_REPORT_LOCKED',
+          'An approved daily report can no longer be edited',
+          409,
+        );
+      }
+
+      const values: Partial<typeof dailyReports.$inferInsert> = { updatedBy: userId };
+      if (input.reportDate !== undefined) values.reportDate = input.reportDate;
+      if (input.weather !== undefined) values.weather = input.weather;
+      if (input.temperatureCelsius !== undefined) {
+        values.temperatureCelsius = temperatureValue(input.temperatureCelsius);
+      }
+      if (input.workforceCount !== undefined) values.workforceCount = input.workforceCount;
+      if (input.equipmentCount !== undefined) values.equipmentCount = input.equipmentCount;
+      if (input.worksExecuted !== undefined) values.worksExecuted = input.worksExecuted;
+      if (input.incidents !== undefined) values.incidents = input.incidents;
+      if (input.deliveries !== undefined) values.deliveries = input.deliveries;
+      if (input.notes !== undefined) values.notes = input.notes;
+      if (input.status !== undefined) values.status = input.status;
+
+      const [after] = await tx
+        .update(dailyReports)
+        .set(values)
+        .where(
+          and(
+            eq(dailyReports.tenantId, tenantId),
+            eq(dailyReports.projectId, projectId),
+            eq(dailyReports.id, reportId),
+          ),
+        )
+        .returning();
+      if (!after) {
+        throw new DomainError('DAILY_REPORT_NOT_FOUND', 'Daily report not found', 404);
+      }
+
+      await appendAudit(tx, {
+        tenantId,
+        projectId,
+        actorUserId: userId,
+        action: 'daily_report.updated',
+        resourceType: 'daily_report',
+        resourceId: reportId,
+        before: mapDailyReport(before) as unknown as Record<string, unknown>,
+        after: mapDailyReport(after) as unknown as Record<string, unknown>,
+      });
+
+      return mapDailyReport(after);
+    });
+  } catch (error) {
+    if (isUniqueViolation(error, 'daily_reports_tenant_project_date_uq')) {
+      throw new DomainError(
+        'DAILY_REPORT_DATE_TAKEN',
+        'A daily report already exists for this date',
+        409,
+      );
+    }
+    throw error;
+  }
+}
+
+export async function deleteDailyReport(
+  db: Database,
+  tenantId: string,
+  userId: string,
+  projectId: string,
+  reportId: string,
+): Promise<void> {
+  await db.withTenant(tenantId, userId, async (tx) => {
+    const before = await loadDailyReportRow(tx, tenantId, projectId, reportId);
+    if (before.status !== 'draft') {
+      throw new DomainError(
+        'DAILY_REPORT_LOCKED',
+        'Only draft daily reports can be deleted',
+        409,
+      );
+    }
+
+    await tx
+      .update(dailyReports)
+      .set({ deletedAt: new Date(), updatedBy: userId })
+      .where(
+        and(
+          eq(dailyReports.tenantId, tenantId),
+          eq(dailyReports.projectId, projectId),
+          eq(dailyReports.id, reportId),
+        ),
+      );
+
+    await appendAudit(tx, {
+      tenantId,
+      projectId,
+      actorUserId: userId,
+      action: 'daily_report.deleted',
+      resourceType: 'daily_report',
+      resourceId: reportId,
+      before: mapDailyReport(before) as unknown as Record<string, unknown>,
+    });
+  });
 }
 
 export async function createObservation(

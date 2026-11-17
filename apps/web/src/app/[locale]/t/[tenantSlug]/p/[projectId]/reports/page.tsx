@@ -55,6 +55,7 @@ import { KpiCard } from '@/components/p2/kpi';
 import { statusTone } from '@/components/p2/status';
 import { DocumentDetailDialog, DocumentFormDialog } from '@/components/p2/document-dialogs';
 import { ExportMenu } from '@/components/p2/export-menu';
+import { DailyReportsTab } from '@/components/p2/daily-reports-tab';
 
 const PAGE_SIZE = 20;
 
@@ -332,6 +333,9 @@ export default function ReportsPage() {
 
   const canUpload = hasPermission(permissions, 'document:upload');
   const canVisa = hasPermission(permissions, 'document:visa');
+  const canCreateReport = hasPermission(permissions, 'site_visit:create');
+  const canUpdateReport = hasPermission(permissions, 'site_visit:update');
+  const canReadDailyReports = hasPermission(permissions, 'site_visit:read');
 
   if (dashboard.isPending && !dashboard.data) {
     return <ReportsSkeleton />;
@@ -388,6 +392,9 @@ export default function ReportsPage() {
         <TabsList>
           <TabsTrigger value="reports">{t('tabs.reports')}</TabsTrigger>
           <TabsTrigger value="minutes">{t('tabs.minutes')}</TabsTrigger>
+          {canReadDailyReports ? (
+            <TabsTrigger value="daily">{t('tabs.daily')}</TabsTrigger>
+          ) : null}
         </TabsList>
         <TabsContent value="reports">
           <DocumentTypeTab
@@ -406,6 +413,16 @@ export default function ReportsPage() {
             canUpload={canUpload}
             canVisa={canVisa}
           />
+        </TabsContent>
+        <TabsContent value="daily">
+          {canReadDailyReports ? (
+            <DailyReportsTab
+              tenantId={tenant.id}
+              projectId={project.id}
+              canCreate={canCreateReport}
+              canUpdate={canUpdateReport}
+            />
+          ) : null}
         </TabsContent>
       </Tabs>
     </div>

@@ -16,6 +16,7 @@ import type {
   createContractSchema,
   createDecisionSchema,
   createDecisionTaskSchema,
+  createDailyReportSchema,
   createDocumentSchema,
   createDocumentVersionSchema,
   createDocumentVisaSchema,
@@ -61,6 +62,7 @@ import type {
   updateCertificationSchema,
   updateContractSchema,
   updateDecisionSchema,
+  updateDailyReportSchema,
   updateDocumentSchema,
   updateEquipmentSchema,
   updateFloorSchema,
@@ -109,6 +111,7 @@ import type {
   CertificationRecord,
   ContractRecord,
   CreatedApiKeyResponse,
+  DailyReportRecord,
   DecisionRecord,
   DocumentRecord,
   DocumentVersionRecord,
@@ -613,6 +616,60 @@ export function useUpdateSiteVisit(tenantId: string | undefined, projectId: stri
       ),
     onSuccess: async () => {
       await queryClient.invalidateQueries({ queryKey: ['visits', tenantId ?? 'none', projectId] });
+    },
+  });
+}
+
+export function useCreateDailyReport(tenantId: string | undefined, projectId: string) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (input: Input<typeof createDailyReportSchema>) =>
+      apiFetch<{ report: DailyReportRecord }>(
+        `/api/v1/tenants/${tenantId}/projects/${projectId}/daily-reports`,
+        { method: 'POST', body: JSON.stringify(input) },
+      ),
+    onSuccess: async () => {
+      await queryClient.invalidateQueries({
+        queryKey: ['daily-reports', tenantId ?? 'none', projectId],
+      });
+    },
+  });
+}
+
+export function useUpdateDailyReport(tenantId: string | undefined, projectId: string) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({
+      reportId,
+      input,
+    }: {
+      reportId: string;
+      input: Input<typeof updateDailyReportSchema>;
+    }) =>
+      apiFetch<{ report: DailyReportRecord }>(
+        `/api/v1/tenants/${tenantId}/projects/${projectId}/daily-reports/${reportId}`,
+        { method: 'PATCH', body: JSON.stringify(input) },
+      ),
+    onSuccess: async () => {
+      await queryClient.invalidateQueries({
+        queryKey: ['daily-reports', tenantId ?? 'none', projectId],
+      });
+    },
+  });
+}
+
+export function useDeleteDailyReport(tenantId: string | undefined, projectId: string) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (reportId: string) =>
+      apiFetch<void>(
+        `/api/v1/tenants/${tenantId}/projects/${projectId}/daily-reports/${reportId}`,
+        { method: 'DELETE' },
+      ),
+    onSuccess: async () => {
+      await queryClient.invalidateQueries({
+        queryKey: ['daily-reports', tenantId ?? 'none', projectId],
+      });
     },
   });
 }

@@ -1142,7 +1142,8 @@
     "subtitle": "Produisez, révisez et archivez les rapports de chantier et les PV de réunion.",
     "tabs": {
       "reports": "Rapports",
-      "minutes": "Procès-verbaux"
+      "minutes": "Procès-verbaux",
+      "daily": "Rapports journaliers"
     },
     "newReport": "Nouveau rapport",
     "newMinutes": "Nouveau PV",
@@ -1169,6 +1170,63 @@
       "total": "Total documents"
     }
   },
+  "dailyReports": {
+    "title": "Rapports journaliers",
+    "subtitle": "Consignez chaque jour la météo, les effectifs, les engins, les travaux réalisés, les incidents et les livraisons.",
+    "newReport": "Nouveau rapport journalier",
+    "searchPlaceholder": "Rechercher dans les travaux ou notes…",
+    "filterStatus": "Filtrer par statut",
+    "allStatuses": "Tous les statuts",
+    "clearFilters": "Effacer les filtres",
+    "emptyTitle": "Aucun rapport journalier",
+    "emptyBody": "Créez le premier rapport journalier pour documenter l’avancement du chantier.",
+    "noResultsTitle": "Aucun rapport correspondant",
+    "noResultsBody": "Ajustez la recherche ou les filtres.",
+    "createTitle": "Créer un rapport journalier",
+    "editTitle": "Modifier le rapport journalier",
+    "formDescription": "Documentez la météo, les ressources et les travaux réalisés ; le rapport est verrouillé après approbation.",
+    "created": "Rapport journalier créé.",
+    "updated": "Rapport journalier mis à jour.",
+    "deleted": "Rapport journalier supprimé.",
+    "open": "Consulter",
+    "submit": "Soumettre",
+    "approve": "Approuver",
+    "returnToDraft": "Remettre en brouillon",
+    "detailTitle": "Rapport du {date}",
+    "detailDescription": "Détails et statut du rapport journalier.",
+    "deleteTitle": "Supprimer le rapport journalier",
+    "deleteBody": "Le rapport du {date} sera définitivement supprimé. Cette action est irréversible.",
+    "table": {
+      "reportDate": "Date",
+      "weather": "Météo",
+      "workforce": "Effectifs",
+      "equipment": "Engins",
+      "status": "Statut",
+      "updatedAt": "Dernière mise à jour"
+    },
+    "statuses": {
+      "draft": "Brouillon",
+      "submitted": "Soumis",
+      "approved": "Approuvé"
+    },
+    "transitions": {
+      "submitted": "Rapport soumis pour approbation.",
+      "approved": "Rapport journalier approuvé.",
+      "draft": "Rapport remis en brouillon."
+    },
+    "fields": {
+      "reportDate": "Date",
+      "weather": "Météo",
+      "temperatureCelsius": "Température (°C)",
+      "temperatureHint": "Saisissez une température entre -80 et 80.",
+      "workforceCount": "Effectif présent",
+      "equipmentCount": "Engins présents",
+      "worksExecuted": "Travaux réalisés",
+      "incidents": "Incidents",
+      "deliveries": "Livraisons",
+      "notes": "Notes"
+    }
+  },
   "exports": {
     "label": "Exporter",
     "xlsx": "Classeur Excel",
@@ -1188,6 +1246,10 @@
       "AUTH_REQUIRED": "Vous devez vous connecter pour continuer.",
       "MFA_REQUIRED": "La double authentification doit être activée pour continuer.",
       "FORBIDDEN": "Vous n’avez pas le droit d’effectuer cette action.",
+      "DAILY_REPORT_NOT_FOUND": "Rapport journalier introuvable.",
+      "DAILY_REPORT_DATE_TAKEN": "Un rapport journalier existe déjà pour cette date.",
+      "DAILY_REPORT_STATUS_INVALID": "Transition de statut non autorisée.",
+      "DAILY_REPORT_LOCKED": "Un rapport approuvé est verrouillé ; seul un brouillon peut être supprimé.",
       "TENANT_NOT_FOUND": "Entreprise introuvable ou accès non autorisé.",
       "TENANT_SLUG_TAKEN": "Cet identifiant d’entreprise est déjà utilisé.",
       "TENANT_SUSPENDED": "L’entreprise est suspendue. Contactez l’administrateur de la plateforme.",

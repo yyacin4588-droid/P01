@@ -1120,6 +1120,100 @@
         ]
       }
     },
+    "/api/v1/tenants/{tenantId}/projects/{projectId}/daily-reports": {
+      "get": {
+        "operationId": "DailyReportsController_list",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "List daily site reports",
+        "tags": [
+          "daily-reports"
+        ]
+      },
+      "post": {
+        "operationId": "DailyReportsController_create",
+        "parameters": [],
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Create a daily site report",
+        "tags": [
+          "daily-reports"
+        ]
+      }
+    },
+    "/api/v1/tenants/{tenantId}/projects/{projectId}/daily-reports/{reportId}": {
+      "get": {
+        "operationId": "DailyReportsController_get",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Get a daily site report",
+        "tags": [
+          "daily-reports"
+        ]
+      },
+      "patch": {
+        "operationId": "DailyReportsController_update",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Update a daily site report or move it through its workflow",
+        "tags": [
+          "daily-reports"
+        ]
+      },
+      "delete": {
+        "operationId": "DailyReportsController_remove",
+        "parameters": [],
+        "responses": {
+          "204": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Delete a draft daily site report",
+        "tags": [
+          "daily-reports"
+        ]
+      }
+    },
     "/api/v1/tenants/{tenantId}/projects/{projectId}/observations": {
       "get": {
         "operationId": "ObservationsController_list",

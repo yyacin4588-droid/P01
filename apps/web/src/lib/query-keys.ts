@@ -17,6 +17,14 @@ export interface VisitFilters {
   readonly page?: number;
 }
 
+export interface DailyReportFilters {
+  readonly search?: string;
+  readonly status?: string;
+  readonly from?: string;
+  readonly to?: string;
+  readonly page?: number;
+}
+
 export interface ObservationFilters {
   readonly search?: string;
   readonly status?: string;
@@ -245,6 +253,17 @@ export const queryKeys = {
       projectId,
       filters.search ?? '',
       filters.status ?? '',
+      filters.page ?? 1,
+    ] as const,
+  dailyReports: (tenantId: string, projectId: string, filters: DailyReportFilters = {}) =>
+    [
+      'daily-reports',
+      tenantId,
+      projectId,
+      filters.search ?? '',
+      filters.status ?? '',
+      filters.from ?? '',
+      filters.to ?? '',
       filters.page ?? 1,
     ] as const,
   observations: (tenantId: string, projectId: string, filters: ObservationFilters = {}) =>

@@ -1,4 +1,5 @@
 import {
+  DAILY_REPORT_STATUSES,
   OBSERVATION_SEVERITIES,
   OBSERVATION_STATUSES,
   QUALITY_CHECK_RESULTS,
@@ -109,6 +110,75 @@ export const siteVisitIdParamSchema = z.object({
 });
 
 export type SiteVisitIdParam = z.infer<typeof siteVisitIdParamSchema>;
+
+const reportDateSchema = z
+  .string()
+  .trim()
+  .regex(/^\d{4}-\d{2}-\d{2}$/, 'Date must use YYYY-MM-DD')
+  .refine((value) => {
+    const [year, month, day] = value.split('-').map(Number);
+    const parsed = new Date(Date.UTC(year!, month! - 1, day));
+    return (
+      parsed.getUTCFullYear() === year &&
+      parsed.getUTCMonth() === month! - 1 &&
+      parsed.getUTCDate() === day
+    );
+  }, 'Invalid calendar date');
+
+const countSchema = z.number().int().min(0).max(100_000);
+
+export const createDailyReportSchema = z
+  .object({
+    reportDate: reportDateSchema,
+    weather: optionalText(120),
+    temperatureCelsius: z.number().min(-80).max(80).nullable().optional(),
+    workforceCount: countSchema.default(0),
+    equipmentCount: countSchema.default(0),
+    worksExecuted: optionalText(20_000),
+    incidents: optionalText(20_000),
+    deliveries: optionalText(20_000),
+    notes: optionalText(20_000),
+  })
+  .strict();
+
+export type CreateDailyReportInput = z.infer<typeof createDailyReportSchema>;
+
+export const updateDailyReportSchema = z
+  .object({
+    reportDate: reportDateSchema.optional(),
+    weather: optionalText(120),
+    temperatureCelsius: z.number().min(-80).max(80).nullable().optional(),
+    workforceCount: countSchema.optional(),
+    equipmentCount: countSchema.optional(),
+    worksExecuted: optionalText(20_000),
+    incidents: optionalText(20_000),
+    deliveries: optionalText(20_000),
+    notes: optionalText(20_000),
+    status: z.enum(DAILY_REPORT_STATUSES).optional(),
+  })
+  .strict()
+  .refine((value) => Object.keys(value).length > 0, 'At least one field must be provided');
+
+export type UpdateDailyReportInput = z.infer<typeof updateDailyReportSchema>;
+
+export const listDailyReportsQuerySchema = paginationSchema
+  .extend({
+    status: z.enum(DAILY_REPORT_STATUSES).optional(),
+    from: reportDateSchema.optional(),
+    to: reportDateSchema.optional(),
+    search: z.string().trim().min(1).max(120).optional(),
+  })
+  .strict();
+
+export type ListDailyReportsQuery = z.infer<typeof listDailyReportsQuerySchema>;
+
+export const dailyReportIdParamSchema = z.object({
+  tenantId: uuidSchema,
+  projectId: uuidSchema,
+  reportId: uuidSchema,
+});
+
+export type DailyReportIdParam = z.infer<typeof dailyReportIdParamSchema>;
 
 const hierarchyFields = {
   buildingId: uuidSchema.nullable().optional(),

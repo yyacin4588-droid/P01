@@ -1142,7 +1142,8 @@
     "subtitle": "إنتاج تقارير الأشغال ومحاضر الاجتماعات ومراجعتها وأرشفتها.",
     "tabs": {
       "reports": "التقارير",
-      "minutes": "المحاضر"
+      "minutes": "المحاضر",
+      "daily": "التقارير اليومية"
     },
     "newReport": "تقرير جديد",
     "newMinutes": "محضر جديد",
@@ -1169,6 +1170,63 @@
       "total": "إجمالي الوثائق"
     }
   },
+  "dailyReports": {
+    "title": "التقارير اليومية",
+    "subtitle": "سجّل يوميًا الطقس وعدد العمال والمعدات والأشغال المنفذة والحوادث والتوريدات.",
+    "newReport": "تقرير يومي جديد",
+    "searchPlaceholder": "بحث في الأشغال أو الملاحظات…",
+    "filterStatus": "تصفية حسب الحالة",
+    "allStatuses": "كل الحالات",
+    "clearFilters": "مسح التصفية",
+    "emptyTitle": "لا تقارير يومية بعد",
+    "emptyBody": "سجّل أول تقرير يومي لتوثيق سير الأشغال في الموقع.",
+    "noResultsTitle": "لا نتائج مطابقة",
+    "noResultsBody": "عدّل البحث أو التصفية.",
+    "createTitle": "إنشاء تقرير يومي",
+    "editTitle": "تعديل التقرير اليومي",
+    "formDescription": "وثّق الطقس والموارد والأشغال المنفذة؛ يُقفل التقرير بعد اعتماده.",
+    "created": "تم إنشاء التقرير اليومي.",
+    "updated": "تم تحديث التقرير اليومي.",
+    "deleted": "تم حذف التقرير اليومي.",
+    "open": "عرض",
+    "submit": "إرسال للاعتماد",
+    "approve": "اعتماد",
+    "returnToDraft": "إرجاع إلى المسودة",
+    "detailTitle": "تقرير {date}",
+    "detailDescription": "تفاصيل التقرير اليومي وحالته.",
+    "deleteTitle": "حذف التقرير اليومي",
+    "deleteBody": "سيُحذف تقرير {date} نهائيًا. لا يمكن التراجع عن هذا الإجراء.",
+    "table": {
+      "reportDate": "التاريخ",
+      "weather": "الطقس",
+      "workforce": "العمال",
+      "equipment": "المعدات",
+      "status": "الحالة",
+      "updatedAt": "آخر تحديث"
+    },
+    "statuses": {
+      "draft": "مسودة",
+      "submitted": "مُرسل",
+      "approved": "معتمد"
+    },
+    "transitions": {
+      "submitted": "تم إرسال التقرير للاعتماد.",
+      "approved": "تم اعتماد التقرير اليومي.",
+      "draft": "أُعيد التقرير إلى المسودة."
+    },
+    "fields": {
+      "reportDate": "التاريخ",
+      "weather": "الطقس",
+      "temperatureCelsius": "الحرارة (°C)",
+      "temperatureHint": "أدخل حرارة بين -80 و80.",
+      "workforceCount": "عدد العمال",
+      "equipmentCount": "عدد المعدات",
+      "worksExecuted": "الأشغال المنفذة",
+      "incidents": "الحوادث",
+      "deliveries": "التوريدات",
+      "notes": "ملاحظات"
+    }
+  },
   "exports": {
     "label": "تصدير",
     "xlsx": "مصنف Excel",
@@ -1188,6 +1246,10 @@
       "AUTH_REQUIRED": "يجب تسجيل الدخول للمتابعة.",
       "MFA_REQUIRED": "يجب تفعيل التحقق بخطوتين للمتابعة.",
       "FORBIDDEN": "لا تملك صلاحية تنفيذ هذا الإجراء.",
+      "DAILY_REPORT_NOT_FOUND": "التقرير اليومي غير موجود.",
+      "DAILY_REPORT_DATE_TAKEN": "يوجد تقرير يومي مسجل بهذا التاريخ.",
+      "DAILY_REPORT_STATUS_INVALID": "انتقال الحالة غير مسموح.",
+      "DAILY_REPORT_LOCKED": "التقرير المعتمد مقفل، ولا يمكن حذف سوى المسودات.",
       "TENANT_NOT_FOUND": "الشركة غير موجودة أو لا تملك صلاحية الوصول إليها.",
       "TENANT_SLUG_TAKEN": "رمز الشركة مستخدم بالفعل.",
       "TENANT_SUSPENDED": "الشركة موقوفة. تواصل مع مسؤول المنصة.",

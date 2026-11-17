@@ -15,6 +15,7 @@ import type {
   ContractStatus,
   ContractType,
   CorrespondenceDirection,
+  DailyReportStatus,
   DecisionStatus,
   DependencyType,
   DocumentConfidentiality,
@@ -392,6 +393,27 @@ export interface SiteVisitRecord {
   readonly notes: string | null;
   readonly status: VisitStatus;
   readonly reportDocumentId: string | null;
+  readonly createdBy: string | null;
+  readonly updatedBy: string | null;
+  readonly createdAt: string;
+  readonly updatedAt: string;
+}
+
+export interface DailyReportRecord {
+  readonly id: string;
+  readonly tenantId: string;
+  readonly projectId: string;
+  readonly reportDate: string;
+  readonly weather: string | null;
+  readonly temperatureCelsius: string | null;
+  readonly workforceCount: number;
+  readonly equipmentCount: number;
+  readonly worksExecuted: string | null;
+  readonly incidents: string | null;
+  readonly deliveries: string | null;
+  readonly notes: string | null;
+  readonly status: DailyReportStatus;
+  readonly preparedBy: string | null;
   readonly createdBy: string | null;
   readonly updatedBy: string | null;
   readonly createdAt: string;
