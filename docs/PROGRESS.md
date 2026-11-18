@@ -522,6 +522,11 @@ Lighthouse a11y ✅ 100 (sign-in) / 100 (projects)
 2. ✅ خطوط عربية في الصورة: `fonts-noto-core` (Noto Sans/Naskh Arabic) و`fonts-noto-color-emoji` و`fonts-liberation`، مع إضافة `'Noto Sans Arabic'` إلى احتياطي خطوط قوالب DOE/الأرشيف لتظهر العربية بلا مربعات.
 3. ✅ Playwright 1.65 يعطّل صندوق Chromium افتراضيًا ويضيف `--disable-dev-shm-usage`، لذا لا حاجة لخيارات إضافية في `PdfRenderer`؛ يبقى التحقق النهائي معلّقًا على بناء الصورة في CI (لا Docker محليًا).
 
+## ما أُنجز بعد P6 — إزالة تحذير سكربت السمة (2026-11-18)
+
+1. ✅ نُقل `ThemeScript` إلى `<head>` وأصبح يُحقن عبر `useServerInsertedHTML` من مكوّن عميل، فلا يُنشئ React عنصر `<script>` أثناء التنقلات من جهة العميل ولا يظهر تحذير «Encountered a script tag» في التطوير.
+2. ✅ التحقق: الصفحة العامة تُصدر السكربت داخل `<head>`، وتفضيل `dark` يُطبَّق قبل الرسم، ووحدة التحكم خالية من التحذيرات (فحص Playwright مباشر).
+
 ## ما تبقى لإغلاق P6
 
 1. ✅ ريكولمان وDOE وحزمة أرشفة نهاية المشروع (ZIP بفهرس) — منفذة ومختبرة (8 اختبارات).

@@ -68,6 +68,9 @@ export default async function LocaleLayout({
       className={`${inter.variable} ${plexArabic.variable}`}
       suppressHydrationWarning
     >
+      <head>
+        <ThemeScript nonce={nonce} />
+      </head>
       <body>
         <a
           href="#main-content"
@@ -75,7 +78,6 @@ export default async function LocaleLayout({
         >
           {t('skipToContent')}
         </a>
-        <ThemeScript nonce={nonce} />
         <NextIntlClientProvider messages={messages}>
           <Providers direction={direction}>{children}</Providers>
         </NextIntlClientProvider>
