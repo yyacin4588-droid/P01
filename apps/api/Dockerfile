@@ -26,6 +26,9 @@ RUN pnpm build:packages && pnpm --filter @p01/api build
 
 FROM base AS runtime
 ENV NODE_ENV=production
+# Keep the Playwright browser outside the application tree so the unprivileged
+# runtime user can execute it without owning the dependency directory.
+ENV PLAYWRIGHT_BROWSERS_PATH=/ms-playwright
 COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
 COPY apps/api/package.json apps/api/package.json
 COPY packages/ai/package.json packages/ai/package.json
@@ -34,6 +37,14 @@ COPY packages/db/package.json packages/db/package.json
 COPY packages/schemas/package.json packages/schemas/package.json
 COPY packages/shared/package.json packages/shared/package.json
 RUN pnpm install --prod --frozen-lockfile --filter @p01/api...
+# PDF exports, DOE and project archives are rendered by Chromium, so the
+# runtime image must ship the matching browser build plus Arabic fonts
+# (Noto Sans/Naskh Arabic) for ar/fr/en documents.
+RUN pnpm --filter @p01/api exec playwright install --with-deps chromium \
+ && apt-get update \
+ && apt-get install -y --no-install-recommends fonts-noto-core fonts-noto-color-emoji fonts-liberation \
+ && rm -rf /var/lib/apt/lists/* /root/.cache \
+ && chmod -R a+rX /ms-playwright
 COPY --from=build /app/apps/api/dist apps/api/dist
 COPY --from=build /app/packages/ai/dist packages/ai/dist
 COPY --from=build /app/packages/bim/dist packages/bim/dist

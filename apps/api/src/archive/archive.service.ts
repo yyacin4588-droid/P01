@@ -227,7 +227,7 @@ function buildDoeHtml(
 <style>
   :root { color-scheme: light; }
   * { box-sizing: border-box; }
-  body { margin: 0; padding: 0; font-family: 'Segoe UI', 'IBM Plex Sans Arabic', Arial, sans-serif; color: #0f172a; font-size: 11px; line-height: 1.5; }
+  body { margin: 0; padding: 0; font-family: 'Segoe UI', 'IBM Plex Sans Arabic', 'Noto Sans Arabic', Arial, sans-serif; color: #0f172a; font-size: 11px; line-height: 1.5; }
   h1 { font-size: 22px; margin: 0 0 4px; }
   h2 { font-size: 14px; margin: 22px 0 8px; padding-bottom: 4px; border-bottom: 1px solid #cbd5e1; }
   .muted { color: #64748b; }
@@ -361,7 +361,7 @@ function buildArchiveIndexHtml(
 <title>${escapeHtml(labels.archiveTitle)} — ${escapeHtml(project.code)}</title>
 <style>
   * { box-sizing: border-box; }
-  body { margin: 0; padding: 32px; font-family: 'Segoe UI', 'IBM Plex Sans Arabic', Arial, sans-serif; color: #0f172a; background: #f8fafc; font-size: 14px; line-height: 1.55; }
+  body { margin: 0; padding: 32px; font-family: 'Segoe UI', 'IBM Plex Sans Arabic', 'Noto Sans Arabic', Arial, sans-serif; color: #0f172a; background: #f8fafc; font-size: 14px; line-height: 1.55; }
   main { max-width: 1100px; margin: 0 auto; background: #fff; border: 1px solid #e2e8f0; border-radius: 10px; padding: 28px; }
   h1 { font-size: 24px; margin: 0 0 4px; }
   h2 { font-size: 16px; margin: 26px 0 10px; padding-bottom: 5px; border-bottom: 1px solid #cbd5e1; }

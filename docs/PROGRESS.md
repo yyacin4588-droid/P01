@@ -516,6 +516,12 @@ Lighthouse a11y ✅ 100 (sign-in) / 100 (projects)
 6. ✅ الاختبارات: 3 اختبارات تكامل API (تحديث قسم field بعد نشاط تخطيط، تحديث G01 بعد تعديل مشروع، عزل مستأجر/مشروع/زائر) + 4 اختبارات وحدة لخريطة الأقسام.
 7. ✅ التحقق الكامل: `pnpm lint && pnpm typecheck && pnpm test && pnpm build` بعد إضافة البث.
 
+## ما أُنجز بعد P6 — جاهزية عرض PDF في صورة الإنتاج (2026-11-18)
+
+1. ✅ صورة API تُثبّت الآن Chromium المطابق لـPlaywright 1.65 عبر `playwright install --with-deps chromium` مع `PLAYWRIGHT_BROWSERS_PATH=/ms-playwright` وصلاحيات قراءة/تنفيذ للمستخدم غير الجذري `node`.
+2. ✅ خطوط عربية في الصورة: `fonts-noto-core` (Noto Sans/Naskh Arabic) و`fonts-noto-color-emoji` و`fonts-liberation`، مع إضافة `'Noto Sans Arabic'` إلى احتياطي خطوط قوالب DOE/الأرشيف لتظهر العربية بلا مربعات.
+3. ✅ Playwright 1.65 يعطّل صندوق Chromium افتراضيًا ويضيف `--disable-dev-shm-usage`، لذا لا حاجة لخيارات إضافية في `PdfRenderer`؛ يبقى التحقق النهائي معلّقًا على بناء الصورة في CI (لا Docker محليًا).
+
 ## ما تبقى لإغلاق P6
 
 1. ✅ ريكولمان وDOE وحزمة أرشفة نهاية المشروع (ZIP بفهرس) — منفذة ومختبرة (8 اختبارات).
