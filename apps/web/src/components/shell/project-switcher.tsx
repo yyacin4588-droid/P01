@@ -36,7 +36,7 @@ export function ProjectSwitcher() {
           variant="ghost"
           size="sm"
           className="hidden max-w-52 gap-1.5 md:inline-flex"
-          aria-label={t('switchProject')}
+          aria-label={`${t('switchProject')}: ${current?.name ?? t('projects')}`}
         >
           <FolderKanban aria-hidden="true" className="text-muted-foreground" />
           <span className="truncate">{current?.name ?? t('projects')}</span>

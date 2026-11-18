@@ -27,7 +27,7 @@ export function WorkspaceSwitcher() {
           variant="ghost"
           size="sm"
           className="max-w-44 gap-1.5"
-          aria-label={t('switchTenant')}
+          aria-label={`${t('switchTenant')}: ${tenant.name}`}
         >
           <Building2 aria-hidden="true" className="text-muted-foreground" />
           <span className="truncate">{tenant.name}</span>

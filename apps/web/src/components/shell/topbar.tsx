@@ -43,7 +43,6 @@ export function Topbar({
           size="sm"
           className="hidden w-52 justify-start gap-2 text-muted-foreground lg:inline-flex xl:w-64"
           onClick={onOpenSearch}
-          aria-label={t('searchLabel')}
         >
           <Search aria-hidden="true" />
           <span className="flex-1 truncate text-start">{t('searchPlaceholder')}</span>
