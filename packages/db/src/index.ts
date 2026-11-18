@@ -7,6 +7,7 @@ export * from './services/bim';
 export * from './services/collaboration';
 export * from './services/context';
 export * from './services/dashboard';
+export * from './services/dashboard-stream';
 export * from './services/departments';
 export * from './services/documents';
 export * from './services/exports';

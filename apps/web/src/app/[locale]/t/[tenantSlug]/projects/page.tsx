@@ -59,6 +59,7 @@ import { hasPermission } from '@/lib/permissions';
 import { projectStatusVariant } from '@/lib/project-status';
 import { useGeneralDashboard, useProjects } from '@/lib/queries';
 import { queryKeys } from '@/lib/query-keys';
+import { useDashboardStream } from '@/lib/dashboard-stream';
 import { tenantPath } from '@/lib/nav';
 import { PROJECT_STATUSES } from '@p01/shared';
 import type { Project } from '@/lib/types';
@@ -102,6 +103,7 @@ function ProjectsContent() {
     page,
   });
   const general = useGeneralDashboard(tenant.id);
+  useDashboardStream({ tenantId: tenant.id, enabled: hasPermission(permissions, 'project:read') });
 
   useEffect(() => {
     setPage(1);

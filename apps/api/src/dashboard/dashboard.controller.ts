@@ -1,6 +1,15 @@
-import { Controller, Get, Inject, Param, UseGuards } from '@nestjs/common';
+import {
+  Controller,
+  Get,
+  Inject,
+  Param,
+  Sse,
+  UseGuards,
+  type MessageEvent,
+} from '@nestjs/common';
 import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
 import {
+  assertDashboardProjectAccess,
   getBimDashboard,
   getDocumentDashboard,
   getFieldDashboard,
@@ -10,11 +19,13 @@ import {
   getTechnicalDashboard,
 } from '@p01/db';
 import { documentIdParamSchema, type DocumentIdParam } from '@p01/schemas';
+import type { Observable } from 'rxjs';
 import { CurrentUser, RequirePermission, type AuthUser } from '../auth/decorators.js';
 import { SessionGuard } from '../auth/session.guard.js';
 import { TenantAccessGuard } from '../auth/tenant-access.guard.js';
 import { ZodValidationPipe } from '../common/zod-validation.pipe.js';
 import { DatabaseService } from '../core/database.service.js';
+import { dashboardStream } from './dashboard-stream.js';
 
 const projectParamsSchema = documentIdParamSchema.pick({ tenantId: true, projectId: true });
 
@@ -24,6 +35,23 @@ const projectParamsSchema = documentIdParamSchema.pick({ tenantId: true, project
 @UseGuards(SessionGuard, TenantAccessGuard)
 export class DashboardController {
   constructor(@Inject(DatabaseService) private readonly db: DatabaseService) {}
+
+  @Sse('stream')
+  @RequirePermission('project:read')
+  @ApiOperation({ summary: 'Stream G04/G07/G08 dashboard changes as SSE' })
+  async stream(
+    @CurrentUser() user: AuthUser,
+    @Param(new ZodValidationPipe(projectParamsSchema))
+    params: Pick<DocumentIdParam, 'tenantId' | 'projectId'>,
+  ): Promise<Observable<MessageEvent>> {
+    await assertDashboardProjectAccess(this.db, params.tenantId, user.id, params.projectId);
+    return dashboardStream(this.db, {
+      tenantId: params.tenantId,
+      userId: user.id,
+      scope: 'project',
+      projectId: params.projectId,
+    });
+  }
 
   @Get('quality')
   @RequirePermission('quality_check:read')

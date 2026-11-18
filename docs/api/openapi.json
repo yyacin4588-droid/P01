@@ -1848,6 +1848,26 @@
         ]
       }
     },
+    "/api/v1/tenants/{tenantId}/projects/{projectId}/dashboard/stream": {
+      "get": {
+        "operationId": "DashboardController_stream",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Stream G04/G07/G08 dashboard changes as SSE",
+        "tags": [
+          "dashboards"
+        ]
+      }
+    },
     "/api/v1/tenants/{tenantId}/projects/{projectId}/dashboard/quality": {
       "get": {
         "operationId": "DashboardController_quality",
@@ -2003,6 +2023,26 @@
           }
         ],
         "summary": "G01 general management dashboard indicators",
+        "tags": [
+          "dashboards"
+        ]
+      }
+    },
+    "/api/v1/tenants/{tenantId}/dashboard/stream": {
+      "get": {
+        "operationId": "GeneralDashboardController_stream",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Stream G01 dashboard changes as SSE",
         "tags": [
           "dashboards"
         ]

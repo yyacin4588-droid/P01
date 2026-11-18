@@ -31,6 +31,7 @@ import {
   buttonVariants,
 } from '@p01/ui';
 import { Link } from '@/i18n/navigation';
+import { useDashboardStream } from '@/lib/dashboard-stream';
 import { formatCurrency, formatDate, formatNumber } from '@/lib/format';
 import { hasPermission } from '@/lib/permissions';
 import { projectStatusVariant } from '@/lib/project-status';
@@ -59,6 +60,7 @@ export default function ProjectDashboardPage() {
   const fieldDashboard = useFieldDashboard(tenant.id, project.id, canField);
   const financeDashboard = useFinanceDashboard(tenant.id, project.id, canFinance);
   const resourcesDashboard = useResourcesDashboard(tenant.id, project.id, canResources);
+  useDashboardStream({ tenantId: tenant.id, projectId: project.id });
 
   const base = `/t/${tenant.slug}/p/${project.id}`;
 
