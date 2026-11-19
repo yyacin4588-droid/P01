@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Text, View } from 'react-native';
+import { View } from 'react-native';
+import { Text } from '../src/components/text';
 import { useRouter } from 'expo-router';
 import { ApiError } from '../src/api/http';
 import type { Membership, Project } from '../src/api/types';
@@ -166,17 +167,11 @@ export default function ProjectsRoute() {
             </Card>
           )}
 
-          <SearchBar
-            value={search}
-            onChangeText={setSearch}
-            placeholder={t('projects.search')}
-          />
+          <SearchBar value={search} onChangeText={setSearch} placeholder={t('projects.search')} />
 
           <SectionTitle
             title={t('projects.title')}
-            action={
-              <Badge label={`${filtered.length}`} tone="primary" />
-            }
+            action={<Badge label={`${filtered.length}`} tone="primary" />}
           />
 
           {loading ? (
@@ -184,7 +179,11 @@ export default function ProjectsRoute() {
           ) : error ? (
             <ErrorState message={error} />
           ) : filtered.length === 0 ? (
-            <EmptyState icon="folder-open" title={t('projects.emptyTitle')} body={t('projects.emptyBody')} />
+            <EmptyState
+              icon="folder-open"
+              title={t('projects.emptyTitle')}
+              body={t('projects.emptyBody')}
+            />
           ) : (
             <View>
               {filtered.map((project) => (

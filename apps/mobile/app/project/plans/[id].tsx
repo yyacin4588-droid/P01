@@ -1,15 +1,8 @@
 import { useLocalSearchParams } from 'expo-router';
 import * as Sharing from 'expo-sharing';
 import { useCallback, useEffect, useState } from 'react';
-import {
-  Image,
-  Linking,
-  Platform,
-  ScrollView,
-  StyleSheet,
-  Text,
-  View,
-} from 'react-native';
+import { Image, Linking, Platform, ScrollView, StyleSheet, View } from 'react-native';
+import { Text } from '../../../src/components/text';
 import { useAuth } from '../../../src/auth/context';
 import { usePermissions } from '../../../src/auth/permissions';
 import {
@@ -183,11 +176,7 @@ function PlanDetail({ id }: { readonly id: string }) {
 
   return (
     <Screen>
-      <AppHeader
-        title={title}
-        subtitle={text(record.data.code) || t('plans.title')}
-        back
-      />
+      <AppHeader title={title} subtitle={text(record.data.code) || t('plans.title')} back />
 
       {error ? (
         <View

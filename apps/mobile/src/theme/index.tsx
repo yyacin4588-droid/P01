@@ -1,5 +1,6 @@
 import { createContext, useCallback, useContext, useMemo, useState, type ReactNode } from 'react';
 import { useColorScheme } from 'react-native';
+import { fontFamilies, type FontFamilies } from './fonts';
 
 export type ThemeMode = 'light' | 'dark' | 'system';
 export type ColorScheme = 'light' | 'dark';
@@ -114,6 +115,7 @@ export interface Theme {
   readonly scheme: ColorScheme;
   readonly mode: ThemeMode;
   readonly colors: ThemeColors;
+  readonly fonts: FontFamilies;
   readonly spacing: typeof spacing;
   readonly radii: typeof radii;
   readonly typography: typeof typography;
@@ -144,13 +146,15 @@ export function ThemeProvider({
     [onModeChange],
   );
 
-  const scheme: ColorScheme = mode === 'system' ? (systemScheme === 'dark' ? 'dark' : 'light') : mode;
+  const scheme: ColorScheme =
+    mode === 'system' ? (systemScheme === 'dark' ? 'dark' : 'light') : mode;
 
   const value = useMemo<Theme>(
     () => ({
       scheme,
       mode,
       colors: scheme === 'dark' ? darkColors : lightColors,
+      fonts: fontFamilies,
       spacing,
       radii,
       typography,
@@ -171,3 +175,4 @@ export function useTheme(): Theme {
 }
 
 export { darkColors, lightColors };
+export { fontFamilies, fontFamilyForWeight, type FontFamilies } from './fonts';

@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react';
-import { ScrollView, StyleSheet, Text, View } from 'react-native';
+import { ScrollView, StyleSheet, View } from 'react-native';
+import { Text } from '../../src/components/text';
 import { usePermissions } from '../../src/auth/permissions';
 import {
   AppHeader,
@@ -52,9 +53,14 @@ function progressOf(value: unknown): number {
   return 0;
 }
 
-function nameMap(records: readonly { readonly id: string; readonly data: Readonly<Record<string, unknown>> }[]): ReadonlyMap<string, string> {
+function nameMap(
+  records: readonly { readonly id: string; readonly data: Readonly<Record<string, unknown>> }[],
+): ReadonlyMap<string, string> {
   return new Map(
-    records.map((record) => [record.id, text(record.data.name) || text(record.data.code) || record.id]),
+    records.map((record) => [
+      record.id,
+      text(record.data.name) || text(record.data.code) || record.id,
+    ]),
   );
 }
 
@@ -87,7 +93,9 @@ export default function PlanningRoute() {
       })
       .sort((left, right) => {
         const byDate = text(left.data.startDate).localeCompare(text(right.data.startDate));
-        return byDate !== 0 ? byDate : text(left.data.name).localeCompare(text(right.data.name), locale);
+        return byDate !== 0
+          ? byDate
+          : text(left.data.name).localeCompare(text(right.data.name), locale);
       });
   }, [activities.records, locale, search, status]);
 
@@ -98,7 +106,10 @@ export default function PlanningRoute() {
     const average =
       rows.length === 0
         ? 0
-        : Math.round(rows.reduce((total, record) => total + progressOf(record.data.progress), 0) / rows.length);
+        : Math.round(
+            rows.reduce((total, record) => total + progressOf(record.data.progress), 0) /
+              rows.length,
+          );
     return { total: rows.length, completed, delayed, average };
   }, [activities.records]);
 
@@ -116,9 +127,21 @@ export default function PlanningRoute() {
       <AppHeader title={t('planning.title')} subtitle={t('planning.subtitle')} back />
 
       <View style={{ flexDirection: 'row', gap: 8, marginBottom: 12 }}>
-        <SummaryTile label={t('planning.progress')} value={`${summary.average}%`} tone={colors.primary} />
-        <SummaryTile label={t('planning.status.completed')} value={String(summary.completed)} tone={colors.success} />
-        <SummaryTile label={t('planning.overdue')} value={String(summary.delayed)} tone={colors.danger} />
+        <SummaryTile
+          label={t('planning.progress')}
+          value={`${summary.average}%`}
+          tone={colors.primary}
+        />
+        <SummaryTile
+          label={t('planning.status.completed')}
+          value={String(summary.completed)}
+          tone={colors.success}
+        />
+        <SummaryTile
+          label={t('planning.overdue')}
+          value={String(summary.delayed)}
+          tone={colors.danger}
+        />
       </View>
 
       <SearchBar value={search} onChangeText={setSearch} placeholder={t('common.search')} />
@@ -128,7 +151,11 @@ export default function PlanningRoute() {
         showsHorizontalScrollIndicator={false}
         contentContainerStyle={styles.chips}
       >
-        <Chip label={t('entity.allStatuses')} selected={status === ''} onPress={() => setStatus('')} />
+        <Chip
+          label={t('entity.allStatuses')}
+          selected={status === ''}
+          onPress={() => setStatus('')}
+        />
         {STATUS_OPTIONS.map((key) => {
           const value = Object.entries(STATUS_KEYS).find(([, label]) => label === key)?.[0] ?? key;
           return (
@@ -148,7 +175,11 @@ export default function PlanningRoute() {
         <EmptyState
           icon="timeline"
           title={t('planning.empty')}
-          body={search.length > 0 || status.length > 0 ? t('common.noResults') : t('planning.offlineNote')}
+          body={
+            search.length > 0 || status.length > 0
+              ? t('common.noResults')
+              : t('planning.offlineNote')
+          }
         />
       ) : (
         <>
@@ -186,7 +217,10 @@ export default function PlanningRoute() {
                         <Badge label={t(statusKey)} tone={statusTone(statusValue)} />
                       ) : null}
                       {milestone ? <Badge label={t('planning.milestone')} tone="info" /> : null}
-                      <Badge label={`${progress}%`} tone={progress >= 100 ? 'success' : 'neutral'} />
+                      <Badge
+                        label={`${progress}%`}
+                        tone={progress >= 100 ? 'success' : 'neutral'}
+                      />
                     </View>
                     <View
                       style={{

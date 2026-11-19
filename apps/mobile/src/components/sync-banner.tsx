@@ -1,5 +1,6 @@
 import { MaterialIcons } from '@expo/vector-icons';
-import { Pressable, Text, View } from 'react-native';
+import { Pressable, View } from 'react-native';
+import { Text } from './text';
 import { useI18n } from '../i18n';
 import { formatDateTime } from '../lib/format';
 import { useSync } from '../sync/context';
@@ -11,7 +12,11 @@ export function SyncBanner() {
   const { online, syncing, pendingCount, lastError, lastSyncAt, syncNow } = useSync();
   const offline = !online || lastError === 'NETWORK';
   const tone = offline ? colors.warning : pendingCount > 0 ? colors.info : colors.success;
-  const background = offline ? colors.warningMuted : pendingCount > 0 ? colors.infoMuted : colors.successMuted;
+  const background = offline
+    ? colors.warningMuted
+    : pendingCount > 0
+      ? colors.infoMuted
+      : colors.successMuted;
   const message = syncing
     ? t('common.syncing')
     : offline
@@ -40,7 +45,15 @@ export function SyncBanner() {
       })}
     >
       <MaterialIcons
-        name={syncing ? 'sync' : offline ? 'cloud-off' : pendingCount > 0 ? 'cloud-upload' : 'cloud-done'}
+        name={
+          syncing
+            ? 'sync'
+            : offline
+              ? 'cloud-off'
+              : pendingCount > 0
+                ? 'cloud-upload'
+                : 'cloud-done'
+        }
         size={20}
         color={tone}
       />
@@ -72,7 +85,11 @@ export function SyncStatusPill() {
         ? String(pendingCount)
         : t('common.synced');
   const tone = offline ? colors.warning : pendingCount > 0 ? colors.info : colors.success;
-  const background = offline ? colors.warningMuted : pendingCount > 0 ? colors.infoMuted : colors.successMuted;
+  const background = offline
+    ? colors.warningMuted
+    : pendingCount > 0
+      ? colors.infoMuted
+      : colors.successMuted;
   return (
     <View
       style={{
@@ -86,7 +103,15 @@ export function SyncStatusPill() {
       }}
     >
       <MaterialIcons
-        name={offline ? 'cloud-off' : syncing ? 'sync' : pendingCount > 0 ? 'cloud-upload' : 'cloud-done'}
+        name={
+          offline
+            ? 'cloud-off'
+            : syncing
+              ? 'sync'
+              : pendingCount > 0
+                ? 'cloud-upload'
+                : 'cloud-done'
+        }
         size={14}
         color={tone}
       />

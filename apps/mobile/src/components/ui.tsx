@@ -12,14 +12,13 @@ import {
   Pressable,
   ScrollView,
   StyleSheet,
-  Text,
-  TextInput,
   View,
   type KeyboardTypeOptions,
   type StyleProp,
   type TextStyle,
   type ViewStyle,
 } from 'react-native';
+import { Text, TextInput } from './text';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useI18n } from '../i18n';
 import { useTheme, type ColorScheme } from '../theme';
@@ -70,11 +69,20 @@ export interface ScreenProps {
   readonly contentStyle?: StyleProp<ViewStyle>;
 }
 
-export function Screen({ children, scroll = true, padded = true, style, contentStyle }: ScreenProps) {
+export function Screen({
+  children,
+  scroll = true,
+  padded = true,
+  style,
+  contentStyle,
+}: ScreenProps) {
   const { colors } = useTheme();
   const padding = padded ? { padding: 16 } : undefined;
   return (
-    <SafeAreaView style={[{ flex: 1, backgroundColor: colors.background }, style]} edges={['top', 'bottom']}>
+    <SafeAreaView
+      style={[{ flex: 1, backgroundColor: colors.background }, style]}
+      edges={['top', 'bottom']}
+    >
       <KeyboardAvoidingView
         style={{ flex: 1 }}
         behavior={Platform.OS === 'ios' ? 'padding' : undefined}
@@ -143,7 +151,12 @@ export function AppHeader({ title, subtitle, back = false, right }: AppHeaderPro
       <View style={{ flex: 1 }}>
         <Text
           numberOfLines={1}
-          style={{ color: colors.text, fontSize: 20, fontWeight: '700', writingDirection: direction }}
+          style={{
+            color: colors.text,
+            fontSize: 20,
+            fontWeight: '700',
+            writingDirection: direction,
+          }}
         >
           {title}
         </Text>
@@ -240,7 +253,13 @@ export interface IconButtonProps {
   readonly disabled?: boolean;
 }
 
-export function IconButton({ icon, onPress, label, tone = 'neutral', disabled = false }: IconButtonProps) {
+export function IconButton({
+  icon,
+  onPress,
+  label,
+  tone = 'neutral',
+  disabled = false,
+}: IconButtonProps) {
   const { colors, scheme } = useTheme();
   const palette = toneColor(scheme, tone);
   return (
@@ -590,7 +609,11 @@ export function SearchBar({
         style={{ flex: 1, color: colors.text, fontSize: 14, writingDirection: direction }}
       />
       {value.length > 0 ? (
-        <Pressable onPress={() => onChangeText('')} accessibilityRole="button" accessibilityLabel="clear">
+        <Pressable
+          onPress={() => onChangeText('')}
+          accessibilityRole="button"
+          accessibilityLabel="clear"
+        >
           <MaterialIcons name="close" size={18} color={colors.textMuted} />
         </Pressable>
       ) : null}
@@ -709,14 +732,22 @@ export function LoadingState({ label }: { readonly label?: string }) {
   );
 }
 
-export function ErrorState({ message, onRetry }: { readonly message: string; readonly onRetry?: () => void }) {
+export function ErrorState({
+  message,
+  onRetry,
+}: {
+  readonly message: string;
+  readonly onRetry?: () => void;
+}) {
   const { colors } = useTheme();
   const { t } = useI18n();
   return (
     <View style={{ alignItems: 'center', paddingVertical: 40, gap: 10, paddingHorizontal: 16 }}>
       <MaterialIcons name="error-outline" size={34} color={colors.danger} />
       <Text style={{ color: colors.text, fontSize: 14, textAlign: 'center' }}>{message}</Text>
-      {onRetry ? <Button label={t('common.retry')} onPress={onRetry} variant="secondary" size="sm" /> : null}
+      {onRetry ? (
+        <Button label={t('common.retry')} onPress={onRetry} variant="secondary" size="sm" />
+      ) : null}
     </View>
   );
 }
@@ -768,7 +799,10 @@ export function ListRow({
         ) : null}
         {badge ? <View style={{ flexDirection: 'row', marginTop: 4 }}>{badge}</View> : null}
       </View>
-      {trailing ?? (onPress ? <MaterialIcons name="chevron-right" size={22} color={colors.textMuted} /> : null)}
+      {trailing ??
+        (onPress ? (
+          <MaterialIcons name="chevron-right" size={22} color={colors.textMuted} />
+        ) : null)}
     </>
   );
   if (!onPress) {
@@ -840,7 +874,13 @@ export function Chip({
         justifyContent: 'center',
       }}
     >
-      <Text style={{ color: selected ? colors.primary : colors.textMuted, fontSize: 13, fontWeight: '600' }}>
+      <Text
+        style={{
+          color: selected ? colors.primary : colors.textMuted,
+          fontSize: 13,
+          fontWeight: '600',
+        }}
+      >
         {label}
       </Text>
     </Pressable>
@@ -914,7 +954,11 @@ export function confirmAction(
   ]);
 }
 
-export function textStyle(color: string, size = 14, weight: TextStyle['fontWeight'] = '400'): TextStyle {
+export function textStyle(
+  color: string,
+  size = 14,
+  weight: TextStyle['fontWeight'] = '400',
+): TextStyle {
   return { color, fontSize: size, fontWeight: weight };
 }
 

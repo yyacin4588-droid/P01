@@ -1,7 +1,8 @@
 import { SYNC_CREATE_PERMISSIONS, type SyncPushableEntity } from '@p01/shared';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useState } from 'react';
-import { Text, View } from 'react-native';
+import { View } from 'react-native';
+import { Text } from '../../../src/components/text';
 import { usePermissions } from '../../../src/auth/permissions';
 import { EntityForm } from '../../../src/components/entity-form';
 import { AppHeader, EmptyState, Screen } from '../../../src/components/ui';

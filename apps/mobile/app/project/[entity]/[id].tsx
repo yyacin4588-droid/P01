@@ -5,7 +5,8 @@ import {
 } from '@p01/shared';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useMemo, useState } from 'react';
-import { Text, View } from 'react-native';
+import { View } from 'react-native';
+import { Text } from '../../../src/components/text';
 import { usePermissions } from '../../../src/auth/permissions';
 import { EntityForm } from '../../../src/components/entity-form';
 import {
@@ -33,7 +34,12 @@ import {
   statusTone,
   type EntityKey,
 } from '../../../src/lib/entities';
-import { useEntityRecords, useLocalRecord, useSync, syncErrorCode } from '../../../src/sync/context';
+import {
+  useEntityRecords,
+  useLocalRecord,
+  useSync,
+  syncErrorCode,
+} from '../../../src/sync/context';
 import { useTheme } from '../../../src/theme';
 
 export default function EntityDetailRoute() {
@@ -85,7 +91,10 @@ function EntityDetail({ entity, id }: { readonly entity: EntityKey; readonly id:
       visits.records.map((row) => [row.id, recordTitle(ENTITY_CONFIGS.visits, row.data)]),
     );
     const observationById = new Map(
-      observations.records.map((row) => [row.id, recordTitle(ENTITY_CONFIGS.observations, row.data)]),
+      observations.records.map((row) => [
+        row.id,
+        recordTitle(ENTITY_CONFIGS.observations, row.data),
+      ]),
     );
     const hierarchy = new Map<string, string>();
     for (const row of buildings.records) {

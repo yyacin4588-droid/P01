@@ -1,6 +1,7 @@
 import { MaterialIcons } from '@expo/vector-icons';
 import { useMemo, useState } from 'react';
-import { ScrollView, StyleSheet, Text, View } from 'react-native';
+import { ScrollView, StyleSheet, View } from 'react-native';
+import { Text } from '../../src/components/text';
 import {
   AppHeader,
   Badge,
@@ -177,7 +178,11 @@ export default function StructureRoute() {
       {loading ? (
         <LoadingState />
       ) : buildingList.length === 0 ? (
-        <EmptyState icon="apartment" title={t('structure.noBuildings')} body={t('structure.contextHint')} />
+        <EmptyState
+          icon="apartment"
+          title={t('structure.noBuildings')}
+          body={t('structure.contextHint')}
+        />
       ) : (
         <>
           <SectionTitle
@@ -219,7 +224,11 @@ export default function StructureRoute() {
               {t('structure.noFloors')}
             </Text>
           ) : (
-            <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.chips}>
+            <ScrollView
+              horizontal
+              showsHorizontalScrollIndicator={false}
+              contentContainerStyle={styles.chips}
+            >
               {floorList.map((record) => (
                 <Chip
                   key={record.id}
@@ -250,7 +259,11 @@ export default function StructureRoute() {
               {t('structure.noZones')}
             </Text>
           ) : (
-            <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.chips}>
+            <ScrollView
+              horizontal
+              showsHorizontalScrollIndicator={false}
+              contentContainerStyle={styles.chips}
+            >
               {zoneList.map((record) => (
                 <Chip
                   key={record.id}

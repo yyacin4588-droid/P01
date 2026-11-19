@@ -1,5 +1,6 @@
 import { useCallback, useMemo, useState } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
+import { Text } from '../../src/components/text';
 import {
   AppHeader,
   Badge,
@@ -174,11 +175,7 @@ export default function SyncRoute() {
       () => {
         void (async () => {
           const count = await purgeMedia();
-          setPurged(
-            count > 0
-              ? t('settings.mediaPurged')
-              : t('settings.noMedia'),
-          );
+          setPurged(count > 0 ? t('settings.mediaPurged') : t('settings.noMedia'));
         })();
       },
       t('common.cancel'),
@@ -228,13 +225,10 @@ export default function SyncRoute() {
           />
         </View>
         <Text style={{ color: colors.textMuted, fontSize: 12, marginTop: 10 }}>
-          {t('sync.lastSync')}:{' '}
-          {lastSyncAt ? formatDateTime(lastSyncAt, locale) : t('sync.never')}
+          {t('sync.lastSync')}: {lastSyncAt ? formatDateTime(lastSyncAt, locale) : t('sync.never')}
         </Text>
         {summaryLine ? (
-          <Text style={{ color: colors.textMuted, fontSize: 12, marginTop: 4 }}>
-            {summaryLine}
-          </Text>
+          <Text style={{ color: colors.textMuted, fontSize: 12, marginTop: 4 }}>{summaryLine}</Text>
         ) : null}
         {lastError ? (
           <Text style={{ color: colors.danger, fontSize: 12, marginTop: 6 }}>
@@ -302,12 +296,7 @@ export default function SyncRoute() {
         title={t('sync.conflicts')}
         action={
           conflicts.length > 0 ? (
-            <Button
-              label={t('sync.clearHistory')}
-              size="sm"
-              variant="ghost"
-              onPress={clear}
-            />
+            <Button label={t('sync.clearHistory')} size="sm" variant="ghost" onPress={clear} />
           ) : undefined
         }
       />
@@ -343,9 +332,7 @@ export default function SyncRoute() {
             onPress={purge}
           />
           {purged ? (
-            <Text style={{ color: colors.success, fontSize: 12, marginTop: 8 }}>
-              {purged}
-            </Text>
+            <Text style={{ color: colors.success, fontSize: 12, marginTop: 8 }}>{purged}</Text>
           ) : null}
         </>
       )}
@@ -388,10 +375,7 @@ function OperationCard({
           label={`${actionLabel} · ${entityName}`}
           tone={operation.status === 'rejected' ? 'danger' : 'info'}
         />
-        <Badge
-          label={`${t('sync.attempts')}: ${operation.attempts}`}
-          tone="neutral"
-        />
+        <Badge label={`${t('sync.attempts')}: ${operation.attempts}`} tone="neutral" />
       </View>
       <Text style={{ color: colors.textMuted, fontSize: 11, marginTop: 6 }}>
         {formatDateTime(operation.clientUpdatedAt, locale)}
@@ -427,10 +411,7 @@ function ConflictCard({ conflict }: { readonly conflict: SyncConflict }) {
   return (
     <Card style={{ marginBottom: 8 }}>
       <View style={styles.row}>
-        <Badge
-          label={`${entityLabel(t, conflict.entity)} · ${conflict.field}`}
-          tone="warning"
-        />
+        <Badge label={`${entityLabel(t, conflict.entity)} · ${conflict.field}`} tone="warning" />
         <Badge label={t('sync.serverWins')} tone="info" />
       </View>
       <Text style={{ color: colors.textMuted, fontSize: 11, marginTop: 6 }}>
@@ -462,23 +443,18 @@ function MediaCard({ item }: { readonly item: MediaQueueItem }) {
           tone="neutral"
         />
         {statusKey ? (
-          <Badge
-            label={t(statusKey)}
-            tone={MEDIA_STATUS_TONE[item.status] ?? 'neutral'}
-          />
+          <Badge label={t(statusKey)} tone={MEDIA_STATUS_TONE[item.status] ?? 'neutral'} />
         ) : null}
       </View>
       <Text style={{ color: colors.text, fontSize: 13, marginTop: 6 }} numberOfLines={1}>
         {item.caption ?? item.originalName}
       </Text>
       <Text style={{ color: colors.textMuted, fontSize: 11, marginTop: 3 }}>
-        {formatDateTime(item.takenAt ?? item.createdAt, locale)} ·{' '}
-        {t('sync.attempts')}: {item.attempts}
+        {formatDateTime(item.takenAt ?? item.createdAt, locale)} · {t('sync.attempts')}:{' '}
+        {item.attempts}
       </Text>
       {item.lastError ? (
-        <Text style={{ color: colors.danger, fontSize: 11, marginTop: 4 }}>
-          {item.lastError}
-        </Text>
+        <Text style={{ color: colors.danger, fontSize: 11, marginTop: 4 }}>{item.lastError}</Text>
       ) : null}
     </Card>
   );

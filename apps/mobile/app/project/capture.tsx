@@ -4,7 +4,8 @@ import * as ImagePicker from 'expo-image-picker';
 import * as Location from 'expo-location';
 import { useLocalSearchParams } from 'expo-router';
 import { useMemo, useState } from 'react';
-import { Image, Text, View } from 'react-native';
+import { Image, View } from 'react-native';
+import { Text } from '../../src/components/text';
 import { usePermissions } from '../../src/auth/permissions';
 import {
   AppHeader,
@@ -63,7 +64,9 @@ const MEDIA_STATUS_KEYS: Readonly<Record<string, TranslationKey>> = {
   failed: 'capture.failed',
 };
 
-const MEDIA_STATUS_TONE: Readonly<Record<string, 'neutral' | 'info' | 'warning' | 'success' | 'danger'>> = {
+const MEDIA_STATUS_TONE: Readonly<
+  Record<string, 'neutral' | 'info' | 'warning' | 'success' | 'danger'>
+> = {
   pending: 'neutral',
   uploading: 'info',
   scanning: 'info',
@@ -119,15 +122,7 @@ export default function CaptureRoute() {
         label: recordTitle(source.config, record.data) || t(source.config.singular),
       }))
       .sort((left, right) => left.label.localeCompare(right.label, locale));
-  }, [
-    checks.records,
-    locale,
-    observations.records,
-    parentType,
-    snags.records,
-    t,
-    visits.records,
-  ]);
+  }, [checks.records, locale, observations.records, parentType, snags.records, t, visits.records]);
 
   const parentTypeOptions = useMemo<readonly SelectOptionView[]>(
     () => PARENT_TYPES.map((option) => ({ value: option.value, label: t(option.label) })),
@@ -284,7 +279,9 @@ export default function CaptureRoute() {
     <Screen>
       <AppHeader title={t('capture.title')} subtitle={t('capture.subtitle')} back />
 
-      {saved ? <Badge label={t('capture.saved')} tone="success" style={{ marginBottom: 10 }} /> : null}
+      {saved ? (
+        <Badge label={t('capture.saved')} tone="success" style={{ marginBottom: 10 }} />
+      ) : null}
 
       {error ? (
         <View
@@ -445,7 +442,10 @@ export default function CaptureRoute() {
                     color={colors.primary}
                   />
                   <View style={{ flex: 1 }}>
-                    <Text style={{ color: colors.text, fontSize: 14, fontWeight: '600' }} numberOfLines={1}>
+                    <Text
+                      style={{ color: colors.text, fontSize: 14, fontWeight: '600' }}
+                      numberOfLines={1}
+                    >
                       {item.caption ?? item.originalName}
                     </Text>
                     <Text style={{ color: colors.textMuted, fontSize: 11, marginTop: 2 }}>

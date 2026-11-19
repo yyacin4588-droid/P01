@@ -1,6 +1,7 @@
 import Constants from 'expo-constants';
 import { useRouter } from 'expo-router';
-import { Text, View } from 'react-native';
+import { View } from 'react-native';
+import { Text } from '../src/components/text';
 import { useAuth } from '../src/auth/context';
 import {
   AppHeader,
@@ -30,7 +31,8 @@ export default function GlobalSettingsRoute() {
   const { user, memberships, signOut } = useAuth();
   const { tenantId, project, leaveProject } = useWorkspace();
   const router = useRouter();
-  const membership = memberships.find((item) => item.tenantId === tenantId) ?? memberships[0] ?? null;
+  const membership =
+    memberships.find((item) => item.tenantId === tenantId) ?? memberships[0] ?? null;
 
   const confirmSignOut = () => {
     confirmAction(

@@ -1,6 +1,7 @@
 import { useRouter } from 'expo-router';
 import { useCallback, useMemo, useState } from 'react';
-import { Text, View } from 'react-native';
+import { View } from 'react-native';
+import { Text } from '../../src/components/text';
 import { useAuth } from '../../src/auth/context';
 import { usePermissions } from '../../src/auth/permissions';
 import {
@@ -44,14 +45,7 @@ export default function ProjectSettingsRoute() {
   const { can } = usePermissions();
   const { tenantId, tenantName, project, fieldContext, setFieldContext, leaveProject } =
     useWorkspace();
-  const {
-    store,
-    lastSyncAt,
-    pendingCount,
-    rejectedCount,
-    mediaItems,
-    purgeMedia,
-  } = useSync();
+  const { store, lastSyncAt, pendingCount, rejectedCount, mediaItems, purgeMedia } = useSync();
   const router = useRouter();
   const [notice, setNotice] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
@@ -160,18 +154,9 @@ export default function ProjectSettingsRoute() {
         </View>
         <KeyValueRow label={t('common.name')} value={project.name} />
         <KeyValueRow label={t('settings.tenant')} value={tenantName ?? t('common.none')} />
-        <KeyValueRow
-          label={t('projects.client')}
-          value={project.clientName ?? t('common.none')}
-        />
-        <KeyValueRow
-          label={t('projects.budget')}
-          value={project.budget ?? t('common.none')}
-        />
-        <KeyValueRow
-          label={t('settings.account')}
-          value={user?.email ?? t('common.unknown')}
-        />
+        <KeyValueRow label={t('projects.client')} value={project.clientName ?? t('common.none')} />
+        <KeyValueRow label={t('projects.budget')} value={project.budget ?? t('common.none')} />
+        <KeyValueRow label={t('settings.account')} value={user?.email ?? t('common.unknown')} />
         <KeyValueRow
           label={t('settings.role')}
           value={membership?.roles.join(', ') ?? t('common.none')}

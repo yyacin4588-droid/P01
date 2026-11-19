@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
+import { Text } from '../src/components/text';
 import { useRouter } from 'expo-router';
 import { ApiError } from '../src/api/http';
 import { useAuth } from '../src/auth/context';
@@ -107,7 +108,9 @@ export default function SignInRoute() {
           <Text style={{ color: colors.text, fontSize: 24, fontWeight: '800', marginTop: 14 }}>
             {t('app.name')}
           </Text>
-          <Text style={{ color: colors.textMuted, fontSize: 13, marginTop: 4, textAlign: 'center' }}>
+          <Text
+            style={{ color: colors.textMuted, fontSize: 13, marginTop: 4, textAlign: 'center' }}
+          >
             {t('app.tagline')}
           </Text>
         </View>
@@ -143,7 +146,9 @@ export default function SignInRoute() {
                 textContentType="oneTimeCode"
               />
               {error ? (
-                <Text style={{ color: colors.danger, fontSize: 12, marginBottom: 10 }}>{error}</Text>
+                <Text style={{ color: colors.danger, fontSize: 12, marginBottom: 10 }}>
+                  {error}
+                </Text>
               ) : null}
               <Button
                 label={busy ? t('auth.verifying') : t('auth.verify')}
@@ -159,7 +164,12 @@ export default function SignInRoute() {
                   setCode('');
                   cancelTwoFactor();
                 }}
-                style={{ marginTop: 14, alignItems: 'center', minHeight: 40, justifyContent: 'center' }}
+                style={{
+                  marginTop: 14,
+                  alignItems: 'center',
+                  minHeight: 40,
+                  justifyContent: 'center',
+                }}
               >
                 <Text style={{ color: colors.primary, fontSize: 13, fontWeight: '600' }}>
                   {t('auth.backToSignIn')}
@@ -190,7 +200,9 @@ export default function SignInRoute() {
                 error={passwordError}
               />
               {error ? (
-                <Text style={{ color: colors.danger, fontSize: 12, marginBottom: 10 }}>{error}</Text>
+                <Text style={{ color: colors.danger, fontSize: 12, marginBottom: 10 }}>
+                  {error}
+                </Text>
               ) : null}
               <Button
                 label={busy ? t('auth.signingIn') : t('auth.signIn')}

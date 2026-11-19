@@ -1,6 +1,7 @@
 import { useRouter } from 'expo-router';
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { Text, View } from 'react-native';
+import { View } from 'react-native';
+import { Text } from '../../../src/components/text';
 import { usePermissions } from '../../../src/auth/permissions';
 import {
   AppHeader,
@@ -58,10 +59,7 @@ export default function PlansRoute() {
     void loadCached();
   }, [loadCached, revision]);
 
-  const cachedById = useMemo(
-    () => new Map(cached.map((file) => [file.fileId, file])),
-    [cached],
-  );
+  const cachedById = useMemo(() => new Map(cached.map((file) => [file.fileId, file])), [cached]);
 
   const plans = useMemo(() => {
     const query = search.trim().toLocaleLowerCase();
@@ -81,9 +79,7 @@ export default function PlansRoute() {
           .toLocaleLowerCase();
         return haystack.includes(query);
       })
-      .sort((left, right) =>
-        planTitle(left.data).localeCompare(planTitle(right.data), locale),
-      );
+      .sort((left, right) => planTitle(left.data).localeCompare(planTitle(right.data), locale));
   }, [documents.records, locale, search]);
 
   if (!can('document:read')) {
@@ -124,13 +120,10 @@ export default function PlansRoute() {
         />
       ) : (
         <>
-          <SectionTitle
-            title={t('plans.title')}
-            action={<Badge label={String(plans.length)} />}
-          />
+          <SectionTitle title={t('plans.title')} action={<Badge label={String(plans.length)} />} />
           {plans.map((record) => {
             const fileId = text(record.data.fileId);
-            const cachedFile = fileId.length > 0 ? cachedById.get(fileId) ?? null : null;
+            const cachedFile = fileId.length > 0 ? (cachedById.get(fileId) ?? null) : null;
             const status = text(record.data.status);
             const statusKey = PLAN_STATUS_KEYS[status];
             const revision = text(record.data.revision);

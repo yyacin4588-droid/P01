@@ -6,7 +6,8 @@ import {
 } from '@p01/shared';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useMemo, useState } from 'react';
-import { ScrollView, StyleSheet, Text, View } from 'react-native';
+import { ScrollView, StyleSheet, View } from 'react-native';
+import { Text } from '../../../src/components/text';
 import { usePermissions } from '../../../src/auth/permissions';
 import {
   AppHeader,
@@ -79,7 +80,9 @@ function EntityList({ entity }: { readonly entity: EntityKey }) {
         records
           .filter((record) => record.deletedAt === null)
           .filter((record) => recordMatches(config, record.data, search))
-          .filter((record) => status.length === 0 || record.data[config.statusField ?? ''] === status)
+          .filter(
+            (record) => status.length === 0 || record.data[config.statusField ?? ''] === status,
+          )
           .map((record) => ({
             id: record.id,
             data: record.data,
@@ -138,11 +141,7 @@ function EntityList({ entity }: { readonly entity: EntityKey }) {
         </View>
       )}
 
-      <SearchBar
-        value={search}
-        onChangeText={setSearch}
-        placeholder={t('common.search')}
-      />
+      <SearchBar value={search} onChangeText={setSearch} placeholder={t('common.search')} />
 
       {filters.length > 0 ? (
         <ScrollView
@@ -150,7 +149,11 @@ function EntityList({ entity }: { readonly entity: EntityKey }) {
           showsHorizontalScrollIndicator={false}
           contentContainerStyle={styles.chips}
         >
-          <Chip label={t('entity.allStatuses')} selected={status === ''} onPress={() => setStatus('')} />
+          <Chip
+            label={t('entity.allStatuses')}
+            selected={status === ''}
+            onPress={() => setStatus('')}
+          />
           {filters.map((option) => (
             <Chip
               key={option.value}
@@ -183,9 +186,7 @@ function EntityList({ entity }: { readonly entity: EntityKey }) {
         <View>
           {visible.map((record) => {
             const title = recordTitle(config, record.data) || t(config.singular);
-            const reference = config.referenceField
-              ? record.data[config.referenceField]
-              : null;
+            const reference = config.referenceField ? record.data[config.referenceField] : null;
             const dateValue = config.dateField ? record.data[config.dateField] : null;
             const dateText =
               typeof dateValue === 'string'
@@ -215,7 +216,11 @@ function EntityList({ entity }: { readonly entity: EntityKey }) {
                     ) : null}
                     {record.syncState !== 'synced' ? (
                       <Badge
-                        label={record.syncState === 'pending' ? t('common.pending') : t('common.rejected')}
+                        label={
+                          record.syncState === 'pending'
+                            ? t('common.pending')
+                            : t('common.rejected')
+                        }
                         tone={record.syncState === 'pending' ? 'warning' : 'danger'}
                       />
                     ) : null}

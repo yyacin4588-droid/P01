@@ -1,9 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { Pressable, Text, View } from 'react-native';
-import {
-  ExpoSpeechRecognitionModule,
-  useSpeechRecognitionEvent,
-} from 'expo-speech-recognition';
+import { Pressable, View } from 'react-native';
+import { Text } from './text';
+import { ExpoSpeechRecognitionModule, useSpeechRecognitionEvent } from 'expo-speech-recognition';
 import { MaterialIcons } from '@expo/vector-icons';
 import { useI18n, type Locale } from '../i18n';
 import {
@@ -25,11 +23,7 @@ const SPEECH_LOCALES: Record<Locale, string> = {
   en: 'en-US',
 };
 
-function DictationButton({
-  onTranscript,
-}: {
-  readonly onTranscript: (text: string) => void;
-}) {
+function DictationButton({ onTranscript }: { readonly onTranscript: (text: string) => void }) {
   const { colors, radii } = useTheme();
   const { t, locale } = useI18n();
   const [listening, setListening] = useState(false);
@@ -109,7 +103,9 @@ function DictationButton({
         </Text>
       </Pressable>
       {unavailable ? (
-        <Text style={{ color: colors.warning, fontSize: 11 }}>{t('field.dictationUnavailable')}</Text>
+        <Text style={{ color: colors.warning, fontSize: 11 }}>
+          {t('field.dictationUnavailable')}
+        </Text>
       ) : null}
     </View>
   );

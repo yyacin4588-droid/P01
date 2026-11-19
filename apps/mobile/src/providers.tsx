@@ -1,3 +1,4 @@
+import { useFonts } from 'expo-font';
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 import { ActivityIndicator, View } from 'react-native';
 import { API_URL } from './config';
@@ -9,8 +10,17 @@ import {
   savePreferences,
   type StoredPreferences,
 } from './preferences/storage';
-import { ThemeProvider } from './theme';
+import { fontFamilies, ThemeProvider } from './theme';
 import { WorkspaceProvider } from './workspace/context';
+
+/* eslint-disable @typescript-eslint/no-require-imports -- Metro resolves bundled font assets through static require() calls */
+const FONT_ASSETS = {
+  [fontFamilies.regular]: require('../assets/fonts/IBMPlexSansArabic-Regular.ttf'),
+  [fontFamilies.medium]: require('../assets/fonts/IBMPlexSansArabic-Medium.ttf'),
+  [fontFamilies.semibold]: require('../assets/fonts/IBMPlexSansArabic-SemiBold.ttf'),
+  [fontFamilies.bold]: require('../assets/fonts/IBMPlexSansArabic-Bold.ttf'),
+};
+/* eslint-enable @typescript-eslint/no-require-imports */
 
 /**
  * Composes the application providers after the device preferences have been
@@ -19,6 +29,7 @@ import { WorkspaceProvider } from './workspace/context';
 export function Providers({ children }: { readonly children: ReactNode }) {
   const [preferences, setPreferences] = useState<StoredPreferences | null>(null);
   const preferencesRef = useRef<StoredPreferences>(DEFAULT_PREFERENCES);
+  const [fontsLoaded, fontError] = useFonts(FONT_ASSETS);
 
   useEffect(() => {
     let active = true;
@@ -41,7 +52,7 @@ export function Providers({ children }: { readonly children: ReactNode }) {
     void savePreferences(next);
   }, []);
 
-  if (!preferences) {
+  if (!preferences || (!fontsLoaded && !fontError)) {
     return (
       <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }}>
         <ActivityIndicator size="large" />

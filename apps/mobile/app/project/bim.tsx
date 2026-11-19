@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
+import { Text } from '../../src/components/text';
 import { useAuth } from '../../src/auth/context';
 import { usePermissions } from '../../src/auth/permissions';
 import {
@@ -102,12 +103,7 @@ export default function BimRoute() {
         const all: BimElement[] = [];
         let page = 1;
         for (;;) {
-          const result = await api.listBimElements(
-            tenantId,
-            project.id,
-            selectedModelId,
-            page,
-          );
+          const result = await api.listBimElements(tenantId, project.id, selectedModelId, page);
           all.push(...result.items);
           if (all.length >= result.total || result.items.length === 0 || page >= 200) {
             break;
@@ -187,7 +183,11 @@ export default function BimRoute() {
     return (
       <Screen>
         <AppHeader title={t('bim.title')} subtitle={t('bim.subtitle')} back />
-        <EmptyState icon="cloud-off" title={t('bim.offlineUnavailable')} body={t('bim.onlineOnly')} />
+        <EmptyState
+          icon="cloud-off"
+          title={t('bim.offlineUnavailable')}
+          body={t('bim.onlineOnly')}
+        />
       </Screen>
     );
   }
@@ -240,7 +240,10 @@ export default function BimRoute() {
                   label={t(DISCIPLINE_KEYS[selectedModel.discipline] ?? 'bim.discipline')}
                   tone="neutral"
                 />
-                <Badge label={t('bim.elementCount', { count: selectedModel.elementCount })} tone="neutral" />
+                <Badge
+                  label={t('bim.elementCount', { count: selectedModel.elementCount })}
+                  tone="neutral"
+                />
               </View>
               <Text style={{ color: colors.textMuted, fontSize: 12, marginTop: 8 }}>
                 {t('bim.storey')}: {selectedModel.storeyCount}
@@ -342,7 +345,8 @@ export default function BimRoute() {
             />
           </View>
           <Text style={{ color: colors.textMuted, fontSize: 11, marginBottom: 12 }}>
-            {t('bim.previewHint')} · {t('bim.previewCount', {
+            {t('bim.previewHint')} ·{' '}
+            {t('bim.previewCount', {
               shown: Math.min(elements.length, MAX_PREVIEW_ELEMENTS),
               total: elements.length,
             })}
@@ -357,20 +361,22 @@ export default function BimRoute() {
           ) : elements.length === 0 ? (
             <EmptyState icon="view-in-ar" title={t('bim.noElements')} />
           ) : (
-            elements.slice(0, 40).map((element) => (
-              <ListRow
-                key={element.id}
-                icon="view-in-ar"
-                title={element.name ?? element.ifcType}
-                subtitle={[
-                  element.ifcType,
-                  element.storeyName,
-                  `${Object.keys(element.quantities).length} ${t('bim.quantities')}`,
-                ]
-                  .filter((part): part is string => Boolean(part))
-                  .join(' · ')}
-              />
-            ))
+            elements
+              .slice(0, 40)
+              .map((element) => (
+                <ListRow
+                  key={element.id}
+                  icon="view-in-ar"
+                  title={element.name ?? element.ifcType}
+                  subtitle={[
+                    element.ifcType,
+                    element.storeyName,
+                    `${Object.keys(element.quantities).length} ${t('bim.quantities')}`,
+                  ]
+                    .filter((part): part is string => Boolean(part))
+                    .join(' · ')}
+                />
+              ))
           )}
 
           <Card style={{ marginTop: 8 }}>

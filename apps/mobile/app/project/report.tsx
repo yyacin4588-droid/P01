@@ -1,7 +1,8 @@
 import * as Print from 'expo-print';
 import * as Sharing from 'expo-sharing';
 import { useEffect, useMemo, useState } from 'react';
-import { Platform, Text, View } from 'react-native';
+import { Platform, View } from 'react-native';
+import { Text } from '../../src/components/text';
 import { usePermissions } from '../../src/auth/permissions';
 import {
   AppHeader,
@@ -96,9 +97,7 @@ export default function ReportRoute() {
     () =>
       [...visits.records]
         .filter((record) => record.deletedAt === null)
-        .sort((left, right) =>
-          text(right.data.visitDate).localeCompare(text(left.data.visitDate)),
-        ),
+        .sort((left, right) => text(right.data.visitDate).localeCompare(text(left.data.visitDate))),
     [visits.records],
   );
 
@@ -166,10 +165,7 @@ export default function ReportRoute() {
     const generatedAt = new Date();
     const relatedObservationIds = new Set(
       observations.records
-        .filter(
-          (record) =>
-            record.deletedAt === null && text(record.data.visitId) === visit.id,
-        )
+        .filter((record) => record.deletedAt === null && text(record.data.visitId) === visit.id)
         .map((record) => record.id),
     );
     const relatedSnagIds = new Set(
@@ -184,10 +180,7 @@ export default function ReportRoute() {
     );
 
     const observationRows: ReportRow[] = observations.records
-      .filter(
-        (record) =>
-          record.deletedAt === null && text(record.data.visitId) === visit.id,
-      )
+      .filter((record) => record.deletedAt === null && text(record.data.visitId) === visit.id)
       .map((record) => {
         const severity = text(record.data.severity);
         const status = text(record.data.status);
@@ -221,11 +214,7 @@ export default function ReportRoute() {
 
     const photos: ReportPhoto[] = [];
     if (includePhotos === 'yes') {
-      const relatedIds = new Set<string>([
-        visit.id,
-        ...relatedObservationIds,
-        ...relatedSnagIds,
-      ]);
+      const relatedIds = new Set<string>([visit.id, ...relatedObservationIds, ...relatedSnagIds]);
       const media = mediaItems
         .filter((item) => item.kind === 'photo' && relatedIds.has(item.parentId))
         .slice(0, 12);
@@ -329,10 +318,7 @@ export default function ReportRoute() {
                   label={statusLabel(t, VISIT_STATUS_KEYS, text(visit.data.status))}
                   tone={text(visit.data.status) === 'completed' ? 'success' : 'info'}
                 />
-                <Badge
-                  label={formatDate(text(visit.data.visitDate), locale)}
-                  tone="neutral"
-                />
+                <Badge label={formatDate(text(visit.data.visitDate), locale)} tone="neutral" />
               </View>
               <Text style={{ color: colors.text, fontSize: 15, fontWeight: '600', marginTop: 8 }}>
                 {text(visit.data.title)}
