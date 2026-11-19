@@ -5,7 +5,7 @@
   "description": "Construction and engineering project management platform",
   "packageManager": "pnpm@12.18.0",
   "engines": {
-    "node": ">=22"
+    "node": ">=24"
   },
   "scripts": {
     "dev": "pnpm db:setup && turbo run dev",

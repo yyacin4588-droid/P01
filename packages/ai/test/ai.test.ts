@@ -84,6 +84,12 @@ describe('chunkText', () => {
   it('returns no chunks for blank input', () => {
     expect(chunkText('   \n\n ')).toEqual([]);
   });
+
+  it('keeps a single short block that looks like a heading', () => {
+    const chunks = chunkText('Rapport de chantier\nBéton C25/30 — 350 kg/m³');
+    expect(chunks).toHaveLength(1);
+    expect(chunks[0]?.content).toContain('350');
+  });
 });
 
 describe('HashingEmbedder', () => {

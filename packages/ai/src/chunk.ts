@@ -63,7 +63,7 @@ export function chunkText(input: string, options: ChunkOptions = {}): readonly C
     return [];
   }
 
-  const blocks = normalized.split(/\n{2,}/);
+  const blocks = normalized.split(/\n{2,}/).filter((block) => block.trim().length > 0);
   const chunks: Chunk[] = [];
   let current = '';
   let heading: string | null = null;
@@ -82,12 +82,15 @@ export function chunkText(input: string, options: ChunkOptions = {}): readonly C
     });
   };
 
-  for (const rawBlock of blocks) {
-    const block = rawBlock.trim();
+  for (let index = 0; index < blocks.length; index += 1) {
+    const block = blocks[index]!.trim();
     if (block.length === 0) {
       continue;
     }
-    if (looksLikeHeading(block)) {
+    // The final block cannot introduce a heading: without following content it
+    // would be dropped, which emptied single-line documents such as PDFs whose
+    // only text has no terminating punctuation.
+    if (index < blocks.length - 1 && looksLikeHeading(block)) {
       pendingHeading = block.replace(/^#{1,6}\s+/, '');
       if (current.length > 0) {
         push(current);

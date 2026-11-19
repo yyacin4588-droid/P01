@@ -155,7 +155,7 @@
 | R-06 | `style-src 'unsafe-inline'` في CSP             | خطر XSS نمطي محدود                              | `script-src` بنونس + `strict-dynamic`، لا HTML غير موثوق               | مزامنة nonce للأنماط أو hash عند توفر دعم Next                              |
 | R-07 | لا اختبار حمل إنتاجي بعد                       | أداء p95 غير مثبت على العتاد الحقيقي            | ميزانيات محددة + استعلامات مفهرسة                                      | تشغيل `scripts/load-test.mjs` على staging وتوثيق النتائج                    |
 | R-08 | تمرين استعادة كامل لم يُنفذ محليًا             | RTO غير مثبت                                    | runbooks + pgBackRest + RPO 15 د/RTO 4 س                               | تنفيذ تمرين staging شهري وتوثيقه في `docs/runbooks/`                        |
-| R-09 | استخراج نص PDF/Office غير منفذ                 | فهرسة AI محدودة بالنصوص                         | رفض واضح `AI_EXTRACTION_UNSUPPORTED`                                   | إضافة pdf.js/مكتبة Office في مرحلة لاحقة                                    |
+| R-09 | ✅ مُعالج — استخراج PDF/Office مضاف               | فهرسة AI محدودة بالنصوص                         | `unpdf` للـPDF + `fflate`/`exceljs` لحزم Office + إصلاح الترتيب البصري للعربية | لا إجراء — 11 اختبار وحدة + اختبار تكامل؛ OCR للممسوح يبقى مؤجلًا |
 | R-10 | لا PostGIS محليًا                              | الموقع الجغرافي محدود                           | ADR-0008 يحدد مسار الترحيل                                             | تفعيل PostGIS عند توفر الحاوية                                              |
 | R-11 | WhatsApp tokens تُشفَّر بمفتاح واحد بلا Key ID | تدوير المفتاح يتطلب إعادة تشفير                 | إجراء موثق في `rotate-secrets.md`                                      | إضافة `keyId` إلى تنسيق التشفير لدعم مفاتيح متعددة                          |
 
@@ -167,7 +167,7 @@
 | ---------------------------------- | ---------------------------------------------------------------- | ---------------------------------------------- |
 | Lint                               | `pnpm lint`                                                      | ✅ 17/17                                       |
 | Typecheck                          | `pnpm typecheck`                                                 | ✅ 17/17                                       |
-| اختبارات الوحدة والتكامل           | `pnpm test`                                                      | ✅ 15 حزمة (API 122، mobile 45، offline 12)    |
+| اختبارات الوحدة والتكامل           | `pnpm test`                                                      | ✅ 15 حزمة (API 147، db 112، schemas 35، mobile 45، ai 19، shared 24، offline 12، bim 10) |
 | عزل RLS مباشر                      | `pnpm --filter @p01/db test`                                     | ✅                                             |
 | عزل PgBouncer                      | `pnpm --filter @p01/db test:pgbouncer`                           | ⏳ CI فقط                                      |
 | بناء الإنتاج                       | `pnpm build`                                                     | ✅ 10/10                                       |

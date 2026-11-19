@@ -1,6 +1,8 @@
 import type { INestApplication } from '@nestjs/common';
 import { createHash, createHmac } from 'node:crypto';
+import { readFileSync } from 'node:fs';
 import { createServer, type Server } from 'node:http';
+import { fileURLToPath } from 'node:url';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import {
   registerUserWithTotp,
@@ -653,5 +655,40 @@ describe('P5 AI assistant and WhatsApp integration', () => {
       outbound.body.messages as ReadonlyArray<{ id: string; status: string }>
     ).find((message) => message.id === outboundMessageId);
     expect(delivered?.status).toBe('delivered');
+  });
+
+  it('indexes a PDF with page-aware extraction', async () => {
+    const pdf = readFileSync(fileURLToPath(new URL('./fixtures/chantier.pdf', import.meta.url)));
+    const fileId = await uploadCleanFile(alpha, alphaProjectId, {
+      name: `pv-chantier-${runId}.pdf`,
+      contentType: 'application/pdf',
+      content: pdf,
+    });
+
+    const document = await alpha.agent
+      .post(`/api/v1/tenants/${alpha.tenantId}/projects/${alphaProjectId}/documents`)
+      .send({
+        code: `PDF-${runId}`,
+        title: 'PV de chantier PDF',
+        type: 'report',
+        discipline: 'structure',
+      })
+      .expect(201);
+    const pdfDocumentId = document.body.document.id as string;
+
+    const version = await alpha.agent
+      .post(
+        `/api/v1/tenants/${alpha.tenantId}/projects/${alphaProjectId}/documents/${pdfDocumentId}/versions`,
+      )
+      .send({ fileId, revision: 'A', notes: 'PDF extraction fixture' })
+      .expect(201);
+
+    const ingestion = await alpha.agent
+      .post(`/api/v1/tenants/${alpha.tenantId}/projects/${alphaProjectId}/ai/ingest`)
+      .send({ documentId: pdfDocumentId, versionId: version.body.version.id })
+      .expect(201);
+
+    expect(ingestion.body.job.status).toBe('ready');
+    expect(ingestion.body.job.chunkCount).toBeGreaterThan(0);
   });
 });

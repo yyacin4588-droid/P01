@@ -59,33 +59,7 @@ import type { Readable } from 'node:stream';
 import { env } from '../config/env.js';
 import { DatabaseService } from '../core/database.service.js';
 import { StorageService } from '../storage/storage.service.js';
-
-const TEXT_CONTENT_TYPES = new Set([
-  'text/plain',
-  'text/markdown',
-  'text/csv',
-  'text/tab-separated-values',
-  'text/html',
-  'text/xml',
-  'application/json',
-  'application/xml',
-  'application/xhtml+xml',
-]);
-
-const TEXT_EXTENSIONS = new Set([
-  'txt',
-  'md',
-  'markdown',
-  'csv',
-  'tsv',
-  'json',
-  'html',
-  'htm',
-  'xml',
-  'log',
-  'yaml',
-  'yml',
-]);
+import { DocumentExtractionError, extractDocumentText } from './document-text.js';
 
 function keywordPattern(source: string): RegExp {
   // `\b` only understands ASCII word characters, so Arabic keywords never
@@ -124,44 +98,6 @@ export interface AskAiResult {
     readonly status: 'success' | 'error';
     readonly durationMs: number;
   }[];
-}
-
-function extensionOf(name: string): string {
-  const index = name.lastIndexOf('.');
-  return index >= 0 ? name.slice(index + 1).toLowerCase() : '';
-}
-
-function stripHtml(value: string): string {
-  return value
-    .replace(/<script[\s\S]*?<\/script>/giu, ' ')
-    .replace(/<style[\s\S]*?<\/style>/giu, ' ')
-    .replace(/<[^>]+>/gu, ' ')
-    .replace(/&nbsp;/giu, ' ')
-    .replace(/&amp;/giu, '&')
-    .replace(/&lt;/giu, '<')
-    .replace(/&gt;/giu, '>')
-    .replace(/&quot;/giu, '"')
-    .replace(/&#39;/giu, "'");
-}
-
-function extractText(buffer: Buffer, contentType: string, originalName: string): string {
-  const normalizedType = contentType.split(';')[0]?.trim().toLowerCase() ?? '';
-  const extension = extensionOf(originalName);
-  const supported = TEXT_CONTENT_TYPES.has(normalizedType) || TEXT_EXTENSIONS.has(extension);
-  if (!supported) {
-    throw new DomainError(
-      'AI_EXTRACTION_UNSUPPORTED',
-      `Text extraction is not available for "${contentType || extension || 'unknown'}". ` +
-        'Index text, Markdown, CSV, JSON, HTML or XML documents; PDF and Office extraction ' +
-        'is handled by the document worker pipeline.',
-      422,
-    );
-  }
-  const decoded = buffer.toString('utf8').replace(/^\uFEFF/u, '');
-  if (normalizedType === 'text/html' || extension === 'html' || extension === 'htm') {
-    return stripHtml(decoded);
-  }
-  return decoded;
 }
 
 function readStream(stream: Readable, maxBytes: number): Promise<Buffer> {
@@ -802,15 +738,29 @@ export class AiService {
       );
       const stream = await this.storage.getObject(source.storageKey);
       const buffer = await readStream(stream, env.ai.ingestionMaxBytes);
-      const text = extractText(buffer, source.contentType, source.originalName).trim();
-      if (text.length === 0) {
+      const extracted = await extractDocumentText(buffer, {
+        contentType: source.contentType,
+        fileName: source.originalName,
+      });
+      const chunks: {
+        index: number;
+        content: string;
+        heading: string | null;
+        page: number | null;
+        tokenCount: number;
+      }[] = [];
+      for (const page of extracted.pages) {
+        for (const chunk of chunkText(page.text, { maxChars: 1_200, overlapChars: 150 })) {
+          chunks.push({ ...chunk, index: chunks.length, page: page.page });
+        }
+      }
+      if (chunks.length === 0) {
         throw new DomainError(
           'AI_CONTENT_EMPTY',
-          'The document contains no extractable text',
+          'The document contains no extractable text. Scanned PDFs need an OCR pass before indexing.',
           422,
         );
       }
-      const chunks = chunkText(text, { maxChars: 1_200, overlapChars: 150 });
       const vectors = await this.embedder.embed(chunks.map((chunk) => chunk.content));
       return await completeIngestionJob(
         this.db,
@@ -822,7 +772,7 @@ export class AiService {
           index: chunk.index,
           content: chunk.content,
           heading: chunk.heading,
-          page: null,
+          page: chunk.page,
           tokenCount: chunk.tokenCount,
           contentHash: contentHash(chunk.content),
           embedding: vectors[index] ?? [],
@@ -847,6 +797,9 @@ export class AiService {
       });
       if (error instanceof DomainError) {
         throw error;
+      }
+      if (error instanceof DocumentExtractionError) {
+        throw new DomainError(error.code, error.message, 422);
       }
       throw new DomainError(
         'AI_PROVIDER_UNAVAILABLE',
