@@ -1,5 +1,6 @@
 import { Inject, Injectable, Logger } from '@nestjs/common';
-import { decryptString, DomainError, encryptString, type WhatsAppMessageStatus } from '@p01/shared';
+import { DomainError, type WhatsAppMessageStatus } from '@p01/shared';
+import { decryptString, encryptString } from '@p01/shared/encryption';
 import {
   findWhatsAppUser,
   getWhatsAppConfig,

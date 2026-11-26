@@ -2,7 +2,6 @@ export * from './bim';
 export * from './ai';
 export * from './constants';
 export * from './documents';
-export * from './encryption';
 export * from './errors';
 export * from './exports';
 export * from './finance';

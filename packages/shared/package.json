@@ -9,6 +9,18 @@
       "types": "./dist/index.d.ts",
       "require": "./dist/index.js",
       "default": "./dist/index.js"
+    },
+    "./encryption": {
+      "types": "./dist/encryption.d.ts",
+      "require": "./dist/encryption.js",
+      "default": "./dist/encryption.js"
+    }
+  },
+  "typesVersions": {
+    "*": {
+      "encryption": [
+        "dist/encryption.d.ts"
+      ]
     }
   },
   "files": [

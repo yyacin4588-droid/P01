@@ -1,4 +1,4 @@
-import { decryptString, encryptString } from '@p01/shared';
+import { decryptString, encryptString } from '@p01/shared/encryption';
 import { customType } from 'drizzle-orm/pg-core';
 
 /**

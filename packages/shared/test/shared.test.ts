@@ -9,16 +9,14 @@ import {
   PERMISSIONS,
   ROLE_CODE_PATTERN,
   TENANT_SLUG_PATTERN,
-  decryptString,
-  encryptString,
   generateTenantSlug,
   isDomainError,
-  isEncryptedPayload,
   newId,
   redactRecord,
   roleRequiresMfa,
   slugify,
 } from '../src/index';
+import { decryptString, encryptString, isEncryptedPayload } from '../src/encryption';
 
 const encryptionKey = Buffer.alloc(32, 7).toString('base64');
 
