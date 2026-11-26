@@ -473,6 +473,114 @@ describe('field quality workflow', () => {
     expect(quality.qualityIndex).toBeLessThanOrEqual(100);
     expect(Array.isArray(quality.snagsByLot)).toBe(true);
   });
+
+  it('records laboratory tests, locks completed results and keeps them tenant-scoped', async () => {
+    const created = await alpha.agent
+      .post(`/api/v1/tenants/${alpha.tenantId}/projects/${projectId}/lab-tests`)
+      .send({
+        reference: `LAB-${runId}`,
+        title: 'Concrete cube compressive strength',
+        testType: 'concrete',
+        sampleReference: 'S-01',
+        sampledAt: '2026-02-01',
+        testedAt: '2026-02-03',
+        result: 'pending',
+        measurements: [
+          {
+            label: 'Compressive strength',
+            value: '32.5',
+            unit: 'MPa',
+            requirement: '>= 25 MPa',
+            compliant: true,
+          },
+        ],
+      })
+      .expect(201);
+    const labTestId = created.body.labTest.id as string;
+    expect(created.body.labTest.testType).toBe('concrete');
+    expect(created.body.labTest.measurements[0].value).toBe('32.5');
+
+    const listed = await alpha.agent
+      .get(`/api/v1/tenants/${alpha.tenantId}/projects/${projectId}/lab-tests`)
+      .query({ testType: 'concrete', search: `LAB-${runId}` })
+      .expect(200);
+    expect(listed.body.total).toBe(1);
+    expect(listed.body.items[0].id).toBe(labTestId);
+
+    const updated = await alpha.agent
+      .patch(`/api/v1/tenants/${alpha.tenantId}/projects/${projectId}/lab-tests/${labTestId}`)
+      .send({ result: 'pass' })
+      .expect(200);
+    expect(updated.body.labTest.result).toBe('pass');
+
+    const locked = await alpha.agent
+      .delete(`/api/v1/tenants/${alpha.tenantId}/projects/${projectId}/lab-tests/${labTestId}`)
+      .expect(409);
+    expect(locked.body.error.code).toBe('LAB_TEST_LOCKED');
+
+    const pending = await alpha.agent
+      .post(`/api/v1/tenants/${alpha.tenantId}/projects/${projectId}/lab-tests`)
+      .send({
+        reference: `LAB-PENDING-${runId}`,
+        title: 'Soil compaction sample',
+        testType: 'soil',
+        result: 'pending',
+      })
+      .expect(201);
+    await alpha.agent
+      .delete(
+        `/api/v1/tenants/${alpha.tenantId}/projects/${projectId}/lab-tests/${
+          pending.body.labTest.id as string
+        }`,
+      )
+      .expect(200);
+
+    const forbidden = await beta.agent
+      .get(`/api/v1/tenants/${alpha.tenantId}/projects/${projectId}/lab-tests`)
+      .expect(403);
+    expect(forbidden.body.error.code).toBe('MEMBERSHIP_NOT_FOUND');
+  });
+
+  it('groups réserves by responsible company', async () => {
+    const companyProjectId = await createProject(alpha.agent, alpha.tenantId, `GED-COMP-${runId}`);
+    const stakeholder = await alpha.agent
+      .post(`/api/v1/tenants/${alpha.tenantId}/stakeholders`)
+      .send({
+        code: `SN-COMP-${runId}`,
+        name: 'Alpha façades',
+        type: 'subcontractor',
+      })
+      .expect(201);
+    const stakeholderId = stakeholder.body.stakeholder.id as string;
+
+    const created = await alpha.agent
+      .post(`/api/v1/tenants/${alpha.tenantId}/projects/${companyProjectId}/snags`)
+      .send({
+        reference: `RES-COMP-${runId}`,
+        title: 'Enduit façade nord',
+        priority: 'medium',
+        stakeholderId,
+      })
+      .expect(201);
+    expect(created.body.snag.stakeholderId).toBe(stakeholderId);
+
+    const filtered = await alpha.agent
+      .get(`/api/v1/tenants/${alpha.tenantId}/projects/${companyProjectId}/snags`)
+      .query({ stakeholderId })
+      .expect(200);
+    expect(filtered.body.total).toBe(1);
+    expect(filtered.body.items[0].id).toBe(created.body.snag.id);
+
+    const dashboard = await alpha.agent
+      .get(`/api/v1/tenants/${alpha.tenantId}/projects/${companyProjectId}/dashboard/quality`)
+      .expect(200);
+    const groups = dashboard.body.dashboard.snagsByCompany as ReadonlyArray<{
+      id: string;
+      name: string;
+      count: number;
+    }>;
+    expect(groups.some((group) => group.id === stakeholderId && group.count >= 1)).toBe(true);
+  });
 });
 
 describe('collaboration workflow', () => {
@@ -586,6 +694,89 @@ describe('collaboration workflow', () => {
     expect(documents.plansTotal).toBeGreaterThanOrEqual(2);
     expect(documents.plansApproved).toBeGreaterThanOrEqual(1);
     expect(documents.byType.some((group) => group.id === 'plan' && group.count >= 2)).toBe(true);
+  });
+
+  it('exposes the G02 architecture dashboard from plan versions and visas', async () => {
+    const approvedFileId = await uploadCleanFile(alpha, projectId, {
+      name: 'plan-g02-approved.pdf',
+      contentType: 'application/pdf',
+      content: Buffer.from(`%PDF-1.7 G02 approved plan ${runId}\n`, 'utf8'),
+    });
+    const approved = await alpha.agent
+      .post(`/api/v1/tenants/${alpha.tenantId}/projects/${projectId}/documents`)
+      .send({
+        code: `PLAN-G02-A-${runId}`,
+        title: 'Plan architectural niveau 1',
+        type: 'plan',
+        planType: 'floor_plan',
+      })
+      .expect(201);
+    const approvedId = approved.body.document.id as string;
+    const approvedVersion = await alpha.agent
+      .post(
+        `/api/v1/tenants/${alpha.tenantId}/projects/${projectId}/documents/${approvedId}/versions`,
+      )
+      .send({ fileId: approvedFileId, revision: 'A' })
+      .expect(201);
+    await alpha.agent
+      .post(
+        `/api/v1/tenants/${alpha.tenantId}/projects/${projectId}/documents/${approvedId}/visas`,
+      )
+      .send({ documentVersionId: approvedVersion.body.version.id, decision: 'approved' })
+      .expect(201);
+
+    const rejectedFileId = await uploadCleanFile(alpha, projectId, {
+      name: 'plan-g02-rejected.pdf',
+      contentType: 'application/pdf',
+      content: Buffer.from(`%PDF-1.7 G02 rejected plan ${runId}\n`, 'utf8'),
+    });
+    const rejected = await alpha.agent
+      .post(`/api/v1/tenants/${alpha.tenantId}/projects/${projectId}/documents`)
+      .send({
+        code: `PLAN-G02-R-${runId}`,
+        title: 'Plan architectural niveau 2',
+        type: 'plan',
+        planType: 'floor_plan',
+      })
+      .expect(201);
+    const rejectedId = rejected.body.document.id as string;
+    const rejectedVersion = await alpha.agent
+      .post(
+        `/api/v1/tenants/${alpha.tenantId}/projects/${projectId}/documents/${rejectedId}/versions`,
+      )
+      .send({ fileId: rejectedFileId, revision: 'A' })
+      .expect(201);
+    await alpha.agent
+      .post(
+        `/api/v1/tenants/${alpha.tenantId}/projects/${projectId}/documents/${rejectedId}/visas`,
+      )
+      .send({ documentVersionId: rejectedVersion.body.version.id, decision: 'rejected' })
+      .expect(201);
+
+    const response = await alpha.agent
+      .get(`/api/v1/tenants/${alpha.tenantId}/projects/${projectId}/dashboard/architecture`)
+      .expect(200);
+    const dashboard = response.body.dashboard as {
+      plansTotal: number;
+      plansApproved: number;
+      plansRejected: number;
+      plansAwaitingRevision: number;
+      revisionsCount: number;
+      designProgress: number;
+      coordinationAlerts: number;
+    };
+    expect(dashboard.plansTotal).toBeGreaterThanOrEqual(2);
+    expect(dashboard.plansApproved).toBeGreaterThanOrEqual(1);
+    expect(dashboard.plansRejected).toBeGreaterThanOrEqual(1);
+    expect(dashboard.plansAwaitingRevision).toBeGreaterThanOrEqual(1);
+    expect(dashboard.revisionsCount).toBeGreaterThanOrEqual(2);
+    expect(dashboard.designProgress).toBeGreaterThan(0);
+    expect(dashboard.coordinationAlerts).toBeGreaterThanOrEqual(1);
+
+    const forbidden = await beta.agent
+      .get(`/api/v1/tenants/${alpha.tenantId}/projects/${projectId}/dashboard/architecture`)
+      .expect(403);
+    expect(forbidden.body.error.code).toBe('MEMBERSHIP_NOT_FOUND');
   });
 });
 

@@ -46,6 +46,7 @@ import {
 import { DOCUMENT_STATUSES } from '@p01/shared';
 import { formatDateTime, formatNumber } from '@/lib/format';
 import { hasPermission } from '@/lib/permissions';
+import { useDashboardStream } from '@/lib/dashboard-stream';
 import { useDocumentDashboard, useDocuments } from '@/lib/queries';
 import { useDebouncedValue } from '@/lib/use-debounced-value';
 import type { DocumentRecord } from '@/lib/types';
@@ -330,6 +331,7 @@ export default function ReportsPage() {
   const { tenant, permissions } = useWorkspace();
   const { project } = useProjectContext();
   const dashboard = useDocumentDashboard(tenant.id, project.id);
+  useDashboardStream({ tenantId: tenant.id, projectId: project.id });
 
   const canUpload = hasPermission(permissions, 'document:upload');
   const canVisa = hasPermission(permissions, 'document:visa');

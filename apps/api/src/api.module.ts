@@ -28,6 +28,7 @@ import { FilesService } from './documents/files.service.js';
 import { ObservationsController } from './field/observations.controller.js';
 import { PhotosController } from './field/photos.controller.js';
 import { QualityChecksController } from './field/quality-checks.controller.js';
+import { LabTestsController } from './field/lab-tests.controller.js';
 import { SnagsController } from './field/snags.controller.js';
 import { SiteVisitsController } from './field/visits.controller.js';
 import { DailyReportsController } from './field/daily-reports.controller.js';
@@ -84,6 +85,7 @@ import { WarrantiesController } from './operations/warranties.controller.js';
     SyncController,
     SnagsController,
     QualityChecksController,
+  LabTestsController,
     PhotosController,
     MeetingsController,
     DecisionsController,

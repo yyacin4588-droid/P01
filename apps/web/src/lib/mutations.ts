@@ -23,6 +23,7 @@ import type {
   createEquipmentSchema,
   createFloorSchema,
   createInvoiceSchema,
+  createLabTestSchema,
   createLibraryResourceSchema,
   createLotSchema,
   createMaintenanceSchema,
@@ -67,6 +68,7 @@ import type {
   updateEquipmentSchema,
   updateFloorSchema,
   updateInvoiceSchema,
+  updateLabTestSchema,
   updateLibraryResourceSchema,
   updateLotSchema,
   updateMaintenanceSchema,
@@ -119,6 +121,7 @@ import type {
   EquipmentRecord,
   Floor,
   InvoiceRecord,
+  LabTestRecord,
   LibraryResourceResponse,
   Lot,
   MaintenanceResponse,
@@ -821,6 +824,60 @@ export function useCloseQualityCheck(tenantId: string | undefined, projectId: st
       });
       await queryClient.invalidateQueries({
         queryKey: queryKeys.qualityDashboard(tenantId ?? 'none', projectId),
+      });
+    },
+  });
+}
+
+export function useCreateLabTest(tenantId: string | undefined, projectId: string) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (input: Input<typeof createLabTestSchema>) =>
+      apiFetch<{ labTest: LabTestRecord }>(
+        `/api/v1/tenants/${tenantId}/projects/${projectId}/lab-tests`,
+        { method: 'POST', body: JSON.stringify(input) },
+      ),
+    onSuccess: async () => {
+      await queryClient.invalidateQueries({
+        queryKey: ['lab-tests', tenantId ?? 'none', projectId],
+      });
+    },
+  });
+}
+
+export function useUpdateLabTest(tenantId: string | undefined, projectId: string) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({
+      labTestId,
+      input,
+    }: {
+      labTestId: string;
+      input: Input<typeof updateLabTestSchema>;
+    }) =>
+      apiFetch<{ labTest: LabTestRecord }>(
+        `/api/v1/tenants/${tenantId}/projects/${projectId}/lab-tests/${labTestId}`,
+        { method: 'PATCH', body: JSON.stringify(input) },
+      ),
+    onSuccess: async () => {
+      await queryClient.invalidateQueries({
+        queryKey: ['lab-tests', tenantId ?? 'none', projectId],
+      });
+    },
+  });
+}
+
+export function useDeleteLabTest(tenantId: string | undefined, projectId: string) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (labTestId: string) =>
+      apiFetch<{ deleted: boolean }>(
+        `/api/v1/tenants/${tenantId}/projects/${projectId}/lab-tests/${labTestId}`,
+        { method: 'DELETE' },
+      ),
+    onSuccess: async () => {
+      await queryClient.invalidateQueries({
+        queryKey: ['lab-tests', tenantId ?? 'none', projectId],
       });
     },
   });

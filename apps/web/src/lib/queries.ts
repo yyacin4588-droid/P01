@@ -16,6 +16,7 @@ import {
   type DocumentFilters,
   type EquipmentFilters,
   type InvoiceFilters,
+  type LabTestFilters,
   type LibraryResourceFilters,
   type MaintenanceFilters,
   type MaterialFilters,
@@ -47,6 +48,7 @@ import type {
   AiIngestionJobsResponse,
   AiRecommendationsResponse,
   ApiKeyRecord,
+  ArchitectureDashboard,
   AuditEntryRecord,
   BimClashRecord,
   BimDashboard,
@@ -71,6 +73,7 @@ import type {
   FourDTimeline,
   GeneralDashboard,
   InvoiceRecord,
+  LabTestRecord,
   LibraryResourceRecord,
   MaintenanceRecord,
   MaterialRecord,
@@ -265,7 +268,7 @@ export function useDocuments(
       apiFetch<DocumentPage>(
         `/api/v1/tenants/${tenantId}/projects/${projectId}/documents${buildQuery({
           page: filters.page ?? 1,
-          pageSize: 20,
+          pageSize: filters.pageSize ?? 20,
           search: filters.search,
           type: filters.type,
           status: filters.status,
@@ -410,6 +413,29 @@ export function useQualityChecks(
   });
 }
 
+export function useLabTests(
+  tenantId: string | undefined,
+  projectId: string | undefined,
+  filters: LabTestFilters,
+): UseQueryResult<PagedResponse<LabTestRecord>> {
+  return useQuery({
+    queryKey: queryKeys.labTests(tenantId ?? 'none', projectId ?? 'none', filters),
+    queryFn: () =>
+      apiFetch<PagedResponse<LabTestRecord>>(
+        `/api/v1/tenants/${tenantId}/projects/${projectId}/lab-tests${buildQuery({
+          page: filters.page ?? 1,
+          pageSize: 20,
+          search: filters.search,
+          testType: filters.testType,
+          result: filters.result,
+        })}`,
+      ),
+    enabled: Boolean(tenantId && projectId),
+    placeholderData: (previous) => previous,
+    retry: shouldRetry,
+  });
+}
+
 export function useSnagPhotos(
   tenantId: string | undefined,
   projectId: string | undefined,
@@ -527,6 +553,21 @@ export function useDocumentDashboard(
   });
 }
 
+export function useArchitectureDashboard(
+  tenantId: string | undefined,
+  projectId: string | undefined,
+): UseQueryResult<{ dashboard: ArchitectureDashboard }> {
+  return useQuery({
+    queryKey: queryKeys.architectureDashboard(tenantId ?? 'none', projectId ?? 'none'),
+    queryFn: () =>
+      apiFetch<{ dashboard: ArchitectureDashboard }>(
+        `/api/v1/tenants/${tenantId}/projects/${projectId}/dashboard/architecture`,
+      ),
+    enabled: Boolean(tenantId && projectId),
+    retry: shouldRetry,
+  });
+}
+
 export function useGeneralDashboard(
   tenantId: string | undefined,
   enabled = true,
@@ -598,7 +639,7 @@ export function useStakeholders(
       apiFetch<PagedResponse<StakeholderRecord>>(
         `/api/v1/tenants/${tenantId}/stakeholders${buildQuery({
           page: filters.page ?? 1,
-          pageSize: 20,
+          pageSize: filters.pageSize ?? 20,
           search: filters.search,
           type: filters.type,
           active: filters.active,

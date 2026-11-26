@@ -842,7 +842,9 @@
       "raisedAt": "Levée le",
       "verifiedAt": "Vérifiée le",
       "closedAt": "Fermée le",
-      "transitionNote": "Note de transition"
+      "transitionNote": "Note de transition",
+      "company": "Entreprise responsable",
+      "companyNone": "Non affectée"
     },
     "dueOn": "Échéance le {date}",
     "overdue": "En retard",
@@ -952,6 +954,10 @@
       "pass": "Conforme",
       "fail": "Non conforme",
       "na": "Non applicable"
+    },
+    "tabs": {
+      "checks": "Contrôles",
+      "labTests": "Essais"
     }
   },
   "meetings": {
@@ -2751,6 +2757,94 @@
         "ip": "Adresse IP",
         "hash": "Empreinte"
       }
+    }
+  },
+  "labTests": {
+    "title": "Essais et analyses",
+    "subtitle": "Essais de laboratoire sur béton, acier et sol avec certificats.",
+    "new": "Nouvel essai",
+    "count": "{count, plural, =0 {Aucun essai} one {# essai} other {# essais}}",
+    "searchPlaceholder": "Rechercher par référence ou intitulé…",
+    "allTypes": "Tous les types d'essai",
+    "allResults": "Tous les résultats",
+    "clearFilters": "Effacer les filtres",
+    "emptyTitle": "Aucun essai de laboratoire",
+    "emptyBody": "Enregistrez le premier prélèvement pour suivre ses résultats et son certificat.",
+    "noResultsTitle": "Aucun essai correspondant",
+    "noResultsBody": "Ajustez la recherche ou les filtres.",
+    "createTitle": "Enregistrer un essai de laboratoire",
+    "editTitle": "Modifier l'essai de laboratoire",
+    "formDescription": "Suivez le prélèvement, les mesures et le résultat de conformité.",
+    "created": "Essai de laboratoire enregistré.",
+    "updated": "Essai de laboratoire mis à jour.",
+    "deleted": "Essai de laboratoire supprimé.",
+    "deleteTitle": "Supprimer l'essai de laboratoire",
+    "deleteBody": "Cet essai sera supprimé définitivement. Seuls les essais au résultat en attente peuvent être supprimés.",
+    "table": {
+      "reference": "Référence",
+      "title": "Intitulé",
+      "type": "Type d'essai",
+      "result": "Résultat",
+      "testedAt": "Testé le"
+    },
+    "types": {
+      "concrete": "Béton",
+      "steel": "Acier",
+      "soil": "Sol",
+      "other": "Autre"
+    },
+    "results": {
+      "pending": "En attente",
+      "pass": "Conforme",
+      "fail": "Non conforme"
+    },
+    "fields": {
+      "reference": "Référence",
+      "referenceHint": "Lettres, chiffres, points et tirets uniquement.",
+      "title": "Intitulé",
+      "testType": "Type d'essai",
+      "sampleReference": "Référence du prélèvement",
+      "sampledAt": "Prélevé le",
+      "testedAt": "Testé le",
+      "laboratory": "Laboratoire",
+      "result": "Résultat",
+      "certificate": "Document du certificat",
+      "notes": "Notes",
+      "building": "Bâtiment",
+      "floor": "Étage",
+      "zone": "Zone",
+      "room": "Local",
+      "lot": "Lot",
+      "none": "Aucun"
+    },
+    "measurementsTitle": "Mesures",
+    "addMeasurement": "Ajouter une mesure",
+    "removeMeasurement": "Supprimer la mesure",
+    "measurementLabel": "Mesure",
+    "measurementValue": "Valeur",
+    "measurementUnit": "Unité",
+    "measurementRequirement": "Exigence",
+    "measurementCompliant": "Conformité",
+    "compliantYes": "Conforme",
+    "compliantNo": "Non conforme",
+    "compliantUnknown": "Non évaluée",
+    "dateOrder": "La date d'essai doit être postérieure ou égale à la date de prélèvement."
+  },
+  "architecture": {
+    "title": "Tableau de bord architectural (G02)",
+    "subtitle": "Production des plans, décisions de visa et indicateurs de coordination architecturale.",
+    "plansTotalHint": "Sur {total} plans",
+    "kpi": {
+      "projectsInDesign": "Projets en conception",
+      "plansInProduction": "Plans en production",
+      "plansSubmittedForReview": "Soumis à visa",
+      "plansApproved": "Plans approuvés",
+      "plansRejected": "Plans rejetés",
+      "plansAwaitingRevision": "En attente de révision",
+      "revisionsCount": "Révisions émises",
+      "designedArea": "Surface conçue",
+      "designProgress": "Avancement des études",
+      "coordinationAlerts": "Alertes de coordination"
     }
   }
 }

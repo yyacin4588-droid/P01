@@ -2,6 +2,7 @@
 
 import {
   Archive,
+  Building2,
   CheckCircle2,
   ChevronLeft,
   ChevronRight,
@@ -10,12 +11,19 @@ import {
   FileText,
   FileWarning,
   FolderOpen,
+  Gauge,
+  GitBranch,
   Inbox,
   MessagesSquare,
   MoreHorizontal,
   Pencil,
+  PencilRuler,
   Plus,
+  RotateCcw,
+  Ruler,
   Search,
+  TriangleAlert,
+  XCircle,
 } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
 import { useEffect, useState } from 'react';
@@ -44,9 +52,10 @@ import {
   TableRow,
 } from '@p01/ui';
 import { DOCUMENT_STATUSES, DOCUMENT_TYPES } from '@p01/shared';
-import { formatDateTime, formatNumber } from '@/lib/format';
+import { formatArea, formatDateTime, formatNumber } from '@/lib/format';
 import { hasPermission } from '@/lib/permissions';
-import { useDocumentDashboard, useDocuments } from '@/lib/queries';
+import { useDashboardStream } from '@/lib/dashboard-stream';
+import { useArchitectureDashboard, useDocumentDashboard, useDocuments } from '@/lib/queries';
 import { useDebouncedValue } from '@/lib/use-debounced-value';
 import type { DocumentRecord } from '@/lib/types';
 import { useProjectContext } from '@/components/projects/project-context';
@@ -79,6 +88,7 @@ function DocumentsSkeleton() {
 
 export default function DocumentsPage() {
   const t = useTranslations('documents');
+  const g02 = useTranslations('architecture');
   const common = useTranslations('common');
   const locale = useLocale();
   const { tenant, permissions } = useWorkspace();
@@ -100,6 +110,8 @@ export default function DocumentsPage() {
     page,
   });
   const dashboard = useDocumentDashboard(tenant.id, project.id);
+  const architecture = useArchitectureDashboard(tenant.id, project.id);
+  useDashboardStream({ tenantId: tenant.id, projectId: project.id });
 
   useEffect(() => {
     setPage(1);
@@ -112,6 +124,7 @@ export default function DocumentsPage() {
   const items = documents.data?.items ?? [];
   const filtersActive = Boolean(debouncedSearch || type || status);
   const kpi = dashboard.data?.dashboard;
+  const arch = architecture.data?.dashboard;
 
   if (documents.isPending && !documents.data) {
     return <DocumentsSkeleton />;
@@ -203,6 +216,86 @@ export default function DocumentsPage() {
           loading={dashboard.isPending}
         />
       </div>
+
+      <section aria-labelledby="architecture-dashboard-heading" className="space-y-3">
+        <div className="space-y-1">
+          <h2 id="architecture-dashboard-heading" className="text-base font-semibold">
+            {g02('title')}
+          </h2>
+          <p className="max-w-3xl text-sm text-muted-foreground">{g02('subtitle')}</p>
+        </div>
+        <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-5">
+          <KpiCard
+            label={g02('kpi.projectsInDesign')}
+            value={formatNumber(arch?.projectsInDesign ?? 0, locale)}
+            icon={Building2}
+            tone="info"
+            loading={architecture.isPending}
+          />
+          <KpiCard
+            label={g02('kpi.plansInProduction')}
+            value={formatNumber(arch?.plansInProduction ?? 0, locale)}
+            icon={PencilRuler}
+            loading={architecture.isPending}
+          />
+          <KpiCard
+            label={g02('kpi.plansSubmittedForReview')}
+            value={formatNumber(arch?.plansSubmittedForReview ?? 0, locale)}
+            icon={Clock3}
+            tone="warning"
+            loading={architecture.isPending}
+          />
+          <KpiCard
+            label={g02('kpi.plansApproved')}
+            value={formatNumber(arch?.plansApproved ?? 0, locale)}
+            icon={CheckCircle2}
+            tone="success"
+            loading={architecture.isPending}
+          />
+          <KpiCard
+            label={g02('kpi.plansRejected')}
+            value={formatNumber(arch?.plansRejected ?? 0, locale)}
+            icon={XCircle}
+            tone="destructive"
+            loading={architecture.isPending}
+          />
+          <KpiCard
+            label={g02('kpi.plansAwaitingRevision')}
+            value={formatNumber(arch?.plansAwaitingRevision ?? 0, locale)}
+            icon={RotateCcw}
+            tone="warning"
+            loading={architecture.isPending}
+          />
+          <KpiCard
+            label={g02('kpi.revisionsCount')}
+            value={formatNumber(arch?.revisionsCount ?? 0, locale)}
+            icon={GitBranch}
+            tone="muted"
+            loading={architecture.isPending}
+          />
+          <KpiCard
+            label={g02('kpi.designedArea')}
+            value={formatArea(arch?.designedArea ?? 0, locale)}
+            icon={Ruler}
+            tone="info"
+            loading={architecture.isPending}
+          />
+          <KpiCard
+            label={g02('kpi.designProgress')}
+            value={`${formatNumber(arch?.designProgress ?? 0, locale)}%`}
+            hint={g02('plansTotalHint', { total: arch?.plansTotal ?? 0 })}
+            icon={Gauge}
+            loading={architecture.isPending}
+          />
+          <KpiCard
+            label={g02('kpi.coordinationAlerts')}
+            value={formatNumber(arch?.coordinationAlerts ?? 0, locale)}
+            icon={TriangleAlert}
+            tone="destructive"
+            loading={architecture.isPending}
+          />
+        </div>
+      </section>
 
       <Card className="p-3">
         <div className="flex flex-col gap-2 lg:flex-row">

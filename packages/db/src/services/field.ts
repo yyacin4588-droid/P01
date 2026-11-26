@@ -2,6 +2,8 @@ import {
   DomainError,
   newId,
   type DailyReportStatus,
+  type LabTestResult,
+  type LabTestType,
   type ObservationSeverity,
   type ObservationStatus,
   type QualityCheckResult,
@@ -16,6 +18,7 @@ import {
   buildings,
   dailyReports,
   floors,
+  labTests,
   lots,
   observations,
   photos,
@@ -117,6 +120,7 @@ export interface CreateSnagInput {
   readonly priority?: SnagPriority;
   readonly observationId?: string | null;
   readonly assignedTo?: string | null;
+  readonly stakeholderId?: string | null;
   readonly dueDate?: Date | null;
   readonly buildingId?: string | null;
   readonly floorId?: string | null;
@@ -132,6 +136,7 @@ export interface UpdateSnagInput {
   readonly priority?: SnagPriority;
   readonly observationId?: string | null;
   readonly assignedTo?: string | null;
+  readonly stakeholderId?: string | null;
   readonly dueDate?: Date | null;
   readonly buildingId?: string | null;
   readonly floorId?: string | null;
@@ -164,6 +169,44 @@ export interface UpdateQualityCheckInput {
   readonly status?: QualityCheckStatus;
   readonly checkedAt?: Date | null;
   readonly inspectorId?: string | null;
+  readonly notes?: string | null;
+  readonly buildingId?: string | null;
+  readonly floorId?: string | null;
+  readonly zoneId?: string | null;
+  readonly roomId?: string | null;
+  readonly lotId?: string | null;
+}
+
+export interface CreateLabTestInput {
+  readonly reference: string;
+  readonly title: string;
+  readonly testType?: LabTestType;
+  readonly sampleReference?: string | null;
+  readonly sampledAt?: Date | null;
+  readonly testedAt?: Date | null;
+  readonly laboratoryId?: string | null;
+  readonly result?: LabTestResult;
+  readonly measurements?: readonly Record<string, unknown>[];
+  readonly certificateDocumentId?: string | null;
+  readonly notes?: string | null;
+  readonly buildingId?: string | null;
+  readonly floorId?: string | null;
+  readonly zoneId?: string | null;
+  readonly roomId?: string | null;
+  readonly lotId?: string | null;
+}
+
+export interface UpdateLabTestInput {
+  readonly reference?: string;
+  readonly title?: string;
+  readonly testType?: LabTestType;
+  readonly sampleReference?: string | null;
+  readonly sampledAt?: Date | null;
+  readonly testedAt?: Date | null;
+  readonly laboratoryId?: string | null;
+  readonly result?: LabTestResult;
+  readonly measurements?: readonly Record<string, unknown>[];
+  readonly certificateDocumentId?: string | null;
   readonly notes?: string | null;
   readonly buildingId?: string | null;
   readonly floorId?: string | null;
@@ -265,6 +308,7 @@ export interface SnagRecord {
   readonly roomId: string | null;
   readonly lotId: string | null;
   readonly assignedTo: string | null;
+  readonly stakeholderId: string | null;
   readonly dueDate: string | null;
   readonly raisedAt: string | null;
   readonly raisedBy: string | null;
@@ -297,6 +341,32 @@ export interface QualityCheckRecord {
   readonly roomId: string | null;
   readonly lotId: string | null;
   readonly notes: string | null;
+  readonly createdBy: string | null;
+  readonly updatedBy: string | null;
+  readonly createdAt: string;
+  readonly updatedAt: string;
+}
+
+export interface LabTestRecord {
+  readonly id: string;
+  readonly tenantId: string;
+  readonly projectId: string;
+  readonly reference: string;
+  readonly title: string;
+  readonly testType: LabTestType;
+  readonly sampleReference: string | null;
+  readonly sampledAt: string | null;
+  readonly testedAt: string | null;
+  readonly laboratoryId: string | null;
+  readonly result: LabTestResult;
+  readonly measurements: readonly Record<string, unknown>[];
+  readonly certificateDocumentId: string | null;
+  readonly notes: string | null;
+  readonly buildingId: string | null;
+  readonly floorId: string | null;
+  readonly zoneId: string | null;
+  readonly roomId: string | null;
+  readonly lotId: string | null;
   readonly createdBy: string | null;
   readonly updatedBy: string | null;
   readonly createdAt: string;
@@ -360,6 +430,7 @@ export interface ListSnagsOptions {
   readonly status?: SnagStatus;
   readonly priority?: SnagPriority;
   readonly assignedTo?: string;
+  readonly stakeholderId?: string;
   readonly buildingId?: string;
   readonly lotId?: string;
   readonly overdue?: boolean;
@@ -385,10 +456,20 @@ export interface ListPhotosOptions {
   readonly qualityCheckId?: string;
 }
 
+export interface ListLabTestsOptions {
+  readonly page: number;
+  readonly pageSize: number;
+  readonly result?: LabTestResult;
+  readonly testType?: LabTestType;
+  readonly lotId?: string;
+  readonly search?: string;
+}
+
 type SiteVisitRow = typeof siteVisits.$inferSelect;
 type ObservationRow = typeof observations.$inferSelect;
 type SnagRow = typeof snags.$inferSelect;
 type QualityCheckRow = typeof qualityChecks.$inferSelect;
+type LabTestRow = typeof labTests.$inferSelect;
 type PhotoRow = typeof photos.$inferSelect;
 
 function mapSiteVisit(row: SiteVisitRow): SiteVisitRecord {
@@ -480,6 +561,7 @@ function mapSnag(row: SnagRow): SnagRecord {
     roomId: row.roomId,
     lotId: row.lotId,
     assignedTo: row.assignedTo,
+    stakeholderId: row.stakeholderId,
     dueDate: row.dueDate?.toISOString() ?? null,
     raisedAt: row.raisedAt?.toISOString() ?? null,
     raisedBy: row.raisedBy,
@@ -514,6 +596,34 @@ function mapQualityCheck(row: QualityCheckRow): QualityCheckRecord {
     roomId: row.roomId,
     lotId: row.lotId,
     notes: row.notes,
+    createdBy: row.createdBy,
+    updatedBy: row.updatedBy,
+    createdAt: row.createdAt.toISOString(),
+    updatedAt: row.updatedAt.toISOString(),
+  };
+}
+
+function mapLabTest(row: LabTestRow): LabTestRecord {
+  return {
+    id: row.id,
+    tenantId: row.tenantId,
+    projectId: row.projectId,
+    reference: row.reference,
+    title: row.title,
+    testType: row.testType,
+    sampleReference: row.sampleReference,
+    sampledAt: row.sampledAt?.toISOString() ?? null,
+    testedAt: row.testedAt?.toISOString() ?? null,
+    laboratoryId: row.laboratoryId,
+    result: row.result,
+    measurements: row.measurements,
+    certificateDocumentId: row.certificateDocumentId,
+    notes: row.notes,
+    buildingId: row.buildingId,
+    floorId: row.floorId,
+    zoneId: row.zoneId,
+    roomId: row.roomId,
+    lotId: row.lotId,
     createdBy: row.createdBy,
     updatedBy: row.updatedBy,
     createdAt: row.createdAt.toISOString(),
@@ -1529,6 +1639,7 @@ export async function createSnagInTransaction(
     roomId: source.roomId ?? null,
     lotId: source.lotId ?? null,
     assignedTo: input.assignedTo ?? null,
+    stakeholderId: input.stakeholderId ?? null,
     dueDate: input.dueDate ?? null,
     createdBy: userId,
     updatedBy: userId,
@@ -1602,6 +1713,7 @@ export async function listSnags(
     if (options.status) conditions.push(eq(snags.status, options.status));
     if (options.priority) conditions.push(eq(snags.priority, options.priority));
     if (options.assignedTo) conditions.push(eq(snags.assignedTo, options.assignedTo));
+    if (options.stakeholderId) conditions.push(eq(snags.stakeholderId, options.stakeholderId));
     if (options.buildingId) conditions.push(eq(snags.buildingId, options.buildingId));
     if (options.lotId) conditions.push(eq(snags.lotId, options.lotId));
     if (options.overdue) {
@@ -1673,6 +1785,7 @@ export async function updateSnag(
       if (input.priority !== undefined) values.priority = input.priority;
       if (input.observationId !== undefined) values.observationId = input.observationId;
       if (input.assignedTo !== undefined) values.assignedTo = input.assignedTo;
+      if (input.stakeholderId !== undefined) values.stakeholderId = input.stakeholderId;
       if (input.dueDate !== undefined) values.dueDate = input.dueDate;
       if (input.buildingId !== undefined) values.buildingId = input.buildingId;
       if (input.floorId !== undefined) values.floorId = input.floorId;
@@ -2096,6 +2209,267 @@ export async function closeQualityCheck(
     });
 
     return mapQualityCheck(after);
+  });
+}
+
+async function loadLabTestRow(
+  tx: AppTransaction,
+  tenantId: string,
+  projectId: string,
+  labTestId: string,
+): Promise<LabTestRow> {
+  const [row] = await tx
+    .select()
+    .from(labTests)
+    .where(
+      and(
+        eq(labTests.tenantId, tenantId),
+        eq(labTests.projectId, projectId),
+        eq(labTests.id, labTestId),
+        isNull(labTests.deletedAt),
+      ),
+    );
+  if (!row) {
+    throw new DomainError('LAB_TEST_NOT_FOUND', 'Laboratory test not found', 404);
+  }
+  return row;
+}
+
+export async function createLabTest(
+  db: Database,
+  tenantId: string,
+  userId: string,
+  projectId: string,
+  input: CreateLabTestInput,
+): Promise<LabTestRecord> {
+  try {
+    return await db.withTenant(tenantId, userId, async (tx) => {
+      await loadProjectRow(tx, tenantId, projectId);
+      await assertHierarchy(tx, tenantId, projectId, input);
+
+      const labTestId = newId();
+      await tx.insert(labTests).values({
+        id: labTestId,
+        tenantId,
+        projectId,
+        reference: input.reference,
+        title: input.title,
+        testType: input.testType ?? 'concrete',
+        sampleReference: input.sampleReference ?? null,
+        sampledAt: input.sampledAt ?? null,
+        testedAt: input.testedAt ?? null,
+        laboratoryId: input.laboratoryId ?? null,
+        result: input.result ?? 'pending',
+        measurements: input.measurements ?? [],
+        certificateDocumentId: input.certificateDocumentId ?? null,
+        notes: input.notes ?? null,
+        buildingId: input.buildingId ?? null,
+        floorId: input.floorId ?? null,
+        zoneId: input.zoneId ?? null,
+        roomId: input.roomId ?? null,
+        lotId: input.lotId ?? null,
+        createdBy: userId,
+        updatedBy: userId,
+      });
+
+      await appendAudit(tx, {
+        tenantId,
+        projectId,
+        actorUserId: userId,
+        action: 'lab_test.created',
+        resourceType: 'lab_test',
+        resourceId: labTestId,
+        after: {
+          reference: input.reference,
+          title: input.title,
+          testType: input.testType ?? 'concrete',
+          result: input.result ?? 'pending',
+        },
+      });
+
+      const row = await loadLabTestRow(tx, tenantId, projectId, labTestId);
+      return mapLabTest(row);
+    });
+  } catch (error) {
+    if (isUniqueViolation(error, 'lab_tests_tenant_project_reference_uq')) {
+      throw new DomainError(
+        'LAB_TEST_REFERENCE_TAKEN',
+        'Laboratory test reference is already in use',
+        409,
+      );
+    }
+    throw error;
+  }
+}
+
+export async function listLabTests(
+  db: Database,
+  tenantId: string,
+  userId: string,
+  projectId: string,
+  options: ListLabTestsOptions,
+): Promise<PageResult<LabTestRecord>> {
+  return db.withTenant(tenantId, userId, async (tx) => {
+    await loadProjectRow(tx, tenantId, projectId);
+    const conditions = [
+      eq(labTests.tenantId, tenantId),
+      eq(labTests.projectId, projectId),
+      isNull(labTests.deletedAt),
+    ];
+    if (options.result) conditions.push(eq(labTests.result, options.result));
+    if (options.testType) conditions.push(eq(labTests.testType, options.testType));
+    if (options.lotId) conditions.push(eq(labTests.lotId, options.lotId));
+    if (options.search) {
+      const pattern = `%${options.search}%`;
+      const search = or(
+        ilike(labTests.reference, pattern),
+        ilike(labTests.title, pattern),
+        ilike(labTests.sampleReference, pattern),
+      );
+      if (search) conditions.push(search);
+    }
+    const where = and(...conditions);
+    const offset = (options.page - 1) * options.pageSize;
+    const [rows, totalRows] = await Promise.all([
+      tx
+        .select()
+        .from(labTests)
+        .where(where)
+        .orderBy(desc(labTests.createdAt), desc(labTests.id))
+        .limit(options.pageSize)
+        .offset(offset),
+      tx.select({ count: sql<number>`count(*)::int` }).from(labTests).where(where),
+    ]);
+    return {
+      items: rows.map(mapLabTest),
+      page: options.page,
+      pageSize: options.pageSize,
+      total: totalRows[0]?.count ?? 0,
+    };
+  });
+}
+
+export async function getLabTest(
+  db: Database,
+  tenantId: string,
+  userId: string,
+  projectId: string,
+  labTestId: string,
+): Promise<LabTestRecord> {
+  return db.withTenant(tenantId, userId, async (tx) => {
+    const row = await loadLabTestRow(tx, tenantId, projectId, labTestId);
+    return mapLabTest(row);
+  });
+}
+
+export async function updateLabTest(
+  db: Database,
+  tenantId: string,
+  userId: string,
+  projectId: string,
+  labTestId: string,
+  input: UpdateLabTestInput,
+): Promise<LabTestRecord> {
+  try {
+    return await db.withTenant(tenantId, userId, async (tx) => {
+      const before = await loadLabTestRow(tx, tenantId, projectId, labTestId);
+      await assertHierarchy(tx, tenantId, projectId, input);
+
+      const values: Partial<typeof labTests.$inferInsert> = { updatedBy: userId };
+      if (input.reference !== undefined) values.reference = input.reference;
+      if (input.title !== undefined) values.title = input.title;
+      if (input.testType !== undefined) values.testType = input.testType;
+      if (input.sampleReference !== undefined) values.sampleReference = input.sampleReference;
+      if (input.sampledAt !== undefined) values.sampledAt = input.sampledAt;
+      if (input.testedAt !== undefined) values.testedAt = input.testedAt;
+      if (input.laboratoryId !== undefined) values.laboratoryId = input.laboratoryId;
+      if (input.result !== undefined) values.result = input.result;
+      if (input.measurements !== undefined) values.measurements = input.measurements;
+      if (input.certificateDocumentId !== undefined) {
+        values.certificateDocumentId = input.certificateDocumentId;
+      }
+      if (input.notes !== undefined) values.notes = input.notes;
+      if (input.buildingId !== undefined) values.buildingId = input.buildingId;
+      if (input.floorId !== undefined) values.floorId = input.floorId;
+      if (input.zoneId !== undefined) values.zoneId = input.zoneId;
+      if (input.roomId !== undefined) values.roomId = input.roomId;
+      if (input.lotId !== undefined) values.lotId = input.lotId;
+
+      const [after] = await tx
+        .update(labTests)
+        .set(values)
+        .where(
+          and(
+            eq(labTests.tenantId, tenantId),
+            eq(labTests.projectId, projectId),
+            eq(labTests.id, labTestId),
+          ),
+        )
+        .returning();
+      if (!after) {
+        throw new DomainError('LAB_TEST_NOT_FOUND', 'Laboratory test not found', 404);
+      }
+
+      await appendAudit(tx, {
+        tenantId,
+        projectId,
+        actorUserId: userId,
+        action: 'lab_test.updated',
+        resourceType: 'lab_test',
+        resourceId: labTestId,
+        before: mapLabTest(before) as unknown as Record<string, unknown>,
+        after: mapLabTest(after) as unknown as Record<string, unknown>,
+      });
+
+      return mapLabTest(after);
+    });
+  } catch (error) {
+    if (isUniqueViolation(error, 'lab_tests_tenant_project_reference_uq')) {
+      throw new DomainError(
+        'LAB_TEST_REFERENCE_TAKEN',
+        'Laboratory test reference is already in use',
+        409,
+      );
+    }
+    throw error;
+  }
+}
+
+export async function deleteLabTest(
+  db: Database,
+  tenantId: string,
+  userId: string,
+  projectId: string,
+  labTestId: string,
+): Promise<void> {
+  await db.withTenant(tenantId, userId, async (tx) => {
+    const before = await loadLabTestRow(tx, tenantId, projectId, labTestId);
+    if (before.result !== 'pending') {
+      throw new DomainError(
+        'LAB_TEST_LOCKED',
+        'Only laboratory tests without a result can be deleted',
+        409,
+      );
+    }
+    await tx
+      .update(labTests)
+      .set({ deletedAt: new Date(), updatedBy: userId })
+      .where(
+        and(
+          eq(labTests.tenantId, tenantId),
+          eq(labTests.projectId, projectId),
+          eq(labTests.id, labTestId),
+        ),
+      );
+    await appendAudit(tx, {
+      tenantId,
+      projectId,
+      actorUserId: userId,
+      action: 'lab_test.deleted',
+      resourceType: 'lab_test',
+      resourceId: labTestId,
+      before: mapLabTest(before) as unknown as Record<string, unknown>,
+    });
   });
 }
 

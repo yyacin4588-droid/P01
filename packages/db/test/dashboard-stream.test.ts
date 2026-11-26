@@ -6,9 +6,18 @@ describe('dashboard stream section mapping', () => {
     expect(resolveDashboardSections('project', ['schedule_activity'])).toEqual(['field']);
     expect(resolveDashboardSections('project', ['certification'])).toEqual(['finance']);
     expect(resolveDashboardSections('project', ['stock_movement'])).toEqual(['resources']);
+    expect(resolveDashboardSections('project', ['quality_check'])).toEqual(['field', 'quality']);
+    expect(resolveDashboardSections('project', ['document'])).toEqual(['documents']);
     expect(
       resolveDashboardSections('project', ['snag', 'payment', 'workforce']),
-    ).toEqual(['field', 'finance', 'resources']);
+    ).toEqual(['field', 'finance', 'resources', 'quality']);
+  });
+
+  it('maps quality and documentary resources to their own sections', () => {
+    expect(resolveDashboardSections('project', ['snag'])).toEqual(['field', 'quality']);
+    expect(resolveDashboardSections('project', ['stakeholder'])).toEqual(['quality']);
+    expect(resolveDashboardSections('project', ['lot'])).toEqual(['quality']);
+    expect(resolveDashboardSections('project', ['room'])).toEqual(['documents']);
   });
 
   it('refreshes every project section when the project itself changes', () => {
@@ -16,11 +25,13 @@ describe('dashboard stream section mapping', () => {
       'field',
       'finance',
       'resources',
+      'quality',
+      'documents',
     ]);
   });
 
   it('ignores project resource types that no KPI dashboard reads', () => {
-    expect(resolveDashboardSections('project', ['document', 'bim_model'])).toEqual([]);
+    expect(resolveDashboardSections('project', ['bim_model', 'whatsapp_message'])).toEqual([]);
     expect(resolveDashboardSections('project', [])).toEqual([]);
   });
 

@@ -25,7 +25,7 @@
 | 42  | `checksPending`         | الضوابط في الانتظار                                                       | `quality_checks.status = 'planned'`                                     |
 | 43  | `nonConformitiesOpen`   | حالات عدم المطابقة المفتوحة                                               | `quality_checks.result = 'fail' AND closed_at IS NULL`                  |
 | 44  | `nonConformitiesClosed` | حالات عدم المطابقة المغلقة                                                | `quality_checks.result = 'fail' AND closed_at IS NOT NULL`              |
-| 45  | `snagsByCompany`        | التحفظات حسب الشركة — **مؤجل إلى P3**                                     | يتطلب ربط التحفظة بمقاول/شركة عبر `lots → contracts`؛ غير موجود بعد     |
+| 45  | `snagsByCompany`        | التحفظات حسب الشركة المسؤولة (المقاول/المتدخل)                            | `snags` مجمعة بـ`stakeholder_id` مع `INNER JOIN stakeholders`؛ التحفظات بلا شركة مسؤولة لا تظهر في التجميع |
 | 46  | `snagsByLot`            | عدد التحفظات لكل `lot`                                                    | `snags` مجمعة بـ`lot_id` مع `LEFT JOIN lots` (يشمل الـlots بصفر تحفظات) |
 | 47  | `snagsByBuilding`       | عدد التحفظات لكل مبنى                                                     | `snags` مجمعة بـ`building_id` مع `LEFT JOIN buildings`                  |
 | 48  | `snagsOverdue`          | التحفظات المتأخرة                                                         | `snags.due_date < now() AND status NOT IN ('closed', 'verified')`       |
@@ -258,12 +258,39 @@
 4. التصادم المرتبط بتحفظة لا يُعد محلولًا تلقائيًا؛ يبقى مفتوحًا حتى تغيير حالته إلى `resolved` أو `ignored`.
 5. كل الاستعلامات مقيدة بـ`tenant_id` و`project_id` وتستثني المحذوف ناعمًا، وتخضع لـRLS عبر `withTenant`.
 
-## المجموعات الأخرى (G02 وG09)
+## G02 — لوحة القيادة المعمارية (Menu 03)
 
-| المجموعة | المرحلة | الحالة                                                  |
-| -------- | ------- | ------------------------------------------------------- |
-| G02      | P2      | مؤشرات المخططات جاهزة جزئيًا في G06 (الوثائق والمخططات) |
-| G09      | P5      | يعتمد على مخرجات AI والتوصيات                           |
+الخدمة: `getArchitectureDashboard` في `packages/db/src/services/dashboard.ts`.
+المسار: `GET /api/v1/tenants/:tenantId/projects/:projectId/dashboard/architecture`.
+الصلاحية: `document:read`.
+
+| #   | المؤشر (المفتاح)      | المعادلة / التعريف                                     | الجدول والشرط                                                                                                     |
+| --- | --------------------- | ------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------- |
+| 11  | `projectsInDesign`    | مشاريع في طور التصميم                                  | `projects.status = 'design'` داخل الشركة (مشروع اللوحة يجب أن يكون قابلاً للوصول)                                  |
+| 12  | `plansInProduction`   | مخططات قيد الإنتاج                                     | `documents.type = 'plan' AND status = 'draft'`                                                                     |
+| 13  | `plansSubmittedForReview` | مخططات مسلّمة للمراقبة                             | `documents.type = 'plan' AND status = 'in_review'`                                                                 |
+| 14  | `plansApproved`       | مخططات معتمدة                                          | `documents.type = 'plan' AND status = 'approved'`                                                                  |
+| 15  | `plansRejected`       | مخططات مرفوضة (وثائق فريدة)                            | `count(distinct document_id)` من `document_visas` حيث `decision = 'rejected'` والوثيقة `type = 'plan'`              |
+| 16  | `plansAwaitingRevision` | مخططات في انتظار التعديل                             | مخططات نسختها الحالية (`current_version_id`) تحمل تأشيرة `rejected`                                               |
+| 17  | `revisionsCount`      | عدد المراجعات (الإصدارات)                              | `document_versions` المنتمية لمخططات غير محذوفة                                                                   |
+| 18  | `designedArea`        | المساحات المنجزة تصميمًا (م²)                          | `sum(rooms.area)` للمحلات الواقعة في مبانٍ تملك مخططًا معتمدًا واحدًا على الأقل (`documents.building_id`)          |
+| 19  | `designProgress`      | تقدم الدراسات المعمارية = `rate(plansApproved, plansTotal)` | `plansTotal` = كل مخططات المشروع غير المحذوفة                                                                |
+| 20  | `coordinationAlerts`  | إنذارات التنسيق المعماري                               | `plansAwaitingRevision + مخططات in_review` لم تُحدَّث منذ أكثر من 14 يومًا                                        |
+
+ملاحظات دقة:
+
+1. `plansRejected` يُحتسب على مستوى الوثيقة لا النسخة: مخطط واحد برسالتَي رفض يبقى مخططًا واحدًا، بينما يزداد `revisionsCount`.
+2. `plansAwaitingRevision` يشترط أن تكون التأشيرة المرفوضة على **النسخة الحالية** تحديدًا؛ رفض نسخة قديمة استُبدلت لا يُبقي المخطط في قائمة الانتظار.
+3. `designedArea` لا يجمع مساحات المبنى كاملًا، بل المحلات (`rooms`) الفعلية المرتبطة بطوابق (`floors`) المبنى، لتجنّب احتساب المساحات غير المبرمجة.
+4. `coordinationAlerts` لا يعدّ المخططات المرفوضة مرتين؛ الانتظار يُحسب مرة واحدة، والمراجعات المتأخرة تُضاف إليه.
+5. كل الاستعلامات مقيدة بـ`tenant_id` و`project_id` وتستثني المحذوف ناعمًا، وتخضع لـRLS عبر `withTenant`؛ الوصول إلى مشروع خارج صلاحية المستخدم يُرفض قبل تنفيذ الاستعلامات (`loadProjectRow`).
+
+## المجموعات الأخرى (G09)
+
+| المجموعة | المرحلة | الحالة                                                                                 |
+| -------- | ------- | -------------------------------------------------------------------------------------- |
+| G02      | P2      | منفذة بالكامل في `getArchitectureDashboard` (المؤشرات 11–20) وواجهة تبويب الوثائق       |
+| G09      | P5      | يعتمد على مخرجات AI والتوصيات                                                          |
 
 ## قواعد التحديث
 

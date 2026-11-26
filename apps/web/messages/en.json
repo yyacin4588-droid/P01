@@ -842,7 +842,9 @@
       "raisedAt": "Raised at",
       "verifiedAt": "Verified at",
       "closedAt": "Closed at",
-      "transitionNote": "Transition note"
+      "transitionNote": "Transition note",
+      "company": "Responsible company",
+      "companyNone": "Not assigned"
     },
     "dueOn": "Due on {date}",
     "overdue": "Overdue",
@@ -952,6 +954,10 @@
       "pass": "Pass",
       "fail": "Fail",
       "na": "Not applicable"
+    },
+    "tabs": {
+      "checks": "Controls",
+      "labTests": "Laboratory tests"
     }
   },
   "meetings": {
@@ -2751,6 +2757,94 @@
         "ip": "IP address",
         "hash": "Hash"
       }
+    }
+  },
+  "labTests": {
+    "title": "Laboratory tests and analyses",
+    "subtitle": "Laboratory tests on concrete, steel and soil with certificates.",
+    "new": "New test",
+    "count": "{count, plural, =0 {No tests} one {# test} other {# tests}}",
+    "searchPlaceholder": "Search by reference or title…",
+    "allTypes": "All test types",
+    "allResults": "All results",
+    "clearFilters": "Clear filters",
+    "emptyTitle": "No laboratory tests yet",
+    "emptyBody": "Record the first sample to track its results and certificate.",
+    "noResultsTitle": "No matching tests",
+    "noResultsBody": "Adjust the search or filters.",
+    "createTitle": "Record a laboratory test",
+    "editTitle": "Edit laboratory test",
+    "formDescription": "Track the sample, measurements and compliance result.",
+    "created": "Laboratory test recorded.",
+    "updated": "Laboratory test updated.",
+    "deleted": "Laboratory test deleted.",
+    "deleteTitle": "Delete laboratory test",
+    "deleteBody": "This test will be removed permanently. Only tests with a pending result can be deleted.",
+    "table": {
+      "reference": "Reference",
+      "title": "Title",
+      "type": "Test type",
+      "result": "Result",
+      "testedAt": "Tested at"
+    },
+    "types": {
+      "concrete": "Concrete",
+      "steel": "Steel",
+      "soil": "Soil",
+      "other": "Other"
+    },
+    "results": {
+      "pending": "Pending",
+      "pass": "Pass",
+      "fail": "Fail"
+    },
+    "fields": {
+      "reference": "Reference",
+      "referenceHint": "Letters, digits, dots and dashes only.",
+      "title": "Title",
+      "testType": "Test type",
+      "sampleReference": "Sample reference",
+      "sampledAt": "Sampled at",
+      "testedAt": "Tested at",
+      "laboratory": "Laboratory",
+      "result": "Result",
+      "certificate": "Certificate document",
+      "notes": "Notes",
+      "building": "Building",
+      "floor": "Floor",
+      "zone": "Zone",
+      "room": "Room",
+      "lot": "Work lot",
+      "none": "None"
+    },
+    "measurementsTitle": "Measurements",
+    "addMeasurement": "Add measurement",
+    "removeMeasurement": "Remove measurement",
+    "measurementLabel": "Measurement",
+    "measurementValue": "Value",
+    "measurementUnit": "Unit",
+    "measurementRequirement": "Requirement",
+    "measurementCompliant": "Compliance",
+    "compliantYes": "Compliant",
+    "compliantNo": "Not compliant",
+    "compliantUnknown": "Not assessed",
+    "dateOrder": "Test date must be on or after the sampling date."
+  },
+  "architecture": {
+    "title": "Architecture dashboard (G02)",
+    "subtitle": "Plan production, visa decisions and architectural coordination indicators.",
+    "plansTotalHint": "Out of {total} plans",
+    "kpi": {
+      "projectsInDesign": "Projects in design",
+      "plansInProduction": "Plans in production",
+      "plansSubmittedForReview": "Submitted for review",
+      "plansApproved": "Approved plans",
+      "plansRejected": "Rejected plans",
+      "plansAwaitingRevision": "Awaiting revision",
+      "revisionsCount": "Revisions issued",
+      "designedArea": "Designed area",
+      "designProgress": "Design progress",
+      "coordinationAlerts": "Coordination alerts"
     }
   }
 }

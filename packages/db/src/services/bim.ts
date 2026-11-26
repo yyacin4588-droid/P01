@@ -941,7 +941,7 @@ export async function listBimElements(
       }
     }
     if (options.linked !== undefined) {
-      const exists = sql`exists (select 1 from ${bimElementLinks} where ${bimElementLinks.tenantId} = ${tenantId} and ${bimElementLinks.projectId} = ${projectId} and ${bimElementLinks.elementId} = ${bimElements.id} and ${bimElementLinks.deletedAt} is null)`;
+      const exists = sql`exists (select 1 from ${bimElementLinks} where ${bimElementLinks.tenantId} = ${tenantId} and ${bimElementLinks.projectId} = ${projectId} and ${bimElementLinks.elementId} = bim_elements.id and ${bimElementLinks.deletedAt} is null)`;
       conditions.push(options.linked ? exists : sql`not (${exists})`);
     }
     const where = and(...conditions);

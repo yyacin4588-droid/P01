@@ -10,7 +10,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@p01/ui';
-import type { ProjectMember, ProjectStructure } from '@/lib/types';
+import type { ProjectMember, ProjectStructure, StakeholderRecord } from '@/lib/types';
 
 export function dateInputValue(value: string | null | undefined): string {
   return value ? value.slice(0, 10) : '';
@@ -187,6 +187,45 @@ export function HierarchySelects({
         </Select>
       </Field>
     </div>
+  );
+}
+
+export function StakeholderSelect({
+  label,
+  value,
+  onChange,
+  stakeholders,
+  noneLabel,
+  disabled = false,
+}: {
+  readonly label: string;
+  readonly value: string | null | undefined;
+  readonly onChange: (value: string | null) => void;
+  readonly stakeholders: readonly StakeholderRecord[];
+  readonly noneLabel: string;
+  readonly disabled?: boolean;
+}) {
+  return (
+    <Field>
+      <Label>{label}</Label>
+      <Select
+        value={value ?? 'none'}
+        disabled={disabled}
+        onValueChange={(next) => onChange(next === 'none' ? null : next)}
+      >
+        <SelectTrigger aria-label={label}>
+          <SelectValue />
+        </SelectTrigger>
+        <SelectContent>
+          <SelectItem value="none">{noneLabel}</SelectItem>
+          {stakeholders.map((stakeholder) => (
+            <SelectItem key={stakeholder.id} value={stakeholder.id}>
+              {stakeholder.code} — {stakeholder.name}
+            </SelectItem>
+          ))}
+        </SelectContent>
+      </Select>
+    </Field>
   );
 }
 

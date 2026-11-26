@@ -167,6 +167,66 @@ describe('dashboard SSE streams', () => {
     expect(buffer).toContain('"sections":["field"]');
   });
 
+  it('streams the quality section after a quality check is created', async () => {
+    const controller = new AbortController();
+    const response = await fetch(projectStreamUrl(alpha), {
+      headers: {
+        accept: 'text/event-stream',
+        cookie: cookieHeaderFor(alpha.agent),
+      },
+      signal: controller.signal,
+    });
+    expect(response.status).toBe(200);
+
+    await alpha.agent
+      .post(`/api/v1/tenants/${alpha.tenantId}/projects/${alpha.projectId}/quality-checks`)
+      .send({
+        reference: `DSQC-${runId}`,
+        title: 'Dashboard stream quality check',
+        status: 'completed',
+        result: 'pass',
+        checkedAt: new Date().toISOString(),
+        checklist: [{ label: 'Enrobage conforme', result: 'pass' }],
+      })
+      .expect(201);
+
+    const buffer = await readUntil(response, controller, (value) =>
+      value.includes('"sections":["field","quality"]'),
+    );
+
+    expect(buffer).toContain('event: dashboard');
+    expect(buffer).toContain('"sections":["field","quality"]');
+  });
+
+  it('streams the documents section after a document is created', async () => {
+    const controller = new AbortController();
+    const response = await fetch(projectStreamUrl(alpha), {
+      headers: {
+        accept: 'text/event-stream',
+        cookie: cookieHeaderFor(alpha.agent),
+      },
+      signal: controller.signal,
+    });
+    expect(response.status).toBe(200);
+
+    await alpha.agent
+      .post(`/api/v1/tenants/${alpha.tenantId}/projects/${alpha.projectId}/documents`)
+      .send({
+        code: `DSDOC-${runId}`,
+        title: 'Dashboard stream report',
+        type: 'report',
+        issuedAt: '2026-11-20',
+      })
+      .expect(201);
+
+    const buffer = await readUntil(response, controller, (value) =>
+      value.includes('"sections":["documents"]'),
+    );
+
+    expect(buffer).toContain('event: dashboard');
+    expect(buffer).toContain('"sections":["documents"]');
+  });
+
   it('streams general dashboard changes at tenant level', async () => {
     const controller = new AbortController();
     const response = await fetch(

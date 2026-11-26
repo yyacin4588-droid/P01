@@ -3,7 +3,13 @@ import type { Database } from '../database';
 import { auditLog, projects } from '../schema';
 import { loadProjectRow } from './projects';
 
-export type DashboardSection = 'general' | 'field' | 'finance' | 'resources';
+export type DashboardSection =
+  | 'general'
+  | 'field'
+  | 'finance'
+  | 'resources'
+  | 'quality'
+  | 'documents';
 
 export type DashboardStreamScope = 'tenant' | 'project';
 
@@ -30,6 +36,8 @@ const PROJECT_SECTIONS: readonly Exclude<DashboardSection, 'general'>[] = [
   'field',
   'finance',
   'resources',
+  'quality',
+  'documents',
 ];
 
 const SECTION_RESOURCE_TYPES: Readonly<Record<Exclude<DashboardSection, 'general'>, ReadonlySet<string>>> =
@@ -62,6 +70,14 @@ const SECTION_RESOURCE_TYPES: Readonly<Record<Exclude<DashboardSection, 'general
       'equipment',
       'workforce',
     ]),
+    quality: new Set([
+      'quality_check',
+      'snag',
+      'stakeholder',
+      'lot',
+      'building',
+    ]),
+    documents: new Set(['document', 'room']),
   };
 
 const GENERAL_RESOURCE_TYPES: ReadonlySet<string> = new Set([

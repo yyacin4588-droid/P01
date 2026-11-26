@@ -25,6 +25,8 @@ import type {
   EquipmentStatus,
   FileScanStatus,
   InvoiceStatus,
+  LabTestResult,
+  LabTestType,
   LibraryCategory,
   LibraryStatus,
   MaintenanceStatus,
@@ -454,6 +456,7 @@ export interface SnagRecord {
   readonly description: string | null;
   readonly priority: SnagPriority;
   readonly status: SnagStatus;
+  readonly stakeholderId: string | null;
   readonly buildingId: string | null;
   readonly floorId: string | null;
   readonly zoneId: string | null;
@@ -492,6 +495,32 @@ export interface QualityCheckRecord {
   readonly roomId: string | null;
   readonly lotId: string | null;
   readonly notes: string | null;
+  readonly createdBy: string | null;
+  readonly updatedBy: string | null;
+  readonly createdAt: string;
+  readonly updatedAt: string;
+}
+
+export interface LabTestRecord {
+  readonly id: string;
+  readonly tenantId: string;
+  readonly projectId: string;
+  readonly reference: string;
+  readonly title: string;
+  readonly testType: LabTestType;
+  readonly sampleReference: string | null;
+  readonly sampledAt: string | null;
+  readonly testedAt: string | null;
+  readonly laboratoryId: string | null;
+  readonly result: LabTestResult;
+  readonly measurements: readonly Record<string, unknown>[];
+  readonly certificateDocumentId: string | null;
+  readonly notes: string | null;
+  readonly buildingId: string | null;
+  readonly floorId: string | null;
+  readonly zoneId: string | null;
+  readonly roomId: string | null;
+  readonly lotId: string | null;
   readonly createdBy: string | null;
   readonly updatedBy: string | null;
   readonly createdAt: string;
@@ -603,6 +632,7 @@ export interface QualityDashboard {
   readonly snagClosureRate: number;
   readonly snagsByLot: readonly GroupCount[];
   readonly snagsByBuilding: readonly GroupCount[];
+  readonly snagsByCompany: readonly GroupCount[];
   readonly qualityIndex: number;
   readonly generatedAt: string;
 }
@@ -620,6 +650,21 @@ export interface DocumentDashboard {
   readonly correspondenceOutgoing: number;
   readonly byType: readonly GroupCount[];
   readonly byStatus: readonly GroupCount[];
+  readonly generatedAt: string;
+}
+
+export interface ArchitectureDashboard {
+  readonly projectsInDesign: number;
+  readonly plansTotal: number;
+  readonly plansInProduction: number;
+  readonly plansSubmittedForReview: number;
+  readonly plansApproved: number;
+  readonly plansRejected: number;
+  readonly plansAwaitingRevision: number;
+  readonly revisionsCount: number;
+  readonly designedArea: number;
+  readonly designProgress: number;
+  readonly coordinationAlerts: number;
   readonly generatedAt: string;
 }
 

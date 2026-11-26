@@ -9,6 +9,7 @@ export interface DocumentFilters {
   readonly type?: string;
   readonly status?: string;
   readonly page?: number;
+  readonly pageSize?: number;
 }
 
 export interface VisitFilters {
@@ -48,6 +49,13 @@ export interface QualityCheckFilters {
   readonly page?: number;
 }
 
+export interface LabTestFilters {
+  readonly search?: string;
+  readonly testType?: string;
+  readonly result?: string;
+  readonly page?: number;
+}
+
 export interface MeetingFilters {
   readonly search?: string;
   readonly status?: string;
@@ -76,6 +84,7 @@ export interface StakeholderFilters {
   readonly type?: string;
   readonly active?: boolean;
   readonly page?: number;
+  readonly pageSize?: number;
 }
 
 export interface ContractFilters {
@@ -243,6 +252,7 @@ export const queryKeys = {
       filters.type ?? '',
       filters.status ?? '',
       filters.page ?? 1,
+      filters.pageSize ?? 20,
     ] as const,
   document: (tenantId: string, projectId: string, documentId: string) =>
     ['document', tenantId, projectId, documentId] as const,
@@ -300,6 +310,16 @@ export const queryKeys = {
       filters.result ?? '',
       filters.page ?? 1,
     ] as const,
+  labTests: (tenantId: string, projectId: string, filters: LabTestFilters = {}) =>
+    [
+      'lab-tests',
+      tenantId,
+      projectId,
+      filters.search ?? '',
+      filters.testType ?? '',
+      filters.result ?? '',
+      filters.page ?? 1,
+    ] as const,
   meetings: (tenantId: string, projectId: string, filters: MeetingFilters = {}) =>
     [
       'meetings',
@@ -338,6 +358,8 @@ export const queryKeys = {
     ['dashboard', tenantId, projectId, 'quality'] as const,
   documentDashboard: (tenantId: string, projectId: string) =>
     ['dashboard', tenantId, projectId, 'documents'] as const,
+  architectureDashboard: (tenantId: string, projectId: string) =>
+    ['dashboard', tenantId, projectId, 'architecture'] as const,
   generalDashboard: (tenantId: string) => ['dashboard', tenantId, 'general'] as const,
   fieldDashboard: (tenantId: string, projectId: string) =>
     ['dashboard', tenantId, projectId, 'field'] as const,
@@ -353,6 +375,7 @@ export const queryKeys = {
       filters.type ?? '',
       filters.active ?? false,
       filters.page ?? 1,
+      filters.pageSize ?? 20,
     ] as const,
   stakeholderDirectory: (tenantId: string) => ['stakeholders', tenantId, 'directory'] as const,
   contracts: (tenantId: string, projectId: string, filters: ContractFilters = {}) =>

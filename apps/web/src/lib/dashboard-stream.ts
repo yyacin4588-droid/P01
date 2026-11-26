@@ -5,7 +5,13 @@ import { useEffect } from 'react';
 import { API_URL } from './config';
 import { queryKeys } from './query-keys';
 
-export type DashboardSection = 'general' | 'field' | 'finance' | 'resources';
+export type DashboardSection =
+  | 'general'
+  | 'field'
+  | 'finance'
+  | 'resources'
+  | 'quality'
+  | 'documents';
 
 interface DashboardStreamPayload {
   readonly scope: 'tenant' | 'project';
@@ -75,6 +81,19 @@ export function useDashboardStream(options: {
         if (payload.sections.includes('resources')) {
           void queryClient.invalidateQueries({
             queryKey: queryKeys.resourcesDashboard(tenantId, projectId),
+          });
+        }
+        if (payload.sections.includes('quality')) {
+          void queryClient.invalidateQueries({
+            queryKey: queryKeys.qualityDashboard(tenantId, projectId),
+          });
+        }
+        if (payload.sections.includes('documents')) {
+          void queryClient.invalidateQueries({
+            queryKey: queryKeys.documentDashboard(tenantId, projectId),
+          });
+          void queryClient.invalidateQueries({
+            queryKey: queryKeys.architectureDashboard(tenantId, projectId),
           });
         }
       }

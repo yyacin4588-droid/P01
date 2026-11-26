@@ -15,8 +15,9 @@ import {
   uuid,
 } from 'drizzle-orm/pg-core';
 import { auditActorColumns, auditColumns, deletedAt, primaryId } from './columns';
-import { files } from './documents';
+import { documents, files } from './documents';
 import { tenants, users } from './identity';
+import { stakeholders } from './parties';
 import { buildings, floors, lots, projects, rooms, zones } from './projects';
 
 export const visitStatusEnum = pgEnum('visit_status', ['planned', 'completed', 'cancelled']);
@@ -51,6 +52,8 @@ export const dailyReportStatusEnum = pgEnum('daily_report_status', [
   'submitted',
   'approved',
 ]);
+export const labTestTypeEnum = pgEnum('lab_test_type', ['concrete', 'steel', 'soil', 'other']);
+export const labTestResultEnum = pgEnum('lab_test_result', ['pending', 'pass', 'fail']);
 
 export const siteVisits = pgTable(
   'site_visits',
@@ -199,6 +202,7 @@ export const snags = pgTable(
     roomId: uuid('room_id'),
     lotId: uuid('lot_id'),
     assignedTo: uuid('assigned_to').references(() => users.id, { onDelete: 'set null' }),
+    stakeholderId: uuid('stakeholder_id'),
     dueDate: timestamp('due_date', { withTimezone: true, mode: 'date' }),
     raisedAt: timestamp('raised_at', { withTimezone: true, mode: 'date' }),
     raisedBy: uuid('raised_by').references(() => users.id, { onDelete: 'set null' }),
@@ -246,6 +250,11 @@ export const snags = pgTable(
       foreignColumns: [lots.tenantId, lots.projectId, lots.id],
       name: 'snags_lot_fk',
     }).onDelete('restrict'),
+    foreignKey({
+      columns: [table.tenantId, table.stakeholderId],
+      foreignColumns: [stakeholders.tenantId, stakeholders.id],
+      name: 'snags_stakeholder_fk',
+    }).onDelete('restrict'),
     uniqueIndex('snags_tenant_project_reference_uq')
       .on(table.tenantId, table.projectId, sql`lower(${table.reference})`)
       .where(sql`${table.deletedAt} is null`),
@@ -254,6 +263,11 @@ export const snags = pgTable(
     index('snags_tenant_project_priority_idx').on(table.tenantId, table.projectId, table.priority),
     index('snags_tenant_project_due_idx').on(table.tenantId, table.projectId, table.dueDate),
     index('snags_tenant_project_lot_idx').on(table.tenantId, table.projectId, table.lotId),
+    index('snags_tenant_project_stakeholder_idx').on(
+      table.tenantId,
+      table.projectId,
+      table.stakeholderId,
+    ),
   ],
 );
 
@@ -341,6 +355,100 @@ export const qualityChecks = pgTable(
       table.projectId,
       table.result,
       table.closedAt,
+    ),
+  ],
+);
+
+export const labTests = pgTable(
+  'lab_tests',
+  {
+    id: primaryId(),
+    tenantId: uuid('tenant_id')
+      .notNull()
+      .references(() => tenants.id, { onDelete: 'restrict' }),
+    projectId: uuid('project_id').notNull(),
+    reference: text('reference').notNull(),
+    title: text('title').notNull(),
+    testType: labTestTypeEnum('test_type').notNull().default('concrete'),
+    sampleReference: text('sample_reference'),
+    sampledAt: timestamp('sampled_at', { withTimezone: true, mode: 'date' }),
+    testedAt: timestamp('tested_at', { withTimezone: true, mode: 'date' }),
+    laboratoryId: uuid('laboratory_id'),
+    result: labTestResultEnum('result').notNull().default('pending'),
+    measurements: jsonb('measurements')
+      .$type<readonly Record<string, unknown>[]>()
+      .notNull()
+      .default(sql`'[]'::jsonb`),
+    certificateDocumentId: uuid('certificate_document_id'),
+    notes: text('notes'),
+    buildingId: uuid('building_id'),
+    floorId: uuid('floor_id'),
+    zoneId: uuid('zone_id'),
+    roomId: uuid('room_id'),
+    lotId: uuid('lot_id'),
+    ...auditActorColumns(),
+    ...auditColumns(),
+    deletedAt: deletedAt(),
+  },
+  (table) => [
+    foreignKey({
+      columns: [table.tenantId, table.projectId],
+      foreignColumns: [projects.tenantId, projects.id],
+      name: 'lab_tests_project_fk',
+    }).onDelete('restrict'),
+    foreignKey({
+      columns: [table.tenantId, table.laboratoryId],
+      foreignColumns: [stakeholders.tenantId, stakeholders.id],
+      name: 'lab_tests_laboratory_fk',
+    }).onDelete('restrict'),
+    foreignKey({
+      columns: [table.tenantId, table.projectId, table.certificateDocumentId],
+      foreignColumns: [documents.tenantId, documents.projectId, documents.id],
+      name: 'lab_tests_certificate_fk',
+    }).onDelete('restrict'),
+    foreignKey({
+      columns: [table.tenantId, table.projectId, table.buildingId],
+      foreignColumns: [buildings.tenantId, buildings.projectId, buildings.id],
+      name: 'lab_tests_building_fk',
+    }).onDelete('restrict'),
+    foreignKey({
+      columns: [table.tenantId, table.projectId, table.floorId],
+      foreignColumns: [floors.tenantId, floors.projectId, floors.id],
+      name: 'lab_tests_floor_fk',
+    }).onDelete('restrict'),
+    foreignKey({
+      columns: [table.tenantId, table.projectId, table.zoneId],
+      foreignColumns: [zones.tenantId, zones.projectId, zones.id],
+      name: 'lab_tests_zone_fk',
+    }).onDelete('restrict'),
+    foreignKey({
+      columns: [table.tenantId, table.projectId, table.roomId],
+      foreignColumns: [rooms.tenantId, rooms.projectId, rooms.id],
+      name: 'lab_tests_room_fk',
+    }).onDelete('restrict'),
+    foreignKey({
+      columns: [table.tenantId, table.projectId, table.lotId],
+      foreignColumns: [lots.tenantId, lots.projectId, lots.id],
+      name: 'lab_tests_lot_fk',
+    }).onDelete('restrict'),
+    uniqueIndex('lab_tests_tenant_project_reference_uq')
+      .on(table.tenantId, table.projectId, sql`lower(${table.reference})`)
+      .where(sql`${table.deletedAt} is null`),
+    uniqueIndex('lab_tests_tenant_project_id_uq').on(table.tenantId, table.projectId, table.id),
+    index('lab_tests_tenant_project_result_idx').on(
+      table.tenantId,
+      table.projectId,
+      table.result,
+    ),
+    index('lab_tests_tenant_project_type_idx').on(
+      table.tenantId,
+      table.projectId,
+      table.testType,
+    ),
+    index('lab_tests_tenant_project_lot_idx').on(table.tenantId, table.projectId, table.lotId),
+    check(
+      'lab_tests_dates_ck',
+      sql`${table.testedAt} is null or ${table.sampledAt} is null or ${table.testedAt} >= ${table.sampledAt}`,
     ),
   ],
 );
@@ -568,3 +676,4 @@ export const dailyReports = pgTable(
 );
 
 export type DailyReportRow = typeof dailyReports.$inferSelect;
+export type LabTestRow = typeof labTests.$inferSelect;

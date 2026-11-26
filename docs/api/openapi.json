@@ -1522,6 +1522,100 @@
         ]
       }
     },
+    "/api/v1/tenants/{tenantId}/projects/{projectId}/lab-tests": {
+      "get": {
+        "operationId": "LabTestsController_list",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "List laboratory tests and material samples",
+        "tags": [
+          "lab-tests"
+        ]
+      },
+      "post": {
+        "operationId": "LabTestsController_create",
+        "parameters": [],
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Record a laboratory test",
+        "tags": [
+          "lab-tests"
+        ]
+      }
+    },
+    "/api/v1/tenants/{tenantId}/projects/{projectId}/lab-tests/{labTestId}": {
+      "get": {
+        "operationId": "LabTestsController_get",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Get a laboratory test",
+        "tags": [
+          "lab-tests"
+        ]
+      },
+      "patch": {
+        "operationId": "LabTestsController_update",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Update a laboratory test",
+        "tags": [
+          "lab-tests"
+        ]
+      },
+      "delete": {
+        "operationId": "LabTestsController_remove",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Delete a laboratory test that has no recorded result",
+        "tags": [
+          "lab-tests"
+        ]
+      }
+    },
     "/api/v1/tenants/{tenantId}/projects/{projectId}/photos": {
       "get": {
         "operationId": "PhotosController_list",
@@ -1903,6 +1997,26 @@
           }
         ],
         "summary": "G06 documentary dashboard indicators",
+        "tags": [
+          "dashboards"
+        ]
+      }
+    },
+    "/api/v1/tenants/{tenantId}/projects/{projectId}/dashboard/architecture": {
+      "get": {
+        "operationId": "DashboardController_architecture",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "G02 architecture dashboard indicators",
         "tags": [
           "dashboards"
         ]

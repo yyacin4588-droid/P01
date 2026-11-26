@@ -51,6 +51,7 @@ import {
 } from '@p01/shared';
 import { formatDate, formatNumber } from '@/lib/format';
 import { hasPermission } from '@/lib/permissions';
+import { useDashboardStream } from '@/lib/dashboard-stream';
 import { useObservations, useQualityDashboard, useSnags } from '@/lib/queries';
 import { useDebouncedValue } from '@/lib/use-debounced-value';
 import type { ObservationRecord, SnagRecord } from '@/lib/types';
@@ -608,6 +609,7 @@ export default function ObservationsPage() {
   const { tenant } = useWorkspace();
   const { project } = useProjectContext();
   const dashboard = useQualityDashboard(tenant.id, project.id);
+  useDashboardStream({ tenantId: tenant.id, projectId: project.id });
 
   if (dashboard.isPending && !dashboard.data) {
     return <PageSkeleton />;

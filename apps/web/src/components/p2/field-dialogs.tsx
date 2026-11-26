@@ -2,12 +2,15 @@
 
 import { zodResolver } from '@hookform/resolvers/zod';
 import {
+  createLabTestSchema,
   createObservationSchema,
   createQualityCheckSchema,
   createSiteVisitSchema,
   createSnagSchema,
 } from '@p01/schemas';
 import {
+  LAB_TEST_RESULTS,
+  LAB_TEST_TYPES,
   OBSERVATION_SEVERITIES,
   OBSERVATION_STATUSES,
   QUALITY_CHECK_RESULTS,
@@ -56,26 +59,41 @@ import { apiFetch } from '@/lib/api';
 import { useErrorMessage } from '@/lib/errors';
 import { formatDate, formatDateTime } from '@/lib/format';
 import {
+  useCreateLabTest,
   useCreateObservation,
   useCreatePhoto,
   useCreateQualityCheck,
   useCreateSiteVisit,
   useCreateSnag,
   useTransitionSnag,
+  useUpdateLabTest,
   useUpdateObservation,
   useUpdateQualityCheck,
   useUpdateSiteVisit,
   useUpdateSnag,
 } from '@/lib/mutations';
-import { useProjectMembers, useSnagPhotos, useStructure } from '@/lib/queries';
+import {
+  useDocuments,
+  useProjectMembers,
+  useSnagPhotos,
+  useStakeholders,
+  useStructure,
+} from '@/lib/queries';
 import { uploadProjectFile } from '@/lib/upload';
 import type {
+  LabTestRecord,
   ObservationRecord,
   QualityCheckRecord,
   SiteVisitRecord,
   SnagRecord,
 } from '@/lib/types';
-import { dateInputValue, HierarchySelects, MemberSelect, nullIfEmpty } from './form-fields';
+import {
+  dateInputValue,
+  HierarchySelects,
+  MemberSelect,
+  nullIfEmpty,
+  StakeholderSelect,
+} from './form-fields';
 import { statusTone } from './status';
 
 type VisitFormInput = z.input<typeof createSiteVisitSchema>;
@@ -500,6 +518,7 @@ function snagDefaults(snag: SnagRecord | undefined): SnagFormInput {
     priority: snag?.priority ?? 'medium',
     observationId: snag?.observationId ?? null,
     assignedTo: snag?.assignedTo ?? null,
+    stakeholderId: snag?.stakeholderId ?? null,
     dueDate: dateInputValue(snag?.dueDate),
     buildingId: snag?.buildingId ?? null,
     floorId: snag?.floorId ?? null,
@@ -527,6 +546,10 @@ export function SnagFormDialog({
   const errorMessage = useErrorMessage();
   const structure = useStructure(tenantId, projectId);
   const members = useProjectMembers(tenantId, projectId);
+  const stakeholders = useStakeholders(open ? tenantId : undefined, {
+    active: true,
+    pageSize: 100,
+  });
   const createSnag = useCreateSnag(tenantId, projectId);
   const updateSnag = useUpdateSnag(tenantId, projectId);
   const isEdit = Boolean(snag);
@@ -559,6 +582,7 @@ export function SnagFormDialog({
       priority: values.priority,
       observationId: values.observationId ?? null,
       assignedTo: values.assignedTo ?? null,
+      stakeholderId: values.stakeholderId ?? null,
       dueDate: values.dueDate || null,
       buildingId: values.buildingId ?? null,
       floorId: values.floorId ?? null,
@@ -641,6 +665,14 @@ export function SnagFormDialog({
             onChange={(value) => setValue('assignedTo', value)}
             members={members.data?.items ?? []}
             noneLabel={t('fields.unassigned')}
+          />
+
+          <StakeholderSelect
+            label={t('fields.company')}
+            value={watch('stakeholderId')}
+            onChange={(value) => setValue('stakeholderId', value)}
+            stakeholders={stakeholders.data?.items ?? []}
+            noneLabel={t('fields.companyNone')}
           />
 
           <HierarchySelects
@@ -1044,6 +1076,472 @@ export function QualityCheckFormDialog({
               {common('cancel')}
             </Button>
             <Button type="submit" disabled={createCheck.isPending || updateCheck.isPending}>
+              {isEdit ? common('save') : common('create')}
+            </Button>
+          </DialogFooter>
+        </form>
+      </DialogContent>
+    </Dialog>
+  );
+}
+
+type LabTestFormInput = z.input<typeof createLabTestSchema>;
+type LabTestFormOutput = z.output<typeof createLabTestSchema>;
+
+interface MeasurementRow {
+  readonly key: string;
+  readonly label: string;
+  readonly value: string;
+  readonly unit: string;
+  readonly requirement: string;
+  readonly compliant: '' | 'true' | 'false';
+}
+
+let measurementKeySeed = 0;
+
+function nextMeasurementKey(): string {
+  measurementKeySeed += 1;
+  return `measurement-${measurementKeySeed}`;
+}
+
+function measurementRows(labTest: LabTestRecord | undefined): MeasurementRow[] {
+  if (!labTest || labTest.measurements.length === 0) {
+    return [
+      {
+        key: nextMeasurementKey(),
+        label: '',
+        value: '',
+        unit: '',
+        requirement: '',
+        compliant: '',
+      },
+    ];
+  }
+  return labTest.measurements.map((item) => {
+    const record = item as {
+      label?: unknown;
+      value?: unknown;
+      unit?: unknown;
+      requirement?: unknown;
+      compliant?: unknown;
+    };
+    return {
+      key: nextMeasurementKey(),
+      label: typeof record.label === 'string' ? record.label : '',
+      value:
+        typeof record.value === 'string' || typeof record.value === 'number'
+          ? String(record.value)
+          : '',
+      unit: typeof record.unit === 'string' ? record.unit : '',
+      requirement: typeof record.requirement === 'string' ? record.requirement : '',
+      compliant: record.compliant === true ? 'true' : record.compliant === false ? 'false' : '',
+    };
+  });
+}
+
+function labTestDefaults(labTest: LabTestRecord | undefined): LabTestFormInput {
+  return {
+    reference: labTest?.reference ?? '',
+    title: labTest?.title ?? '',
+    testType: labTest?.testType ?? 'concrete',
+    sampleReference: labTest?.sampleReference ?? '',
+    sampledAt: dateInputValue(labTest?.sampledAt),
+    testedAt: dateInputValue(labTest?.testedAt),
+    laboratoryId: labTest?.laboratoryId ?? null,
+    result: labTest?.result ?? 'pending',
+    certificateDocumentId: labTest?.certificateDocumentId ?? null,
+    notes: labTest?.notes ?? '',
+    buildingId: labTest?.buildingId ?? null,
+    floorId: labTest?.floorId ?? null,
+    zoneId: labTest?.zoneId ?? null,
+    roomId: labTest?.roomId ?? null,
+    lotId: labTest?.lotId ?? null,
+  };
+}
+
+export function LabTestFormDialog({
+  open,
+  onOpenChange,
+  tenantId,
+  projectId,
+  labTest,
+}: {
+  readonly open: boolean;
+  readonly onOpenChange: (open: boolean) => void;
+  readonly tenantId: string;
+  readonly projectId: string;
+  readonly labTest?: LabTestRecord;
+}) {
+  const t = useTranslations('labTests');
+  const common = useTranslations('common');
+  const errorMessage = useErrorMessage();
+  const structure = useStructure(tenantId, projectId);
+  const stakeholders = useStakeholders(tenantId, { active: true, pageSize: 100 });
+  const documents = useDocuments(tenantId, projectId, { pageSize: 100 });
+  const createLabTest = useCreateLabTest(tenantId, projectId);
+  const updateLabTest = useUpdateLabTest(tenantId, projectId);
+  const isEdit = Boolean(labTest);
+  const [rows, setRows] = useState<MeasurementRow[]>(() => measurementRows(labTest));
+
+  const {
+    register,
+    control,
+    handleSubmit,
+    reset,
+    setError,
+    setValue,
+    watch,
+    formState: { errors },
+  } = useForm<LabTestFormInput, unknown, LabTestFormOutput>({
+    resolver: zodResolver(createLabTestSchema),
+    defaultValues: labTestDefaults(labTest),
+  });
+
+  useEffect(() => {
+    if (open) {
+      reset(labTestDefaults(labTest));
+      setRows(measurementRows(labTest));
+    }
+  }, [open, labTest, reset]);
+
+  const onSubmit = handleSubmit(async (values) => {
+    const measurements = rows
+      .filter((row) => row.label.trim().length > 0 && row.value.trim().length > 0)
+      .map((row) => ({
+        label: row.label.trim(),
+        value: row.value.trim(),
+        unit: nullIfEmpty(row.unit),
+        requirement: nullIfEmpty(row.requirement),
+        compliant: row.compliant === '' ? undefined : row.compliant === 'true',
+      }));
+    const payload = {
+      reference: values.reference,
+      title: values.title,
+      testType: values.testType,
+      sampleReference: nullIfEmpty(values.sampleReference),
+      sampledAt: values.sampledAt || null,
+      testedAt: values.testedAt || null,
+      laboratoryId: values.laboratoryId ?? null,
+      result: values.result,
+      measurements,
+      certificateDocumentId: values.certificateDocumentId ?? null,
+      notes: nullIfEmpty(values.notes),
+      buildingId: values.buildingId ?? null,
+      floorId: values.floorId ?? null,
+      zoneId: values.zoneId ?? null,
+      roomId: values.roomId ?? null,
+      lotId: values.lotId ?? null,
+    };
+    try {
+      if (labTest) {
+        await updateLabTest.mutateAsync({ labTestId: labTest.id, input: payload });
+        toast.success(t('updated'));
+      } else {
+        await createLabTest.mutateAsync(payload);
+        toast.success(t('created'));
+      }
+      onOpenChange(false);
+    } catch (error) {
+      setError('root', { message: errorMessage(error) });
+    }
+  });
+
+  const laboratories = (stakeholders.data?.items ?? []).filter(
+    (stakeholder) => stakeholder.type === 'laboratory',
+  );
+
+  return (
+    <Dialog open={open} onOpenChange={onOpenChange}>
+      <DialogContent
+        className="max-h-[90vh] max-w-3xl overflow-y-auto"
+        closeLabel={common('close')}
+      >
+        <DialogHeader>
+          <DialogTitle>{isEdit ? t('editTitle') : t('createTitle')}</DialogTitle>
+          <DialogDescription>{t('formDescription')}</DialogDescription>
+        </DialogHeader>
+        <form
+          onSubmit={(event) => {
+            void onSubmit(event);
+          }}
+          className="space-y-4"
+          noValidate
+        >
+          <div className="grid gap-4 sm:grid-cols-2">
+            <Field>
+              <Label htmlFor="lab-test-reference">{t('fields.reference')}</Label>
+              <Input
+                id="lab-test-reference"
+                dir="ltr"
+                autoComplete="off"
+                {...register('reference')}
+              />
+              <FieldError>{errors.reference ? t('fields.referenceHint') : null}</FieldError>
+            </Field>
+            <Field>
+              <Label htmlFor="lab-test-title">{t('fields.title')}</Label>
+              <Input id="lab-test-title" {...register('title')} />
+              <FieldError>{errors.title ? common('required') : null}</FieldError>
+            </Field>
+            <Field>
+              <Label>{t('fields.testType')}</Label>
+              <Controller
+                control={control}
+                name="testType"
+                render={({ field }) => (
+                  <Select value={field.value} onValueChange={field.onChange}>
+                    <SelectTrigger aria-label={t('fields.testType')}>
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {LAB_TEST_TYPES.map((testType) => (
+                        <SelectItem key={testType} value={testType}>
+                          {t(`types.${testType}`)}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                )}
+              />
+            </Field>
+            <Field>
+              <Label>{t('fields.result')}</Label>
+              <Controller
+                control={control}
+                name="result"
+                render={({ field }) => (
+                  <Select value={field.value} onValueChange={field.onChange}>
+                    <SelectTrigger aria-label={t('fields.result')}>
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {LAB_TEST_RESULTS.map((result) => (
+                        <SelectItem key={result} value={result}>
+                          {t(`results.${result}`)}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                )}
+              />
+            </Field>
+            <Field>
+              <Label htmlFor="lab-test-sample">{t('fields.sampleReference')}</Label>
+              <Input
+                id="lab-test-sample"
+                dir="ltr"
+                autoComplete="off"
+                {...register('sampleReference')}
+              />
+            </Field>
+            <Field>
+              <Label htmlFor="lab-test-sampled-at">{t('fields.sampledAt')}</Label>
+              <Input id="lab-test-sampled-at" type="date" {...register('sampledAt')} />
+            </Field>
+            <Field>
+              <Label htmlFor="lab-test-tested-at">{t('fields.testedAt')}</Label>
+              <Input id="lab-test-tested-at" type="date" {...register('testedAt')} />
+              <FieldError>{errors.testedAt ? t('dateOrder') : null}</FieldError>
+            </Field>
+            <StakeholderSelect
+              label={t('fields.laboratory')}
+              value={watch('laboratoryId')}
+              onChange={(value) => setValue('laboratoryId', value)}
+              stakeholders={laboratories}
+              noneLabel={t('fields.none')}
+            />
+            <Field className="sm:col-span-2">
+              <Label>{t('fields.certificate')}</Label>
+              <Controller
+                control={control}
+                name="certificateDocumentId"
+                render={({ field }) => (
+                  <Select
+                    value={field.value ?? 'none'}
+                    onValueChange={(next) => field.onChange(next === 'none' ? null : next)}
+                  >
+                    <SelectTrigger aria-label={t('fields.certificate')}>
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="none">{t('fields.none')}</SelectItem>
+                      {(documents.data?.items ?? []).map((document) => (
+                        <SelectItem key={document.id} value={document.id}>
+                          {document.code} — {document.title}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                )}
+              />
+            </Field>
+          </div>
+
+          <HierarchySelects
+            structure={structure.data?.structure}
+            value={{
+              buildingId: watch('buildingId'),
+              floorId: watch('floorId'),
+              zoneId: watch('zoneId'),
+              roomId: watch('roomId'),
+              lotId: watch('lotId'),
+            }}
+            onChange={(next) => {
+              setValue('buildingId', next.buildingId ?? null);
+              setValue('floorId', next.floorId ?? null);
+              setValue('zoneId', next.zoneId ?? null);
+              setValue('roomId', next.roomId ?? null);
+              setValue('lotId', next.lotId ?? null);
+            }}
+            labels={{
+              building: t('fields.building'),
+              floor: t('fields.floor'),
+              zone: t('fields.zone'),
+              room: t('fields.room'),
+              lot: t('fields.lot'),
+              none: t('fields.none'),
+            }}
+          />
+
+          <section aria-labelledby="measurements-heading" className="space-y-2">
+            <div className="flex items-center justify-between">
+              <h3 id="measurements-heading" className="text-sm font-semibold">
+                {t('measurementsTitle')}
+              </h3>
+              <Button
+                type="button"
+                size="sm"
+                variant="outline"
+                onClick={() =>
+                  setRows((current) => [
+                    ...current,
+                    {
+                      key: nextMeasurementKey(),
+                      label: '',
+                      value: '',
+                      unit: '',
+                      requirement: '',
+                      compliant: '',
+                    },
+                  ])
+                }
+              >
+                <Plus aria-hidden="true" />
+                {t('addMeasurement')}
+              </Button>
+            </div>
+            <div className="space-y-2">
+              {rows.map((row) => (
+                <div
+                  key={row.key}
+                  className="grid gap-2 rounded-md border border-border p-2 sm:grid-cols-[1fr_7rem_5rem_1fr_9rem_auto]"
+                >
+                  <Input
+                    value={row.label}
+                    aria-label={t('measurementLabel')}
+                    placeholder={t('measurementLabel')}
+                    onChange={(event) =>
+                      setRows((current) =>
+                        current.map((item) =>
+                          item.key === row.key ? { ...item, label: event.target.value } : item,
+                        ),
+                      )
+                    }
+                  />
+                  <Input
+                    value={row.value}
+                    aria-label={t('measurementValue')}
+                    placeholder={t('measurementValue')}
+                    onChange={(event) =>
+                      setRows((current) =>
+                        current.map((item) =>
+                          item.key === row.key ? { ...item, value: event.target.value } : item,
+                        ),
+                      )
+                    }
+                  />
+                  <Input
+                    value={row.unit}
+                    aria-label={t('measurementUnit')}
+                    placeholder={t('measurementUnit')}
+                    onChange={(event) =>
+                      setRows((current) =>
+                        current.map((item) =>
+                          item.key === row.key ? { ...item, unit: event.target.value } : item,
+                        ),
+                      )
+                    }
+                  />
+                  <Input
+                    value={row.requirement}
+                    aria-label={t('measurementRequirement')}
+                    placeholder={t('measurementRequirement')}
+                    onChange={(event) =>
+                      setRows((current) =>
+                        current.map((item) =>
+                          item.key === row.key
+                            ? { ...item, requirement: event.target.value }
+                            : item,
+                        ),
+                      )
+                    }
+                  />
+                  <Select
+                    value={row.compliant || 'unknown'}
+                    onValueChange={(value) =>
+                      setRows((current) =>
+                        current.map((item) =>
+                          item.key === row.key
+                            ? {
+                                ...item,
+                                compliant: value === 'unknown' ? '' : (value as 'true' | 'false'),
+                              }
+                            : item,
+                        ),
+                      )
+                    }
+                  >
+                    <SelectTrigger aria-label={t('measurementCompliant')}>
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="unknown">{t('compliantUnknown')}</SelectItem>
+                      <SelectItem value="true">{t('compliantYes')}</SelectItem>
+                      <SelectItem value="false">{t('compliantNo')}</SelectItem>
+                    </SelectContent>
+                  </Select>
+                  <Button
+                    type="button"
+                    size="icon"
+                    variant="ghost"
+                    aria-label={t('removeMeasurement')}
+                    onClick={() =>
+                      setRows((current) =>
+                        current.length > 1
+                          ? current.filter((item) => item.key !== row.key)
+                          : current,
+                      )
+                    }
+                  >
+                    <Trash2 aria-hidden="true" />
+                  </Button>
+                </div>
+              ))}
+            </div>
+          </section>
+
+          <Field>
+            <Label htmlFor="lab-test-notes">{t('fields.notes')}</Label>
+            <Textarea id="lab-test-notes" rows={3} {...register('notes')} />
+          </Field>
+
+          <FieldError>{errors.root?.message}</FieldError>
+
+          <DialogFooter>
+            <Button type="button" variant="ghost" onClick={() => onOpenChange(false)}>
+              {common('cancel')}
+            </Button>
+            <Button type="submit" disabled={createLabTest.isPending || updateLabTest.isPending}>
               {isEdit ? common('save') : common('create')}
             </Button>
           </DialogFooter>

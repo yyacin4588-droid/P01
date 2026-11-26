@@ -842,7 +842,9 @@
       "raisedAt": "تاريخ الرفع",
       "verifiedAt": "تاريخ التحقق",
       "closedAt": "تاريخ الإغلاق",
-      "transitionNote": "ملاحظة الانتقال"
+      "transitionNote": "ملاحظة الانتقال",
+      "company": "الشركة المسؤولة",
+      "companyNone": "غير مسندة"
     },
     "dueOn": "الاستحقاق في {date}",
     "overdue": "متأخرة",
@@ -952,6 +954,10 @@
       "pass": "مطابق",
       "fail": "غير مطابق",
       "na": "لا ينطبق"
+    },
+    "tabs": {
+      "checks": "الضوابط",
+      "labTests": "الاختبارات"
     }
   },
   "meetings": {
@@ -2751,6 +2757,94 @@
         "ip": "عنوان IP",
         "hash": "الهاش"
       }
+    }
+  },
+  "labTests": {
+    "title": "الاختبارات والتحاليل",
+    "subtitle": "اختبارات المختبر على الخرسانة والحديد والتربة مع الشهادات.",
+    "new": "اختبار جديد",
+    "count": "{count, plural, =0 {لا توجد اختبارات} one {اختبار واحد} two {اختباران} few {# اختبارات} other {# اختبارًا}}",
+    "searchPlaceholder": "ابحث بالمرجع أو العنوان…",
+    "allTypes": "كل أنواع الاختبارات",
+    "allResults": "كل النتائج",
+    "clearFilters": "مسح الفلاتر",
+    "emptyTitle": "لا توجد اختبارات مختبر بعد",
+    "emptyBody": "سجّل أول عينة لتتبع نتائجها وشهادتها.",
+    "noResultsTitle": "لا توجد اختبارات مطابقة",
+    "noResultsBody": "عدّل البحث أو الفلاتر.",
+    "createTitle": "تسجيل اختبار مختبر",
+    "editTitle": "تعديل اختبار المختبر",
+    "formDescription": "تتبّع العينة والقياسات ونتيجة المطابقة.",
+    "created": "تم تسجيل اختبار المختبر.",
+    "updated": "تم تحديث اختبار المختبر.",
+    "deleted": "تم حذف اختبار المختبر.",
+    "deleteTitle": "حذف اختبار المختبر",
+    "deleteBody": "سيُحذف هذا الاختبار نهائيًا. لا يمكن حذف إلا الاختبارات التي نتيجتها قيد الانتظار.",
+    "table": {
+      "reference": "المرجع",
+      "title": "العنوان",
+      "type": "نوع الاختبار",
+      "result": "النتيجة",
+      "testedAt": "تاريخ الاختبار"
+    },
+    "types": {
+      "concrete": "الخرسانة",
+      "steel": "الحديد",
+      "soil": "التربة",
+      "other": "أخرى"
+    },
+    "results": {
+      "pending": "قيد الانتظار",
+      "pass": "مطابق",
+      "fail": "غير مطابق"
+    },
+    "fields": {
+      "reference": "المرجع",
+      "referenceHint": "حروف وأرقام ونقاط وشرطات فقط.",
+      "title": "العنوان",
+      "testType": "نوع الاختبار",
+      "sampleReference": "مرجع العينة",
+      "sampledAt": "تاريخ أخذ العينة",
+      "testedAt": "تاريخ الاختبار",
+      "laboratory": "المختبر",
+      "result": "النتيجة",
+      "certificate": "وثيقة الشهادة",
+      "notes": "ملاحظات",
+      "building": "المبنى",
+      "floor": "الطابق",
+      "zone": "المنطقة",
+      "room": "المحل",
+      "lot": "الحزمة",
+      "none": "لا شيء"
+    },
+    "measurementsTitle": "القياسات",
+    "addMeasurement": "إضافة قياس",
+    "removeMeasurement": "حذف القياس",
+    "measurementLabel": "القياس",
+    "measurementValue": "القيمة",
+    "measurementUnit": "الوحدة",
+    "measurementRequirement": "المتطلب",
+    "measurementCompliant": "المطابقة",
+    "compliantYes": "مطابق",
+    "compliantNo": "غير مطابق",
+    "compliantUnknown": "غير مقيّمة",
+    "dateOrder": "يجب أن يكون تاريخ الاختبار في تاريخ أخذ العينة أو بعده."
+  },
+  "architecture": {
+    "title": "لوحة القيادة المعمارية (G02)",
+    "subtitle": "إنتاج المخططات وقرارات الاعتماد ومؤشرات التنسيق المعماري.",
+    "plansTotalHint": "من أصل {total} مخططًا",
+    "kpi": {
+      "projectsInDesign": "مشاريع في طور التصميم",
+      "plansInProduction": "مخططات قيد الإنتاج",
+      "plansSubmittedForReview": "مخططات مسلّمة للمراجعة",
+      "plansApproved": "مخططات معتمدة",
+      "plansRejected": "مخططات مرفوضة",
+      "plansAwaitingRevision": "في انتظار التعديل",
+      "revisionsCount": "المراجعات الصادرة",
+      "designedArea": "المساحة المصممة",
+      "designProgress": "تقدم الدراسات",
+      "coordinationAlerts": "إنذارات التنسيق"
     }
   }
 }

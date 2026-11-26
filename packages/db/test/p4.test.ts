@@ -316,6 +316,22 @@ describe('P4 BIM persistence', () => {
 
     const unlinked = timeline.elements.find((element) => element.id !== elementAId);
     expect(unlinked?.status).toBe('unlinked');
+
+    const linkedOnly = await listBimElements(db, tenantA.id, ownerA, projectAId, {
+      page: 1,
+      pageSize: 20,
+      linked: true,
+    });
+    expect(linkedOnly.total).toBe(1);
+    expect(linkedOnly.items[0]?.id).toBe(elementAId);
+
+    const unlinkedOnly = await listBimElements(db, tenantA.id, ownerA, projectAId, {
+      page: 1,
+      pageSize: 20,
+      linked: false,
+    });
+    expect(unlinkedOnly.total).toBe(1);
+    expect(unlinkedOnly.items[0]?.id).not.toBe(elementAId);
   });
 
   it('aggregates quantities by type and storey', async () => {

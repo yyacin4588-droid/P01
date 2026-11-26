@@ -72,6 +72,12 @@ export type QualityCheckResult = (typeof QUALITY_CHECK_RESULTS)[number];
 export const QUALITY_CHECK_STATUSES = ['planned', 'completed', 'cancelled'] as const;
 export type QualityCheckStatus = (typeof QUALITY_CHECK_STATUSES)[number];
 
+export const LAB_TEST_TYPES = ['concrete', 'steel', 'soil', 'other'] as const;
+export type LabTestType = (typeof LAB_TEST_TYPES)[number];
+
+export const LAB_TEST_RESULTS = ['pending', 'pass', 'fail'] as const;
+export type LabTestResult = (typeof LAB_TEST_RESULTS)[number];
+
 export const MEETING_TYPES = ['coordination', 'site', 'technical', 'steering', 'other'] as const;
 export type MeetingType = (typeof MEETING_TYPES)[number];
 

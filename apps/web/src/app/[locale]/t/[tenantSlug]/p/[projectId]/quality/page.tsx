@@ -44,12 +44,17 @@ import {
   TableHead,
   TableHeader,
   TableRow,
+  Tabs,
+  TabsContent,
+  TabsList,
+  TabsTrigger,
 } from '@p01/ui';
 import { QUALITY_CHECK_RESULTS, QUALITY_CHECK_STATUSES } from '@p01/shared';
 import { formatDate, formatNumber } from '@/lib/format';
 import { useErrorMessage } from '@/lib/errors';
 import { hasPermission } from '@/lib/permissions';
 import { useCloseQualityCheck } from '@/lib/mutations';
+import { useDashboardStream } from '@/lib/dashboard-stream';
 import { useQualityChecks, useQualityDashboard } from '@/lib/queries';
 import { useDebouncedValue } from '@/lib/use-debounced-value';
 import type { GroupCount, QualityCheckRecord } from '@/lib/types';
@@ -58,6 +63,7 @@ import { useWorkspace } from '@/components/workspace/workspace-context';
 import { KpiCard } from '@/components/p2/kpi';
 import { ExportMenu } from '@/components/p2/export-menu';
 import { QualityCheckFormDialog } from '@/components/p2/field-dialogs';
+import { LabTestsTab } from '@/components/p2/lab-tests-tab';
 import { statusTone } from '@/components/p2/status';
 
 const PAGE_SIZE = 20;
@@ -133,6 +139,7 @@ export default function QualityPage() {
     page,
   });
   const dashboard = useQualityDashboard(tenant.id, project.id);
+  useDashboardStream({ tenantId: tenant.id, projectId: project.id });
   const closeCheck = useCloseQualityCheck(tenant.id, project.id);
 
   useEffect(() => {
@@ -252,213 +259,231 @@ export default function QualityPage() {
         />
       </div>
 
-      <Card className="p-3">
-        <div className="flex flex-col gap-2 lg:flex-row">
-          <div className="relative flex-1">
-            <Search
-              className="pointer-events-none absolute start-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground"
-              aria-hidden="true"
-            />
-            <Input
-              value={search}
-              onChange={(event) => setSearch(event.target.value)}
-              placeholder={t('searchPlaceholder')}
-              aria-label={t('searchPlaceholder')}
-              className="ps-9"
-            />
-          </div>
-          <Select
-            value={result || 'all'}
-            onValueChange={(value) => setResult(value === 'all' ? '' : value)}
-          >
-            <SelectTrigger className="lg:w-44" aria-label={t('filterResult')}>
-              <SelectValue placeholder={t('allResults')} />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="all">{t('allResults')}</SelectItem>
-              {QUALITY_CHECK_RESULTS.map((option) => (
-                <SelectItem key={option} value={option}>
-                  {t(`results.${option}`)}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-          <Select
-            value={status || 'all'}
-            onValueChange={(value) => setStatus(value === 'all' ? '' : value)}
-          >
-            <SelectTrigger className="lg:w-44" aria-label={t('filterStatus')}>
-              <SelectValue placeholder={t('allStatuses')} />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="all">{t('allStatuses')}</SelectItem>
-              {QUALITY_CHECK_STATUSES.map((option) => (
-                <SelectItem key={option} value={option}>
-                  {t(`statuses.${option}`)}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-          {filtersActive ? (
-            <Button
-              variant="ghost"
-              onClick={() => {
-                setSearch('');
-                setStatus('');
-                setResult('');
+      <Tabs defaultValue="checks">
+        <TabsList>
+          <TabsTrigger value="checks">{t('tabs.checks')}</TabsTrigger>
+          <TabsTrigger value="labTests">{t('tabs.labTests')}</TabsTrigger>
+        </TabsList>
+        <TabsContent value="checks">
+          <Card className="p-3">
+            <div className="flex flex-col gap-2 lg:flex-row">
+              <div className="relative flex-1">
+                <Search
+                  className="pointer-events-none absolute start-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground"
+                  aria-hidden="true"
+                />
+                <Input
+                  value={search}
+                  onChange={(event) => setSearch(event.target.value)}
+                  placeholder={t('searchPlaceholder')}
+                  aria-label={t('searchPlaceholder')}
+                  className="ps-9"
+                />
+              </div>
+              <Select
+                value={result || 'all'}
+                onValueChange={(value) => setResult(value === 'all' ? '' : value)}
+              >
+                <SelectTrigger className="lg:w-44" aria-label={t('filterResult')}>
+                  <SelectValue placeholder={t('allResults')} />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="all">{t('allResults')}</SelectItem>
+                  {QUALITY_CHECK_RESULTS.map((option) => (
+                    <SelectItem key={option} value={option}>
+                      {t(`results.${option}`)}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+              <Select
+                value={status || 'all'}
+                onValueChange={(value) => setStatus(value === 'all' ? '' : value)}
+              >
+                <SelectTrigger className="lg:w-44" aria-label={t('filterStatus')}>
+                  <SelectValue placeholder={t('allStatuses')} />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="all">{t('allStatuses')}</SelectItem>
+                  {QUALITY_CHECK_STATUSES.map((option) => (
+                    <SelectItem key={option} value={option}>
+                      {t(`statuses.${option}`)}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+              {filtersActive ? (
+                <Button
+                  variant="ghost"
+                  onClick={() => {
+                    setSearch('');
+                    setStatus('');
+                    setResult('');
+                  }}
+                >
+                  {t('clearFilters')}
+                </Button>
+              ) : null}
+            </div>
+          </Card>
+
+          {checks.isError ? (
+            <ErrorState
+              title={common('errorTitle')}
+              description={common('errorBody')}
+              retryLabel={common('retry')}
+              onRetry={() => {
+                void checks.refetch();
               }}
-            >
-              {t('clearFilters')}
-            </Button>
-          ) : null}
-        </div>
-      </Card>
-
-      {checks.isError ? (
-        <ErrorState
-          title={common('errorTitle')}
-          description={common('errorBody')}
-          retryLabel={common('retry')}
-          onRetry={() => {
-            void checks.refetch();
-          }}
-        />
-      ) : items.length === 0 ? (
-        <EmptyState
-          icon={<BadgeCheck className="size-5" aria-hidden="true" />}
-          title={filtersActive ? t('noResultsTitle') : t('emptyTitle')}
-          description={filtersActive ? t('noResultsBody') : t('emptyBody')}
-          action={
-            canCreate && !filtersActive ? (
-              <Button size="sm" onClick={() => setCreateOpen(true)}>
-                <Plus aria-hidden="true" />
-                {t('newCheck')}
-              </Button>
-            ) : undefined
-          }
-        />
-      ) : (
-        <Card>
-          <Table>
-            <TableHeader>
-              <TableRow>
-                <TableHead>{t('table.reference')}</TableHead>
-                <TableHead>{t('table.title')}</TableHead>
-                <TableHead>{t('table.result')}</TableHead>
-                <TableHead>{t('table.status')}</TableHead>
-                <TableHead>{t('table.checkedAt')}</TableHead>
-                <TableHead className="text-end">{common('actions')}</TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {items.map((check) => {
-                const canClose = canUpdate && check.result === 'fail' && !check.closedAt;
-                return (
-                  <TableRow key={check.id}>
-                    <TableCell className="font-mono text-xs">{check.reference}</TableCell>
-                    <TableCell>
-                      <p className="font-medium">{check.title}</p>
-                      {check.checklist.length > 0 ? (
-                        <p className="text-xs text-muted-foreground">
-                          {t('checklistCount', { count: check.checklist.length })}
-                        </p>
-                      ) : null}
-                    </TableCell>
-                    <TableCell>
-                      <Badge variant={statusTone(check.result)}>
-                        {t(`results.${check.result}`)}
-                      </Badge>
-                    </TableCell>
-                    <TableCell>
-                      <Badge variant={statusTone(check.status)}>
-                        {t(`statuses.${check.status}`)}
-                      </Badge>
-                    </TableCell>
-                    <TableCell className="whitespace-nowrap">
-                      {formatDate(check.checkedAt, locale)}
-                    </TableCell>
-                    <TableCell>
-                      <div className="flex justify-end">
-                        <DropdownMenu>
-                          <DropdownMenuTrigger asChild>
-                            <Button variant="ghost" size="icon" aria-label={common('actions')}>
-                              <MoreHorizontal aria-hidden="true" />
-                            </Button>
-                          </DropdownMenuTrigger>
-                          <DropdownMenuContent align="end">
-                            {canUpdate ? (
-                              <DropdownMenuItem onSelect={() => setEditing(check)}>
-                                <Pencil aria-hidden="true" />
-                                {common('edit')}
-                              </DropdownMenuItem>
-                            ) : null}
-                            {canClose ? (
-                              <DropdownMenuItem
-                                onSelect={() => {
-                                  void closeNonConformity(check);
-                                }}
-                              >
-                                <BadgeCheck aria-hidden="true" />
-                                {t('close')}
-                              </DropdownMenuItem>
-                            ) : null}
-                          </DropdownMenuContent>
-                        </DropdownMenu>
-                      </div>
-                    </TableCell>
+            />
+          ) : items.length === 0 ? (
+            <EmptyState
+              icon={<BadgeCheck className="size-5" aria-hidden="true" />}
+              title={filtersActive ? t('noResultsTitle') : t('emptyTitle')}
+              description={filtersActive ? t('noResultsBody') : t('emptyBody')}
+              action={
+                canCreate && !filtersActive ? (
+                  <Button size="sm" onClick={() => setCreateOpen(true)}>
+                    <Plus aria-hidden="true" />
+                    {t('newCheck')}
+                  </Button>
+                ) : undefined
+              }
+            />
+          ) : (
+            <Card>
+              <Table>
+                <TableHeader>
+                  <TableRow>
+                    <TableHead>{t('table.reference')}</TableHead>
+                    <TableHead>{t('table.title')}</TableHead>
+                    <TableHead>{t('table.result')}</TableHead>
+                    <TableHead>{t('table.status')}</TableHead>
+                    <TableHead>{t('table.checkedAt')}</TableHead>
+                    <TableHead className="text-end">{common('actions')}</TableHead>
                   </TableRow>
-                );
-              })}
-            </TableBody>
-          </Table>
-        </Card>
-      )}
+                </TableHeader>
+                <TableBody>
+                  {items.map((check) => {
+                    const canClose = canUpdate && check.result === 'fail' && !check.closedAt;
+                    return (
+                      <TableRow key={check.id}>
+                        <TableCell className="font-mono text-xs">{check.reference}</TableCell>
+                        <TableCell>
+                          <p className="font-medium">{check.title}</p>
+                          {check.checklist.length > 0 ? (
+                            <p className="text-xs text-muted-foreground">
+                              {t('checklistCount', { count: check.checklist.length })}
+                            </p>
+                          ) : null}
+                        </TableCell>
+                        <TableCell>
+                          <Badge variant={statusTone(check.result)}>
+                            {t(`results.${check.result}`)}
+                          </Badge>
+                        </TableCell>
+                        <TableCell>
+                          <Badge variant={statusTone(check.status)}>
+                            {t(`statuses.${check.status}`)}
+                          </Badge>
+                        </TableCell>
+                        <TableCell className="whitespace-nowrap">
+                          {formatDate(check.checkedAt, locale)}
+                        </TableCell>
+                        <TableCell>
+                          <div className="flex justify-end">
+                            <DropdownMenu>
+                              <DropdownMenuTrigger asChild>
+                                <Button variant="ghost" size="icon" aria-label={common('actions')}>
+                                  <MoreHorizontal aria-hidden="true" />
+                                </Button>
+                              </DropdownMenuTrigger>
+                              <DropdownMenuContent align="end">
+                                {canUpdate ? (
+                                  <DropdownMenuItem onSelect={() => setEditing(check)}>
+                                    <Pencil aria-hidden="true" />
+                                    {common('edit')}
+                                  </DropdownMenuItem>
+                                ) : null}
+                                {canClose ? (
+                                  <DropdownMenuItem
+                                    onSelect={() => {
+                                      void closeNonConformity(check);
+                                    }}
+                                  >
+                                    <BadgeCheck aria-hidden="true" />
+                                    {t('close')}
+                                  </DropdownMenuItem>
+                                ) : null}
+                              </DropdownMenuContent>
+                            </DropdownMenu>
+                          </div>
+                        </TableCell>
+                      </TableRow>
+                    );
+                  })}
+                </TableBody>
+              </Table>
+            </Card>
+          )}
 
-      {total > 0 ? (
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <p className="text-sm text-muted-foreground">
-            {common('pagination', {
-              from: (page - 1) * PAGE_SIZE + 1,
-              to: Math.min(page * PAGE_SIZE, total),
-              total,
-            })}
-          </p>
-          <div className="flex items-center gap-2">
-            <Button
-              variant="outline"
-              size="sm"
-              disabled={page <= 1}
-              onClick={() => setPage((current) => Math.max(1, current - 1))}
-            >
-              <ChevronLeft aria-hidden="true" />
-              {common('previous')}
-            </Button>
-            <span className="text-sm text-muted-foreground">{common('page', { page, pages })}</span>
-            <Button
-              variant="outline"
-              size="sm"
-              disabled={page >= pages}
-              onClick={() => setPage((current) => Math.min(pages, current + 1))}
-            >
-              {common('next')}
-              <ChevronRight aria-hidden="true" />
-            </Button>
-          </div>
-        </div>
-      ) : null}
+          {total > 0 ? (
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <p className="text-sm text-muted-foreground">
+                {common('pagination', {
+                  from: (page - 1) * PAGE_SIZE + 1,
+                  to: Math.min(page * PAGE_SIZE, total),
+                  total,
+                })}
+              </p>
+              <div className="flex items-center gap-2">
+                <Button
+                  variant="outline"
+                  size="sm"
+                  disabled={page <= 1}
+                  onClick={() => setPage((current) => Math.max(1, current - 1))}
+                >
+                  <ChevronLeft aria-hidden="true" />
+                  {common('previous')}
+                </Button>
+                <span className="text-sm text-muted-foreground">
+                  {common('page', { page, pages })}
+                </span>
+                <Button
+                  variant="outline"
+                  size="sm"
+                  disabled={page >= pages}
+                  onClick={() => setPage((current) => Math.min(pages, current + 1))}
+                >
+                  {common('next')}
+                  <ChevronRight aria-hidden="true" />
+                </Button>
+              </div>
+            </div>
+          ) : null}
 
-      <QualityCheckFormDialog
-        open={createOpen || editing !== null}
-        onOpenChange={(open) => {
-          if (!open) {
-            setCreateOpen(false);
-            setEditing(null);
-          }
-        }}
-        tenantId={tenant.id}
-        projectId={project.id}
-        qualityCheck={editing ?? undefined}
-      />
+          <QualityCheckFormDialog
+            open={createOpen || editing !== null}
+            onOpenChange={(open) => {
+              if (!open) {
+                setCreateOpen(false);
+                setEditing(null);
+              }
+            }}
+            tenantId={tenant.id}
+            projectId={project.id}
+            qualityCheck={editing ?? undefined}
+          />
+        </TabsContent>
+        <TabsContent value="labTests">
+          <LabTestsTab
+            tenantId={tenant.id}
+            projectId={project.id}
+            canCreate={canCreate}
+            canUpdate={canUpdate}
+          />
+        </TabsContent>
+      </Tabs>
     </div>
   );
 }

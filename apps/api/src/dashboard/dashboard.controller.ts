@@ -10,6 +10,7 @@ import {
 import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
 import {
   assertDashboardProjectAccess,
+  getArchitectureDashboard,
   getBimDashboard,
   getDocumentDashboard,
   getFieldDashboard,
@@ -76,6 +77,24 @@ export class DashboardController {
   ) {
     return {
       dashboard: await getDocumentDashboard(this.db, params.tenantId, user.id, params.projectId),
+    };
+  }
+
+  @Get('architecture')
+  @RequirePermission('document:read')
+  @ApiOperation({ summary: 'G02 architecture dashboard indicators' })
+  async architecture(
+    @CurrentUser() user: AuthUser,
+    @Param(new ZodValidationPipe(projectParamsSchema))
+    params: Pick<DocumentIdParam, 'tenantId' | 'projectId'>,
+  ) {
+    return {
+      dashboard: await getArchitectureDashboard(
+        this.db,
+        params.tenantId,
+        user.id,
+        params.projectId,
+      ),
     };
   }
 

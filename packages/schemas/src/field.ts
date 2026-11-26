@@ -1,5 +1,7 @@
 import {
   DAILY_REPORT_STATUSES,
+  LAB_TEST_RESULTS,
+  LAB_TEST_TYPES,
   OBSERVATION_SEVERITIES,
   OBSERVATION_STATUSES,
   QUALITY_CHECK_RESULTS,
@@ -257,6 +259,7 @@ export const createSnagSchema = z
     priority: z.enum(SNAG_PRIORITIES).default('medium'),
     observationId: uuidSchema.nullable().optional(),
     assignedTo: uuidSchema.nullable().optional(),
+    stakeholderId: uuidSchema.nullable().optional(),
     dueDate: optionalDateSchema,
     ...hierarchyFields,
   })
@@ -272,6 +275,7 @@ export const updateSnagSchema = z
     priority: z.enum(SNAG_PRIORITIES).optional(),
     observationId: uuidSchema.nullable().optional(),
     assignedTo: uuidSchema.nullable().optional(),
+    stakeholderId: uuidSchema.nullable().optional(),
     dueDate: optionalDateSchema,
     ...hierarchyFields,
   })
@@ -294,6 +298,7 @@ export const listSnagsQuerySchema = paginationSchema
     status: z.enum(SNAG_STATUSES).optional(),
     priority: z.enum(SNAG_PRIORITIES).optional(),
     assignedTo: uuidSchema.optional(),
+    stakeholderId: uuidSchema.optional(),
     buildingId: uuidSchema.optional(),
     lotId: uuidSchema.optional(),
     overdue: z
@@ -366,6 +371,88 @@ export const qualityCheckIdParamSchema = z.object({
 });
 
 export type QualityCheckIdParam = z.infer<typeof qualityCheckIdParamSchema>;
+
+export const labTestMeasurementSchema = z
+  .object({
+    label: z.string().trim().min(1).max(200),
+    value: z
+      .union([z.string().trim().max(200), z.number()])
+      .transform((value) => (typeof value === 'number' ? String(value) : value)),
+    unit: optionalText(50),
+    requirement: optionalText(200),
+    compliant: z.boolean().optional(),
+  })
+  .strict();
+
+export type LabTestMeasurementInput = z.infer<typeof labTestMeasurementSchema>;
+
+export const createLabTestSchema = z
+  .object({
+    reference: referenceSchema,
+    title: titleSchema,
+    testType: z.enum(LAB_TEST_TYPES).default('concrete'),
+    sampleReference: optionalText(120),
+    sampledAt: optionalDateSchema,
+    testedAt: optionalDateSchema,
+    laboratoryId: uuidSchema.nullable().optional(),
+    result: z.enum(LAB_TEST_RESULTS).default('pending'),
+    measurements: z.array(labTestMeasurementSchema).max(200).default([]),
+    certificateDocumentId: uuidSchema.nullable().optional(),
+    notes: optionalText(10_000),
+    ...hierarchyFields,
+  })
+  .strict()
+  .refine(
+    (value) =>
+      !value.sampledAt || !value.testedAt || value.testedAt.getTime() >= value.sampledAt.getTime(),
+    { message: 'Test date must be on or after the sampling date', path: ['testedAt'] },
+  );
+
+export type CreateLabTestInput = z.infer<typeof createLabTestSchema>;
+
+export const updateLabTestSchema = z
+  .object({
+    reference: referenceSchema.optional(),
+    title: titleSchema.optional(),
+    testType: z.enum(LAB_TEST_TYPES).optional(),
+    sampleReference: optionalText(120),
+    sampledAt: optionalDateSchema,
+    testedAt: optionalDateSchema,
+    laboratoryId: uuidSchema.nullable().optional(),
+    result: z.enum(LAB_TEST_RESULTS).optional(),
+    measurements: z.array(labTestMeasurementSchema).max(200).optional(),
+    certificateDocumentId: uuidSchema.nullable().optional(),
+    notes: optionalText(10_000),
+    ...hierarchyFields,
+  })
+  .strict()
+  .refine((value) => Object.keys(value).length > 0, 'At least one field must be provided')
+  .refine(
+    (value) =>
+      !value.sampledAt || !value.testedAt || value.testedAt.getTime() >= value.sampledAt.getTime(),
+    { message: 'Test date must be on or after the sampling date', path: ['testedAt'] },
+  );
+
+export type UpdateLabTestInput = z.infer<typeof updateLabTestSchema>;
+
+export const listLabTestsQuerySchema = paginationSchema
+  .extend({
+    result: z.enum(LAB_TEST_RESULTS).optional(),
+    testType: z.enum(LAB_TEST_TYPES).optional(),
+    lotId: uuidSchema.optional(),
+    search: z.string().trim().min(1).max(120).optional(),
+  })
+  .strict();
+
+export type ListLabTestsQuery = z.infer<typeof listLabTestsQuerySchema>;
+
+export const labTestIdParamSchema = z.object({
+  tenantId: uuidSchema,
+  projectId: uuidSchema,
+  labTestId: uuidSchema,
+});
+
+export type LabTestIdParam = z.infer<typeof labTestIdParamSchema>;
 
 function isDefined(value: string | null | undefined): boolean {
   return value !== undefined && value !== null;

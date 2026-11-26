@@ -10,6 +10,8 @@ import {
   buildings,
   contracts,
   documents,
+  documentVersions,
+  documentVisas,
   equipment,
   floors,
   lots,
@@ -20,6 +22,7 @@ import {
   rooms,
   scheduleActivities,
   snags,
+  stakeholders,
   stockItems,
   stockMovements,
   workCertifications,
@@ -50,6 +53,7 @@ export interface QualityDashboard {
   readonly snagClosureRate: number;
   readonly snagsByLot: readonly GroupCount[];
   readonly snagsByBuilding: readonly GroupCount[];
+  readonly snagsByCompany: readonly GroupCount[];
   readonly qualityIndex: number;
   readonly generatedAt: string;
 }
@@ -70,6 +74,21 @@ export interface DocumentDashboard {
   readonly generatedAt: string;
 }
 
+export interface ArchitectureDashboard {
+  readonly projectsInDesign: number;
+  readonly plansTotal: number;
+  readonly plansInProduction: number;
+  readonly plansSubmittedForReview: number;
+  readonly plansApproved: number;
+  readonly plansRejected: number;
+  readonly plansAwaitingRevision: number;
+  readonly revisionsCount: number;
+  readonly designedArea: number;
+  readonly designProgress: number;
+  readonly coordinationAlerts: number;
+  readonly generatedAt: string;
+}
+
 function rate(numerator: number, denominator: number): number {
   if (denominator <= 0) {
     return 0;
@@ -82,7 +101,7 @@ async function groupedCounts(
   tenantId: string,
   userId: string,
   projectId: string,
-  kind: 'lot' | 'building',
+  kind: 'lot' | 'building' | 'stakeholder',
 ): Promise<readonly GroupCount[]> {
   return db.withTenant(tenantId, userId, async (tx) => {
     await loadProjectRow(tx, tenantId, projectId);
@@ -108,6 +127,28 @@ async function groupedCounts(
         )
         .groupBy(lots.id, lots.name)
         .orderBy(sql`count(${snags.id}) desc`, lots.name);
+      return rows;
+    }
+    if (kind === 'stakeholder') {
+      const rows = await tx
+        .select({
+          id: stakeholders.id,
+          name: stakeholders.name,
+          count: sql<number>`count(${snags.id})::int`,
+        })
+        .from(stakeholders)
+        .innerJoin(
+          snags,
+          and(
+            eq(snags.tenantId, stakeholders.tenantId),
+            eq(snags.projectId, projectId),
+            eq(snags.stakeholderId, stakeholders.id),
+            isNull(snags.deletedAt),
+          ),
+        )
+        .where(and(eq(stakeholders.tenantId, tenantId), isNull(stakeholders.deletedAt)))
+        .groupBy(stakeholders.id, stakeholders.name)
+        .orderBy(sql`count(${snags.id}) desc`, stakeholders.name);
       return rows;
     }
     const rows = await tx
@@ -145,7 +186,7 @@ export async function getQualityDashboard(
   userId: string,
   projectId: string,
 ): Promise<QualityDashboard> {
-  const [counts, snagsByLot, snagsByBuilding] = await Promise.all([
+  const [counts, snagsByLot, snagsByBuilding, snagsByCompany] = await Promise.all([
     db.withTenant(tenantId, userId, async (tx) => {
       await loadProjectRow(tx, tenantId, projectId);
 
@@ -201,6 +242,7 @@ export async function getQualityDashboard(
     }),
     groupedCounts(db, tenantId, userId, projectId, 'lot'),
     groupedCounts(db, tenantId, userId, projectId, 'building'),
+    groupedCounts(db, tenantId, userId, projectId, 'stakeholder'),
   ]);
 
   const snagClosureRate = rate(counts.snags.closed, counts.snags.total);
@@ -224,6 +266,7 @@ export async function getQualityDashboard(
     snagClosureRate,
     snagsByLot,
     snagsByBuilding,
+    snagsByCompany,
     qualityIndex,
     generatedAt: new Date().toISOString(),
   };
@@ -307,6 +350,147 @@ export async function getDocumentDashboard(
       correspondenceOutgoing: totals?.outgoing ?? 0,
       byType,
       byStatus,
+      generatedAt: new Date().toISOString(),
+    };
+  });
+}
+
+export async function getArchitectureDashboard(
+  db: Database,
+  tenantId: string,
+  userId: string,
+  projectId: string,
+): Promise<ArchitectureDashboard> {
+  return db.withTenant(tenantId, userId, async (tx) => {
+    await loadProjectRow(tx, tenantId, projectId);
+
+    const [projectRow] = await tx
+      .select({ count: sql<number>`count(*)::int` })
+      .from(projects)
+      .where(
+        and(
+          eq(projects.tenantId, tenantId),
+          eq(projects.status, 'design'),
+          isNull(projects.deletedAt),
+        ),
+      );
+
+    const [planRow] = await tx
+      .select({
+        total: sql<number>`count(*)::int`,
+        inProduction: sql<number>`count(*) filter (where ${documents.status} = 'draft')::int`,
+        submitted: sql<number>`count(*) filter (where ${documents.status} = 'in_review')::int`,
+        approved: sql<number>`count(*) filter (where ${documents.status} = 'approved')::int`,
+        awaitingRevision: sql<number>`count(*) filter (where exists (
+          select 1 from ${documentVisas}
+          where ${documentVisas.tenantId} = documents.tenant_id
+            and ${documentVisas.projectId} = documents.project_id
+            and ${documentVisas.documentId} = documents.id
+            and ${documentVisas.documentVersionId} = documents.current_version_id
+            and ${documentVisas.decision} = 'rejected'
+            and ${documentVisas.deletedAt} is null
+        ))::int`,
+        stale: sql<number>`count(*) filter (where ${documents.status} = 'in_review' and ${documents.updatedAt} < now() - interval '14 days')::int`,
+      })
+      .from(documents)
+      .where(
+        and(
+          eq(documents.tenantId, tenantId),
+          eq(documents.projectId, projectId),
+          eq(documents.type, 'plan'),
+          isNull(documents.deletedAt),
+        ),
+      );
+
+    const [rejectedRow] = await tx
+      .select({ count: sql<number>`count(distinct ${documentVisas.documentId})::int` })
+      .from(documentVisas)
+      .innerJoin(
+        documents,
+        and(
+          eq(documents.tenantId, documentVisas.tenantId),
+          eq(documents.projectId, documentVisas.projectId),
+          eq(documents.id, documentVisas.documentId),
+        ),
+      )
+      .where(
+        and(
+          eq(documentVisas.tenantId, tenantId),
+          eq(documentVisas.projectId, projectId),
+          eq(documentVisas.decision, 'rejected'),
+          isNull(documentVisas.deletedAt),
+          eq(documents.type, 'plan'),
+          isNull(documents.deletedAt),
+        ),
+      );
+
+    const [revisionRow] = await tx
+      .select({ count: sql<number>`count(*)::int` })
+      .from(documentVersions)
+      .innerJoin(
+        documents,
+        and(
+          eq(documents.tenantId, documentVersions.tenantId),
+          eq(documents.projectId, documentVersions.projectId),
+          eq(documents.id, documentVersions.documentId),
+        ),
+      )
+      .where(
+        and(
+          eq(documentVersions.tenantId, tenantId),
+          eq(documentVersions.projectId, projectId),
+          isNull(documentVersions.deletedAt),
+          eq(documents.type, 'plan'),
+          isNull(documents.deletedAt),
+        ),
+      );
+
+    const [areaRow] = await tx
+      .select({ area: sql<string>`coalesce(sum(${rooms.area}), 0)::text` })
+      .from(rooms)
+      .innerJoin(
+        floors,
+        and(
+          eq(floors.tenantId, rooms.tenantId),
+          eq(floors.projectId, rooms.projectId),
+          eq(floors.id, rooms.floorId),
+        ),
+      )
+      .where(
+        and(
+          eq(rooms.tenantId, tenantId),
+          eq(rooms.projectId, projectId),
+          isNull(rooms.deletedAt),
+          isNull(floors.deletedAt),
+          sql`exists (
+            select 1 from ${documents}
+            where ${documents.tenantId} = rooms.tenant_id
+              and ${documents.projectId} = rooms.project_id
+              and ${documents.buildingId} = floors.building_id
+              and ${documents.type} = 'plan'
+              and ${documents.status} = 'approved'
+              and ${documents.deletedAt} is null
+          )`,
+        ),
+      );
+
+    const plansTotal = planRow?.total ?? 0;
+    const plansApproved = planRow?.approved ?? 0;
+    const awaitingRevision = planRow?.awaitingRevision ?? 0;
+    const staleReviews = planRow?.stale ?? 0;
+
+    return {
+      projectsInDesign: projectRow?.count ?? 0,
+      plansTotal,
+      plansInProduction: planRow?.inProduction ?? 0,
+      plansSubmittedForReview: planRow?.submitted ?? 0,
+      plansApproved,
+      plansRejected: rejectedRow?.count ?? 0,
+      plansAwaitingRevision: awaitingRevision,
+      revisionsCount: revisionRow?.count ?? 0,
+      designedArea: Number(areaRow?.area ?? '0'),
+      designProgress: rate(plansApproved, plansTotal),
+      coordinationAlerts: awaitingRevision + staleReviews,
       generatedAt: new Date().toISOString(),
     };
   });
