@@ -285,12 +285,49 @@
 4. `coordinationAlerts` لا يعدّ المخططات المرفوضة مرتين؛ الانتظار يُحسب مرة واحدة، والمراجعات المتأخرة تُضاف إليه.
 5. كل الاستعلامات مقيدة بـ`tenant_id` و`project_id` وتستثني المحذوف ناعمًا، وتخضع لـRLS عبر `withTenant`؛ الوصول إلى مشروع خارج صلاحية المستخدم يُرفض قبل تنفيذ الاستعلامات (`loadProjectRow`).
 
-## المجموعات الأخرى (G09)
+## G09 — لوحة القيادة الذكية (Menu 16)
+
+الخدمة: `getAiDashboard` في `packages/db/src/services/ai.ts`.
+المسار: `GET /api/v1/tenants/:tenantId/projects/:projectId/ai/dashboard`.
+الصلاحية: `ai:use`.
+
+| #   | المؤشر (المفتاح)       | المعادلة / التعريف                                                                                            | الجدول والشرط                                                                    |
+| --- | ---------------------- | ------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------- |
+| 81  | `automatedAlerts`      | عدد التوصيات من النوع `alert`                                                                                 | `ai_recommendations` بحالة `new`/`acknowledged`                                  |
+| 82  | `predictedDelays`      | أنشطة التخطيط المتوقفة = `field.activitiesStopped`                                                            | `schedule_activities.status = 'delayed'`؛ وكيل تنبؤي مؤقت حتى تفعيل نموذج التنبؤ |
+| 83  | `photoAnomalies`       | عدد التوصيات من النوع `anomaly`                                                                               | `ai_recommendations.type = 'anomaly'`                                            |
+| 84  | `documentaryConflicts` | تضاربات وثائقية = `document.plansObsolete + document.documentsMissingVersion`                                 | من لوحة G06؛ لا تُحتسب النسخ المرفوضة مرتين                                      |
+| 85  | `technicalRisks`       | توصيات `risk` بمصدر `technical` أو `snag`                                                                     | `ai_recommendations.type = 'risk' AND source IN ('technical','snag')`            |
+| 86  | `financialRisks`       | توصيات `risk` بمصدر `finance`                                                                                 | `ai_recommendations.type = 'risk' AND source = 'finance'`                        |
+| 87  | `planningRisks`        | توصيات `prediction` أو أي توصية بمصدر `planning`                                                              | `ai_recommendations.type = 'prediction' OR source = 'planning'`                  |
+| 88  | `recommendationsOpen`  | التوصيات المفتوحة = مجموع كل التوصيات غير المحذوفة بحالة `new`/`acknowledged`                                 | كل الأنواع والمصادر داخل نطاق tenant/project                                     |
+| 89  | `priorityActions`      | الأعمال ذات الأولوية = التوصيات ذات الخطورة `high` أو `critical`                                              | `severity IN ('high','critical')`                                                |
+| 90  | `projectHealthIndex`   | `round(0.35 × scheduleScore + 0.25 × qualityScore + 0.20 × financeScore + 0.20 × documentScore)`، المدى 0–100 | تفصيل الدرجات أدناه؛ كل درجة تُقصّ إلى [0،100] قبل الترجيح                       |
+
+مؤشرات مساندة: `bySeverity` و`byType` (مرتبة تنازليًا) و`generatedAt`.
+
+تفصيل الدرجات المركّبة للمؤشر 90:
+
+- `scheduleScore = clamp(field.physicalProgress − (field.activitiesStopped / field.activitiesTotal) × 25)`؛ إذا لم توجد أنشطة فنسبة التأخير = 0.
+- `qualityScore = snagsTotal > 0 ? clamp(100 − ((snagsOpen + snagsRaised) / snagsTotal) × 100) : 100`.
+- `financeScore = budget > 0 ? clamp(100 − max(0, (executedAmount − budget) / budget) × 100) : 100`.
+- `documentScore = documentsTotal > 0 ? clamp(100 − ((documentsInReview + documentsMissingVersion) / documentsTotal) × 100) : 100`.
+- `clamp(x) = max(0, min(100, x))`؛ الناتج النهائي يُقرّب إلى عدد صحيح ويُقصّ مرة أخيرة إلى [0،100].
+
+ملاحظات دقة:
+
+1. كل توصيات AI تُقيد بـ`tenant_id` و`project_id` و`deleted_at IS NULL` وتخضع لـRLS عبر `withTenant`؛ لوحات G04/G05/G06/G07 المستدعاة داخليًا مقيدة بالنطاق نفسه.
+2. المؤشر 82 وكيل حالي يعتمد على حالة `delayed` في التخطيط، لا على نموذج تنبؤ منفصل؛ تغييره إلى تنبؤ فعلي يتطلب تحديث هذا الملف والاختبارات.
+3. المؤشر 84 يجمع مخرجات لوحة G06 ولا يقرأ `ai_recommendations`؛ «التضارب» هنا حالة وثائقية قابلة للتحقق لا رأي نموذج.
+4. المؤشرات 85–87 تتداخل جزئيًا: توصية واحدة قد تُحتسب في أكثر من مؤشر إذا كانت `type='prediction'` و`source='planning'` مثلًا؛ المجموع لا يُفترض أن يساوي `recommendationsOpen`.
+5. المؤشر 90 مؤشر مركب؛ أي تعديل في الأوزان (35/25/20/20) أو في معادلات الدرجات يتطلب تحديث هذا الملف والاختبارات في نفس الـcommit.
+
+## المجموعات الأخرى
 
 | المجموعة | المرحلة | الحالة                                                                            |
 | -------- | ------- | --------------------------------------------------------------------------------- |
 | G02      | P2      | منفذة بالكامل في `getArchitectureDashboard` (المؤشرات 11–20) وواجهة تبويب الوثائق |
-| G09      | P5      | يعتمد على مخرجات AI والتوصيات                                                     |
+| G09      | P5      | منفذة بالكامل في `getAiDashboard` (المؤشرات 81–90) — التعريف مفصل أعلاه           |
 
 ## قواعد التحديث
 
