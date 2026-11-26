@@ -3,6 +3,7 @@ import {
   mergeSyncValues,
   offlineReference,
   SYNC_CREATE_PERMISSIONS,
+  SYNC_EDITABLE_FIELDS,
   SYNC_ENTITIES,
   SYNC_PUSHABLE_ENTITIES,
   SYNC_READ_PERMISSIONS,
@@ -22,7 +23,18 @@ describe('sync catalogue', () => {
     for (const entity of SYNC_PUSHABLE_ENTITIES) {
       expect(SYNC_CREATE_PERMISSIONS[entity]).toMatch(/:[a-z_]+$/);
       expect(SYNC_UPDATE_PERMISSIONS[entity]).toMatch(/:[a-z_]+$/);
+      expect(SYNC_EDITABLE_FIELDS[entity]).toBeDefined();
     }
+  });
+
+  it('exposes daily reports as field-writable records', () => {
+    expect(SYNC_ENTITIES).toContain('daily_report');
+    expect(SYNC_PUSHABLE_ENTITIES).toContain('daily_report');
+    expect(SYNC_READ_PERMISSIONS.daily_report).toBe('site_visit:read');
+    expect(SYNC_CREATE_PERMISSIONS.daily_report).toBe('site_visit:create');
+    expect(SYNC_UPDATE_PERMISSIONS.daily_report).toBe('site_visit:update');
+    expect(SYNC_EDITABLE_FIELDS.daily_report).toContain('reportDate');
+    expect(SYNC_EDITABLE_FIELDS.daily_report).toContain('status');
   });
 });
 
@@ -58,7 +70,12 @@ describe('mergeSyncValues', () => {
     expect(result.values.description).toBe('Offline note');
     expect(result.appliedFields).toEqual(['description']);
     expect(result.conflicts).toEqual([
-      { field: 'title', clientValue: 'Offline title', serverValue: 'Server title', resolved: 'server' },
+      {
+        field: 'title',
+        clientValue: 'Offline title',
+        serverValue: 'Server title',
+        resolved: 'server',
+      },
     ]);
   });
 

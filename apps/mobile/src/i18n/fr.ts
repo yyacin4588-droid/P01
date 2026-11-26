@@ -78,6 +78,7 @@ export const fr: Record<TranslationKey, string> = {
   'common.invalidEmail': 'Saisissez une adresse e-mail valide',
   'common.invalidTotp': 'Saisissez le code à 6 chiffres',
   'common.invalidDate': 'Utilisez le format AAAA-MM-JJ',
+  'common.invalidNumber': 'Saisissez un nombre valide',
   'common.networkError': 'Serveur injoignable. Votre travail reste sur cet appareil.',
   'common.unauthorized': 'Votre session a expiré. Veuillez vous reconnecter.',
   'common.forbidden': 'Cette action ne vous est pas autorisée.',
@@ -99,7 +100,8 @@ export const fr: Record<TranslationKey, string> = {
   'auth.signIn': 'Se connecter',
   'auth.signingIn': 'Connexion…',
   'auth.twoFactorTitle': 'Vérification en deux étapes',
-  'auth.twoFactorSubtitle': 'Saisissez le code à 6 chiffres de votre application d’authentification.',
+  'auth.twoFactorSubtitle':
+    'Saisissez le code à 6 chiffres de votre application d’authentification.',
   'auth.totpCode': 'Code de vérification',
   'auth.verify': 'Vérifier',
   'auth.verifying': 'Vérification…',
@@ -156,6 +158,7 @@ export const fr: Record<TranslationKey, string> = {
   'module.observations': 'Observations',
   'module.snags': 'Réserves',
   'module.quality': 'Qualité',
+  'module.dailyReports': 'Rapports journaliers',
   'module.plans': 'Plans',
   'module.capture': 'Photo / vidéo',
   'module.tasks': 'Tâches',
@@ -179,7 +182,8 @@ export const fr: Record<TranslationKey, string> = {
   'planning.lot': 'Lot',
   'planning.building': 'Bâtiment',
   'planning.overdue': 'En retard',
-  'planning.offlineNote': 'Le planning est en lecture seule sur cet appareil. Les modifications se font dans l’espace web.',
+  'planning.offlineNote':
+    'Le planning est en lecture seule sur cet appareil. Les modifications se font dans l’espace web.',
   'planning.status.not_started': 'Non démarré',
   'planning.status.in_progress': 'En cours',
   'planning.status.completed': 'Terminé',
@@ -187,7 +191,8 @@ export const fr: Record<TranslationKey, string> = {
   'planning.status.cancelled': 'Annulé',
 
   'delay.title': 'Signaler un retard',
-  'delay.subtitle': 'Enregistrez le retard constaté sur le chantier. Il est sauvegardé localement puis synchronisé avec les observations du projet.',
+  'delay.subtitle':
+    'Enregistrez le retard constaté sur le chantier. Il est sauvegardé localement puis synchronisé avec les observations du projet.',
   'delay.subject': 'Quel est l’élément retardé ?',
   'delay.details': 'Détails',
   'delay.severity': 'Impact',
@@ -220,7 +225,8 @@ export const fr: Record<TranslationKey, string> = {
   'structure.clear': 'Effacer',
   'structure.setContext': 'Utiliser cette localisation',
   'structure.contextSet': 'Localisation terrain mise à jour',
-  'structure.contextHint': 'Les nouvelles observations, réserves et contrôles seront rattachés à cette localisation.',
+  'structure.contextHint':
+    'Les nouvelles observations, réserves et contrôles seront rattachés à cette localisation.',
   'structure.code': 'Code',
   'structure.level': 'Niveau',
   'structure.area': 'Surface (m²)',
@@ -233,6 +239,7 @@ export const fr: Record<TranslationKey, string> = {
   'entity.observations': 'Observations',
   'entity.snags': 'Réserves',
   'entity.quality': 'Contrôles qualité',
+  'entity.dailyReports': 'Rapports journaliers',
   'entity.tasks': 'Tâches',
   'entity.meetings': 'Réunions',
   'entity.library': 'Bibliothèque technique',
@@ -240,6 +247,7 @@ export const fr: Record<TranslationKey, string> = {
   'entity.observations.singular': 'observation',
   'entity.snags.singular': 'réserve',
   'entity.quality.singular': 'contrôle qualité',
+  'entity.dailyReports.singular': 'rapport journalier',
   'entity.tasks.singular': 'tâche',
   'entity.meetings.singular': 'réunion',
   'entity.library.singular': 'ressource',
@@ -247,6 +255,7 @@ export const fr: Record<TranslationKey, string> = {
   'entity.new.observations': 'Nouvelle observation',
   'entity.new.snags': 'Nouvelle réserve',
   'entity.new.quality': 'Nouveau contrôle qualité',
+  'entity.new.dailyReports': 'Nouveau rapport journalier',
   'entity.new.tasks': 'Nouvelle tâche',
   'entity.new.meetings': 'Nouvelle réunion',
   'entity.new.library': 'Nouvelle ressource',
@@ -317,7 +326,8 @@ export const fr: Record<TranslationKey, string> = {
   'snags.status.verified': 'Vérifiée',
   'snags.status.closed': 'Fermée',
   'snags.proofRequired': 'Une photo de preuve est obligatoire avant de fermer cette réserve.',
-  'snags.proofHint': 'Prenez une photo de preuve depuis l’écran de capture, puis fermez la réserve.',
+  'snags.proofHint':
+    'Prenez une photo de preuve depuis l’écran de capture, puis fermez la réserve.',
   'snags.attachProof': 'Joindre une photo de preuve',
   'snags.transition': 'Changer le statut',
   'snags.transitionSuccess': 'Statut de la réserve mis à jour',
@@ -378,7 +388,8 @@ export const fr: Record<TranslationKey, string> = {
   'meetings.status.cancelled': 'Annulée',
 
   'plans.title': 'Plans',
-  'plans.subtitle': 'Téléchargez les plans en ligne, puis ouvrez-les sur le chantier sans connexion.',
+  'plans.subtitle':
+    'Téléchargez les plans en ligne, puis ouvrez-les sur le chantier sans connexion.',
   'plans.empty': 'Aucun plan disponible pour ce projet.',
   'plans.revision': 'Indice',
   'plans.documentStatus': 'Statut du document',
@@ -437,10 +448,12 @@ export const fr: Record<TranslationKey, string> = {
   'bim.zoomOut': 'Zoom arrière',
   'bim.previewCount': '{shown} éléments affichés sur {total}',
   'bim.noBounds': 'Les éléments du modèle n’ont pas de géométrie exploitable.',
-  'bim.onlineOnly': 'Les modèles BIM sont chargés depuis le serveur et ne sont pas mis en cache sur cet appareil.',
+  'bim.onlineOnly':
+    'Les modèles BIM sont chargés depuis le serveur et ne sont pas mis en cache sur cet appareil.',
 
   'capture.title': 'Capture',
-  'capture.subtitle': 'Les photos et vidéos sont d’abord enregistrées sur l’appareil, puis envoyées dès que le réseau le permet.',
+  'capture.subtitle':
+    'Les photos et vidéos sont d’abord enregistrées sur l’appareil, puis envoyées dès que le réseau le permet.',
   'capture.photo': 'Photo',
   'capture.video': 'Vidéo',
   'capture.takePhoto': 'Prendre une photo',
@@ -458,7 +471,8 @@ export const fr: Record<TranslationKey, string> = {
   'capture.role.evidence': 'Constat',
   'capture.role.proof': 'Preuve',
   'capture.location': 'Position GPS',
-  'capture.locationDenied': 'L’autorisation de localisation a été refusée. Le média sera enregistré sans GPS.',
+  'capture.locationDenied':
+    'L’autorisation de localisation a été refusée. Le média sera enregistré sans GPS.',
   'capture.save': 'Enregistrer dans la file',
   'capture.saved': 'Média enregistré sur cet appareil',
   'capture.queued': 'En file d’envoi',
@@ -502,7 +516,8 @@ export const fr: Record<TranslationKey, string> = {
   'report.offlineNote': 'Le rapport est généré localement et fonctionne hors ligne.',
   'report.previewHint': 'Cet aperçu utilise les données actuellement stockées sur l’appareil.',
   'report.includePhotos': 'Inclure les photos',
-  'report.shareHint': 'Le PDF est créé dans le cache de l’appareil puis peut être partagé ou imprimé.',
+  'report.shareHint':
+    'Le PDF est créé dans le cache de l’appareil puis peut être partagé ou imprimé.',
   'report.notReady': 'Sélectionnez une visite puis générez le rapport.',
 
   'sync.title': 'Synchronisation',
@@ -530,9 +545,12 @@ export const fr: Record<TranslationKey, string> = {
   'sync.mediaPending': '{count} médias en attente',
   'sync.mediaFailed': '{count} médias en échec',
   'sync.purgeMedia': 'Supprimer les médias envoyés de cet appareil',
-  'sync.purgeConfirm': 'Les photos et vidéos envoyées seront supprimées de l’appareil. Les copies serveur sont conservées.',
-  'sync.localOnly': 'Les modifications locales sont conservées jusqu’à leur acceptation par le serveur.',
-  'sync.pullOnly': 'Seule la récupération a réussi. Les modifications en attente seront réessayées.',
+  'sync.purgeConfirm':
+    'Les photos et vidéos envoyées seront supprimées de l’appareil. Les copies serveur sont conservées.',
+  'sync.localOnly':
+    'Les modifications locales sont conservées jusqu’à leur acceptation par le serveur.',
+  'sync.pullOnly':
+    'Seule la récupération a réussi. Les modifications en attente seront réessayées.',
   'sync.offlineNote': 'Connectez-vous pour synchroniser. La saisie fonctionne hors ligne.',
   'sync.pendingCreate': 'Création',
   'sync.pendingUpdate': 'Mise à jour',
@@ -546,12 +564,14 @@ export const fr: Record<TranslationKey, string> = {
   'sync.summary': '{created} créés · {updated} mis à jour · {conflicts} conflits',
   'sync.rejectedCount': '{count} rejetés',
   'sync.pendingCount': '{count} en attente',
-  'sync.noPending': 'Aucune modification en attente. Tout ce qui a été saisi sur cet appareil est synchronisé.',
+  'sync.noPending':
+    'Aucune modification en attente. Tout ce qui a été saisi sur cet appareil est synchronisé.',
   'sync.connectionOnline': 'Connecté',
   'sync.connectionOffline': 'Hors ligne',
   'sync.lastAttemptFailed': 'La dernière tentative ne s’est pas terminée.',
   'sync.retrySuccess': 'La modification est de nouveau en file d’attente.',
-  'sync.discardConfirm': 'Abandonner cette modification locale ? L’enregistrement serveur n’est pas modifié.',
+  'sync.discardConfirm':
+    'Abandonner cette modification locale ? L’enregistrement serveur n’est pas modifié.',
   'sync.clearHistoryConfirm': 'Effacer l’historique des conflits sur cet appareil ?',
 
   'settings.title': 'Paramètres',
@@ -582,13 +602,17 @@ export const fr: Record<TranslationKey, string> = {
   'settings.mediaPurged': 'Médias envoyés supprimés',
   'settings.noMedia': 'Aucun média envoyé à supprimer.',
   'settings.security': 'Sécurité',
-  'settings.secureStorage': 'Le jeton de session et la base hors ligne sont protégés sur cet appareil.',
-  'settings.aboutText': 'P01 Chantier est l’application terrain hors ligne de la plateforme de construction P01.',
+  'settings.secureStorage':
+    'Le jeton de session et la base hors ligne sont protégés sur cet appareil.',
+  'settings.aboutText':
+    'P01 Chantier est l’application terrain hors ligne de la plateforme de construction P01.',
   'settings.projectInfo': 'Projet',
   'settings.fieldContext': 'Localisation terrain actuelle',
   'settings.leaveProject': 'Quitter ce projet',
-  'settings.leaveConfirm': 'Quitter l’espace du projet ? Le travail non synchronisé reste sur cet appareil.',
-  'settings.storageHint': 'La base hors ligne et les plans mis en cache sont chiffrés sur cet appareil.',
+  'settings.leaveConfirm':
+    'Quitter l’espace du projet ? Le travail non synchronisé reste sur cet appareil.',
+  'settings.storageHint':
+    'La base hors ligne et les plans mis en cache sont chiffrés sur cet appareil.',
   'settings.openGlobal': 'Paramètres de l’application',
   'settings.projectSettings': 'Paramètres du projet',
 
@@ -650,8 +674,22 @@ export const fr: Record<TranslationKey, string> = {
   'field.listening': 'Écoute…',
   'field.dictationUnavailable': 'La dictée vocale n’est pas disponible sur cet appareil.',
 
+  'dailyReports.empty': 'Aucun rapport journalier pour ce projet.',
+  'dailyReports.reportDate': 'Date du rapport',
+  'dailyReports.weather': 'Météo',
+  'dailyReports.temperatureCelsius': 'Température (°C)',
+  'dailyReports.workforceCount': 'Ouvriers sur site',
+  'dailyReports.equipmentCount': 'Matériel sur site',
+  'dailyReports.worksExecuted': 'Travaux exécutés',
+  'dailyReports.incidents': 'Incidents',
+  'dailyReports.deliveries': 'Livraisons',
+  'dailyReports.status.draft': 'Brouillon',
+  'dailyReports.status.submitted': 'Soumis',
+  'dailyReports.status.approved': 'Approuvé',
+
   'errors.FILE_NOT_CLEAN': 'Le fichier est encore en cours d’analyse. Réessayez dans un instant.',
-  'errors.SNAG_PROOF_REQUIRED': 'Une photo de preuve conforme est obligatoire avant de fermer la réserve.',
+  'errors.SNAG_PROOF_REQUIRED':
+    'Une photo de preuve conforme est obligatoire avant de fermer la réserve.',
   'errors.INVALID_SNAG_TRANSITION': 'Ce changement de statut n’est pas autorisé.',
   'errors.FORBIDDEN': 'Vous n’avez pas l’autorisation pour cette action.',
   'errors.UNAUTHORIZED': 'Votre session a expiré. Veuillez vous reconnecter.',
@@ -659,5 +697,8 @@ export const fr: Record<TranslationKey, string> = {
   'errors.SYNC_NOT_FOUND': 'L’enregistrement n’existe plus sur le serveur.',
   'errors.SYNC_INVALID_VALUE': 'Le serveur a refusé l’une des valeurs.',
   'errors.SYNC_UNSUPPORTED': 'Cette opération n’est pas prise en charge hors ligne.',
+  'errors.DAILY_REPORT_EXISTS': 'Un rapport journalier avec cet identifiant existe déjà.',
+  'errors.DAILY_REPORT_DATE_TAKEN': 'Un rapport journalier existe déjà pour cette date.',
+  'errors.DAILY_REPORT_STATUS_INVALID': 'Ce changement de statut n’est pas autorisé.',
   'errors.unknown': 'Une erreur inattendue est survenue.',
 };

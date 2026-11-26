@@ -76,6 +76,7 @@ export const en = {
   'common.invalidEmail': 'Enter a valid email address',
   'common.invalidTotp': 'Enter the 6-digit code',
   'common.invalidDate': 'Use the format YYYY-MM-DD',
+  'common.invalidNumber': 'Enter a valid number',
   'common.networkError': 'Cannot reach the server. Your work is kept on this device.',
   'common.unauthorized': 'Your session expired. Please sign in again.',
   'common.forbidden': 'You are not allowed to perform this action.',
@@ -154,6 +155,7 @@ export const en = {
   'module.observations': 'Observations',
   'module.snags': 'Snags',
   'module.quality': 'Quality',
+  'module.dailyReports': 'Daily reports',
   'module.plans': 'Plans',
   'module.capture': 'Photo / video',
   'module.tasks': 'Tasks',
@@ -177,7 +179,8 @@ export const en = {
   'planning.lot': 'Work package',
   'planning.building': 'Building',
   'planning.overdue': 'Overdue',
-  'planning.offlineNote': 'Planning is read-only on this device. Changes are made in the web workspace.',
+  'planning.offlineNote':
+    'Planning is read-only on this device. Changes are made in the web workspace.',
   'planning.status.not_started': 'Not started',
   'planning.status.in_progress': 'In progress',
   'planning.status.completed': 'Completed',
@@ -185,7 +188,8 @@ export const en = {
   'planning.status.cancelled': 'Cancelled',
 
   'delay.title': 'Report a delay',
-  'delay.subtitle': 'Record the delay observed on site. It is saved locally and synced with the project observations.',
+  'delay.subtitle':
+    'Record the delay observed on site. It is saved locally and synced with the project observations.',
   'delay.subject': 'What is delayed?',
   'delay.details': 'Details',
   'delay.severity': 'Impact',
@@ -195,7 +199,8 @@ export const en = {
   'delay.empty': 'No delay report recorded yet.',
   'delay.recent': 'Recent delay reports',
   'delay.requiresTitle': 'Describe what is delayed.',
-  'delay.offlineNote': 'The delay report becomes an observation linked to the current field location.',
+  'delay.offlineNote':
+    'The delay report becomes an observation linked to the current field location.',
 
   'structure.title': 'Project structure',
   'structure.subtitle': 'Drill down to the building, floor, zone and room you are inspecting.',
@@ -231,6 +236,7 @@ export const en = {
   'entity.observations': 'Observations',
   'entity.snags': 'Snags',
   'entity.quality': 'Quality checks',
+  'entity.dailyReports': 'Daily reports',
   'entity.tasks': 'Tasks',
   'entity.meetings': 'Meetings',
   'entity.library': 'Technical library',
@@ -238,6 +244,7 @@ export const en = {
   'entity.observations.singular': 'observation',
   'entity.snags.singular': 'snag',
   'entity.quality.singular': 'quality check',
+  'entity.dailyReports.singular': 'daily report',
   'entity.tasks.singular': 'task',
   'entity.meetings.singular': 'meeting',
   'entity.library.singular': 'resource',
@@ -245,6 +252,7 @@ export const en = {
   'entity.new.observations': 'New observation',
   'entity.new.snags': 'New snag',
   'entity.new.quality': 'New quality check',
+  'entity.new.dailyReports': 'New daily report',
   'entity.new.tasks': 'New task',
   'entity.new.meetings': 'New meeting',
   'entity.new.library': 'New resource',
@@ -438,7 +446,8 @@ export const en = {
   'bim.onlineOnly': 'BIM models are loaded from the server and are not cached on this device.',
 
   'capture.title': 'Capture',
-  'capture.subtitle': 'Photos and videos are saved on the device first, then uploaded when the network is available.',
+  'capture.subtitle':
+    'Photos and videos are saved on the device first, then uploaded when the network is available.',
   'capture.photo': 'Photo',
   'capture.video': 'Video',
   'capture.takePhoto': 'Take a photo',
@@ -528,7 +537,8 @@ export const en = {
   'sync.mediaPending': '{count} media waiting',
   'sync.mediaFailed': '{count} media failed',
   'sync.purgeMedia': 'Delete uploaded media from this device',
-  'sync.purgeConfirm': 'Uploaded photos and videos will be deleted from the device. Server copies are kept.',
+  'sync.purgeConfirm':
+    'Uploaded photos and videos will be deleted from the device. Server copies are kept.',
   'sync.localOnly': 'Local changes are kept until they are accepted by the server.',
   'sync.pullOnly': 'Only the pull step succeeded. Pending changes will be retried.',
   'sync.offlineNote': 'Connect to the internet to sync. Capturing records works offline.',
@@ -581,7 +591,8 @@ export const en = {
   'settings.noMedia': 'No uploaded media to delete.',
   'settings.security': 'Security',
   'settings.secureStorage': 'Session token and offline database are protected on this device.',
-  'settings.aboutText': 'P01 Chantier is the offline field application of the P01 construction platform.',
+  'settings.aboutText':
+    'P01 Chantier is the offline field application of the P01 construction platform.',
   'settings.projectInfo': 'Project',
   'settings.fieldContext': 'Current field location',
   'settings.leaveProject': 'Leave this project',
@@ -648,6 +659,19 @@ export const en = {
   'field.listening': 'Listening…',
   'field.dictationUnavailable': 'Voice dictation is not available on this device.',
 
+  'dailyReports.empty': 'No daily reports for this project yet.',
+  'dailyReports.reportDate': 'Report date',
+  'dailyReports.weather': 'Weather',
+  'dailyReports.temperatureCelsius': 'Temperature (°C)',
+  'dailyReports.workforceCount': 'Workers on site',
+  'dailyReports.equipmentCount': 'Equipment on site',
+  'dailyReports.worksExecuted': 'Works executed',
+  'dailyReports.incidents': 'Incidents',
+  'dailyReports.deliveries': 'Deliveries',
+  'dailyReports.status.draft': 'Draft',
+  'dailyReports.status.submitted': 'Submitted',
+  'dailyReports.status.approved': 'Approved',
+
   'errors.FILE_NOT_CLEAN': 'The file is still being scanned. Try again shortly.',
   'errors.SNAG_PROOF_REQUIRED': 'A clean proof photo is required before closing the snag.',
   'errors.INVALID_SNAG_TRANSITION': 'This status change is not allowed.',
@@ -657,6 +681,9 @@ export const en = {
   'errors.SYNC_NOT_FOUND': 'The record no longer exists on the server.',
   'errors.SYNC_INVALID_VALUE': 'The server rejected one of the values.',
   'errors.SYNC_UNSUPPORTED': 'This operation is not supported offline.',
+  'errors.DAILY_REPORT_EXISTS': 'A daily report with this ID already exists.',
+  'errors.DAILY_REPORT_DATE_TAKEN': 'A daily report already exists for this date.',
+  'errors.DAILY_REPORT_STATUS_INVALID': 'This status transition is not allowed.',
   'errors.unknown': 'An unexpected error occurred.',
 } as const;
 

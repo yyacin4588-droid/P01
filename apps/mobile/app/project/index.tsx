@@ -68,6 +68,13 @@ const MODULES: readonly ModuleDefinition[] = [
     permission: 'quality_check:read',
   },
   {
+    key: 'dailyReports',
+    label: 'module.dailyReports',
+    icon: 'description',
+    route: '/project/dailyReports',
+    permission: 'site_visit:read',
+  },
+  {
     key: 'plans',
     label: 'module.plans',
     icon: 'map',

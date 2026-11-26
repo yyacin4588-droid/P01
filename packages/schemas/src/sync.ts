@@ -8,12 +8,14 @@ import {
 import { z } from 'zod';
 import { dateSchema, optionalDateSchema, uuidSchema } from './common';
 import {
+  createDailyReportSchema,
   createObservationSchema,
   createPhotoSchema,
   createQualityCheckSchema,
   createSiteVisitSchema,
   createSnagSchema,
   createVideoSchema,
+  updateDailyReportSchema,
   updateObservationSchema,
   updateQualityCheckSchema,
   updateSiteVisitSchema,
@@ -122,6 +124,18 @@ const qualityCheckUpdate = z.object({
   values: updateQualityCheckSchema,
 });
 
+const dailyReportCreate = z.object({
+  ...createBase,
+  entity: z.literal('daily_report'),
+  values: createDailyReportSchema,
+});
+
+const dailyReportUpdate = z.object({
+  ...updateBase,
+  entity: z.literal('daily_report'),
+  values: updateDailyReportSchema,
+});
+
 const photoCreate = z.object({
   ...createBase,
   entity: z.literal('photo'),
@@ -177,6 +191,8 @@ export const syncOperationSchema = z.union([
   snagUpdate,
   qualityCheckCreate,
   qualityCheckUpdate,
+  dailyReportCreate,
+  dailyReportUpdate,
   photoCreate,
   photoUpdate,
   videoCreate,

@@ -12,7 +12,7 @@ import {
   type EntityField,
   type SelectOption,
 } from '../lib/entities';
-import { parseDateInput, required } from '../lib/validation';
+import { isDateOnlyInput, parseDateInput, required } from '../lib/validation';
 import { useEntityRecords } from '../sync/context';
 import { useTheme } from '../theme';
 import { Button, SelectField, TextField } from './ui';
@@ -245,6 +245,22 @@ export function EntityForm({
         nextErrors[field.key] = t('common.invalidDate');
         continue;
       }
+      if (field.kind === 'dateOnly' && value.trim().length > 0 && !isDateOnlyInput(value)) {
+        nextErrors[field.key] = t('common.invalidDate');
+        continue;
+      }
+      if (field.kind === 'number' && value.trim().length > 0) {
+        const parsed = Number(value);
+        if (
+          !Number.isFinite(parsed) ||
+          (field.integer && !Number.isInteger(parsed)) ||
+          (field.min !== undefined && parsed < field.min) ||
+          (field.max !== undefined && parsed > field.max)
+        ) {
+          nextErrors[field.key] = t('common.invalidNumber');
+          continue;
+        }
+      }
       if (field.maxLength && value.length > field.maxLength) {
         nextErrors[field.key] = t('common.requiredField');
       }
@@ -300,15 +316,27 @@ export function EntityForm({
               maxLength={field.maxLength}
               error={error}
               required={field.required}
-              keyboardType={field.kind === 'date' ? 'numbers-and-punctuation' : undefined}
+              keyboardType={
+                field.kind === 'date' || field.kind === 'dateOnly'
+                  ? 'numbers-and-punctuation'
+                  : field.kind === 'number'
+                    ? field.integer
+                      ? 'number-pad'
+                      : 'decimal-pad'
+                    : undefined
+              }
               placeholder={
-                field.kind === 'date'
+                field.kind === 'date' || field.kind === 'dateOnly'
                   ? 'YYYY-MM-DD'
                   : field.kind === 'lines'
                     ? t('common.onePerLine')
                     : undefined
               }
-              autoCapitalize={field.kind === 'date' ? 'none' : 'sentences'}
+              autoCapitalize={
+                field.kind === 'date' || field.kind === 'dateOnly' || field.kind === 'number'
+                  ? 'none'
+                  : 'sentences'
+              }
             />
             {field.kind === 'textarea' ? (
               <DictationButton

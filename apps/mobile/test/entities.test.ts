@@ -36,9 +36,9 @@ describe('mobile entity catalog', () => {
     expect(createFields.some((field) => field.key === 'status')).toBe(false);
     expect(updateFields.some((field) => field.key === 'status')).toBe(true);
     expect(createExcludedKeys(ENTITY_CONFIGS.observations)).toContain('status');
-    expect(formFieldsFor(ENTITY_CONFIGS.snags, 'update').some((field) => field.key === 'status')).toBe(
-      false,
-    );
+    expect(
+      formFieldsFor(ENTITY_CONFIGS.snags, 'update').some((field) => field.key === 'status'),
+    ).toBe(false);
   });
 
   it('converts records to editable strings', () => {
@@ -88,13 +88,9 @@ describe('mobile entity catalog', () => {
       'raised',
       'closed',
     ]);
-    expect(nextSnagStatuses('raised', false).map((option) => option.value)).toEqual([
-      'verified',
-    ]);
+    expect(nextSnagStatuses('raised', false).map((option) => option.value)).toEqual(['verified']);
     expect(nextSnagStatuses('verified', false)).toEqual([]);
-    expect(nextSnagStatuses('verified', true).map((option) => option.value)).toEqual([
-      'closed',
-    ]);
+    expect(nextSnagStatuses('verified', true).map((option) => option.value)).toEqual(['closed']);
     expect(nextSnagStatuses('closed', false).map((option) => option.value)).toEqual(['open']);
     expect(nextSnagStatuses('unknown', true)).toEqual([]);
   });
@@ -135,8 +131,66 @@ describe('mobile entity catalog', () => {
     expect(statusTone('open')).toBe('warning');
     expect(statusTone('cancelled')).toBe('neutral');
     expect(statusTone('anything-else')).toBe('info');
+    expect(statusTone('submitted')).toBe('primary');
+    expect(statusTone('approved')).toBe('success');
     expect(fieldLabel(ENTITY_CONFIGS.observations, 'title')).toBe('observations.title');
     expect(fieldLabel(ENTITY_CONFIGS.observations, 'status')).toBe('observations.status');
     expect(fieldLabel(ENTITY_CONFIGS.observations, 'unknown')).toBe('common.details');
+  });
+
+  it('supports offline daily reports with calendar dates and numeric fields', () => {
+    expect(isEntityKey('dailyReports')).toBe(true);
+    expect(isPushable('daily_report')).toBe(true);
+
+    const config = ENTITY_CONFIGS.dailyReports;
+    expect(formFieldsFor(config, 'create').some((field) => field.key === 'status')).toBe(false);
+    expect(formFieldsFor(config, 'update').some((field) => field.key === 'status')).toBe(true);
+
+    const created = fromFormValues(
+      config,
+      {
+        reportDate: '2026-11-26',
+        weather: 'Sunny',
+        temperatureCelsius: '21.5',
+        workforceCount: '12',
+        equipmentCount: '',
+        worksExecuted: 'Foundations',
+        notes: 'Offline entry',
+      },
+      'create',
+    );
+    expect(created).toMatchObject({
+      reportDate: '2026-11-26',
+      temperatureCelsius: 21.5,
+      workforceCount: 12,
+      worksExecuted: 'Foundations',
+    });
+    expect(created).not.toHaveProperty('status');
+    expect(created).not.toHaveProperty('equipmentCount');
+
+    const updated = fromFormValues(
+      config,
+      {
+        reportDate: '2026-11-26',
+        temperatureCelsius: '',
+        workforceCount: '14',
+        equipmentCount: '2',
+        status: 'submitted',
+      },
+      'update',
+    );
+    expect(updated).toMatchObject({
+      reportDate: '2026-11-26',
+      temperatureCelsius: null,
+      workforceCount: 14,
+      equipmentCount: 2,
+      status: 'submitted',
+    });
+  });
+
+  it('rejects malformed daily report dates before queuing them', () => {
+    expect(
+      fromFormValues(ENTITY_CONFIGS.dailyReports, { reportDate: '26/11/2026' }, 'create'),
+    ).not.toHaveProperty('reportDate');
   });
 });

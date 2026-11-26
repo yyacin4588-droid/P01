@@ -1253,6 +1253,7 @@
       "MFA_REQUIRED": "Two-factor authentication must be enabled to continue.",
       "FORBIDDEN": "You do not have permission to perform this action.",
       "DAILY_REPORT_NOT_FOUND": "Daily report not found.",
+      "DAILY_REPORT_EXISTS": "A daily report with this identifier already exists.",
       "DAILY_REPORT_DATE_TAKEN": "A daily report already exists for this date.",
       "DAILY_REPORT_STATUS_INVALID": "This status transition is not allowed.",
       "DAILY_REPORT_LOCKED": "An approved report is locked; only drafts can be deleted.",

@@ -1,10 +1,13 @@
 ﻿import { and, eq, isNull, sql } from 'drizzle-orm';
 import {
+  DAILY_REPORT_STATUSES,
   DomainError,
   offlineReference,
+  SYNC_CREATE_PERMISSIONS,
   SYNC_EDITABLE_FIELDS,
   SYNC_PUSHABLE_ENTITIES,
   SYNC_READ_PERMISSIONS,
+  SYNC_UPDATE_PERMISSIONS,
   syncValuesEqual,
   type SyncChange,
   type SyncEntity,
@@ -16,6 +19,7 @@ import {
 } from '@p01/shared';
 import type { AppTransaction, Database } from '../database';
 import {
+  dailyReports,
   files,
   observations,
   photos,
@@ -27,6 +31,7 @@ import {
   videos,
 } from '../schema';
 import { appendAudit } from './audit';
+import { assertDailyReportTransition } from './field';
 import { createNotification } from './notifications';
 import { isUniqueViolation } from './projects';
 
@@ -51,6 +56,7 @@ const PULL_TABLES: Partial<Record<SyncEntity, string>> = {
   observation: 'observations',
   snag: 'snags',
   quality_check: 'quality_checks',
+  daily_report: 'daily_reports',
   photo: 'photos',
   video: 'videos',
   task: 'tasks',
@@ -93,7 +99,10 @@ function toIso(value: unknown): string | null {
   return null;
 }
 
-function serializeRow(row: Record<string, unknown>, snakeCaseKeys: boolean): Record<string, unknown> {
+function serializeRow(
+  row: Record<string, unknown>,
+  snakeCaseKeys: boolean,
+): Record<string, unknown> {
   const data: Record<string, unknown> = {};
   for (const [key, value] of Object.entries(row)) {
     if (OMITTED_KEYS.has(key)) {
@@ -277,32 +286,13 @@ interface PushContext {
   readonly permissions: readonly string[];
 }
 
-const CREATE_PERMISSIONS = {
-  site_visit: 'site_visit:create',
-  observation: 'observation:create',
-  snag: 'snag:create',
-  quality_check: 'quality_check:create',
-  photo: 'photo:upload',
-  video: 'photo:upload',
-  task: 'task:manage',
-} as const;
-
-const UPDATE_PERMISSIONS = {
-  site_visit: 'site_visit:update',
-  observation: 'observation:update',
-  snag: 'snag:update',
-  quality_check: 'quality_check:update',
-  photo: 'photo:upload',
-  video: 'photo:upload',
-  task: 'task:manage',
-} as const;
-
 function assertPushPermission(
   context: PushContext,
   entity: SyncPushOperation['entity'],
   action: SyncPushOperation['action'],
 ): void {
-  const required = action === 'create' ? CREATE_PERMISSIONS[entity] : UPDATE_PERMISSIONS[entity];
+  const required =
+    action === 'create' ? SYNC_CREATE_PERMISSIONS[entity] : SYNC_UPDATE_PERMISSIONS[entity];
   if (!context.permissions.includes(required)) {
     throw new DomainError('FORBIDDEN', `The API key or user lacks ${required}`, 403);
   }
@@ -433,11 +423,42 @@ function optionalDate(value: unknown): Date | null {
   return requireDate(value, 'date');
 }
 
-function requireEnum<T extends string>(
-  value: unknown,
-  allowed: readonly T[],
-  field: string,
-): T {
+/** Daily reports use a calendar date column, not a timestamp. */
+function requireDateOnly(value: unknown, field: string): string {
+  if (
+    typeof value !== 'string' ||
+    !/^\d{4}-\d{2}-\d{2}$/.test(value) ||
+    Number.isNaN(new Date(`${value}T00:00:00.000Z`).getTime())
+  ) {
+    throw new DomainError('SYNC_INVALID_VALUE', `${field} must use YYYY-MM-DD`, 422);
+  }
+  const parsed = new Date(`${value}T00:00:00.000Z`);
+  if (parsed.toISOString().slice(0, 10) !== value) {
+    throw new DomainError('SYNC_INVALID_VALUE', `${field} is not a valid calendar date`, 422);
+  }
+  return value;
+}
+
+/** NUMERIC columns arrive as strings; normalise before conflict detection. */
+function numericValue(value: unknown, field: string): string | null {
+  if (value === null || value === undefined || value === '') {
+    return null;
+  }
+  const number = typeof value === 'number' ? value : Number(value);
+  if (!Number.isFinite(number) || number < -80 || number > 80) {
+    throw new DomainError('SYNC_INVALID_VALUE', `${field} is out of range`, 422);
+  }
+  return number.toFixed(2);
+}
+
+function countValue(value: unknown, field: string): number {
+  if (typeof value !== 'number' || !Number.isInteger(value) || value < 0 || value > 100_000) {
+    throw new DomainError('SYNC_INVALID_VALUE', `${field} is invalid`, 422);
+  }
+  return value;
+}
+
+function requireEnum<T extends string>(value: unknown, allowed: readonly T[], field: string): T {
   if (typeof value === 'string' && (allowed as readonly string[]).includes(value)) {
     return value as T;
   }
@@ -497,12 +518,7 @@ async function assertCleanFile(
   }
 }
 
-const MEDIA_PARENT_FIELDS = [
-  'visitId',
-  'observationId',
-  'snagId',
-  'qualityCheckId',
-] as const;
+const MEDIA_PARENT_FIELDS = ['visitId', 'observationId', 'snagId', 'qualityCheckId'] as const;
 
 /**
  * Offline photos and videos must be attached to at least one existing record of
@@ -571,6 +587,8 @@ async function createEntity(
       return createSnag(tx, context, operation);
     case 'quality_check':
       return createQualityCheck(tx, context, operation);
+    case 'daily_report':
+      return createDailyReport(tx, context, operation);
     case 'photo':
       return createPhoto(tx, context, operation);
     case 'video':
@@ -606,9 +624,7 @@ async function createSiteVisit(
         visitDate: requireDate(operation.values.visitDate, 'visitDate'),
         weather: optionalString(operation.values.weather),
         attendees:
-          operation.values.attendees === undefined
-            ? []
-            : recordArray(operation.values.attendees),
+          operation.values.attendees === undefined ? [] : recordArray(operation.values.attendees),
         notes: optionalString(operation.values.notes),
         status:
           operation.values.status === undefined
@@ -633,11 +649,7 @@ async function createSiteVisit(
     return resultFor(operation, 'applied', clientRecord(row as unknown as Record<string, unknown>));
   } catch (error) {
     if (isUniqueViolation(error, 'site_visits_tenant_project_reference_uq')) {
-      throw new DomainError(
-        'SITE_VISIT_REFERENCE_TAKEN',
-        'Visit reference is already in use',
-        409,
-      );
+      throw new DomainError('SITE_VISIT_REFERENCE_TAKEN', 'Visit reference is already in use', 409);
     }
     throw error;
   }
@@ -666,11 +678,7 @@ async function createObservation(
         severity:
           operation.values.severity === undefined
             ? 'medium'
-            : requireEnum(
-                operation.values.severity,
-                OBSERVATION_SEVERITY_VALUES,
-                'severity',
-              ),
+            : requireEnum(operation.values.severity, OBSERVATION_SEVERITY_VALUES, 'severity'),
         status: 'open',
         buildingId: (operation.values.buildingId as string | null | undefined) ?? null,
         floorId: (operation.values.floorId as string | null | undefined) ?? null,
@@ -742,11 +750,7 @@ async function createSnag(
         priority:
           operation.values.priority === undefined
             ? 'medium'
-            : requireEnum(
-                operation.values.priority,
-                SNAG_PRIORITY_VALUES,
-                'priority',
-              ),
+            : requireEnum(operation.values.priority, SNAG_PRIORITY_VALUES, 'priority'),
         status: 'open',
         buildingId: (operation.values.buildingId as string | null | undefined) ?? null,
         floorId: (operation.values.floorId as string | null | undefined) ?? null,
@@ -810,9 +814,7 @@ async function createQualityCheck(
         reference,
         title: requireString(operation.values.title, 'title'),
         checklist:
-          operation.values.checklist === undefined
-            ? []
-            : recordArray(operation.values.checklist),
+          operation.values.checklist === undefined ? [] : recordArray(operation.values.checklist),
         result:
           operation.values.result === undefined
             ? 'pending'
@@ -856,6 +858,67 @@ async function createQualityCheck(
         'Quality check reference is already in use',
         409,
       );
+    }
+    throw error;
+  }
+}
+
+async function createDailyReport(
+  tx: AppTransaction,
+  context: PushContext,
+  operation: SyncPushOperation,
+): Promise<SyncPushResult> {
+  try {
+    const [row] = await tx
+      .insert(dailyReports)
+      .values({
+        id: operation.entityId,
+        tenantId: context.tenantId,
+        projectId: context.projectId,
+        reportDate: requireDateOnly(operation.values.reportDate, 'reportDate'),
+        weather: optionalString(operation.values.weather),
+        temperatureCelsius: numericValue(operation.values.temperatureCelsius, 'temperatureCelsius'),
+        workforceCount:
+          operation.values.workforceCount === undefined
+            ? 0
+            : countValue(operation.values.workforceCount, 'workforceCount'),
+        equipmentCount:
+          operation.values.equipmentCount === undefined
+            ? 0
+            : countValue(operation.values.equipmentCount, 'equipmentCount'),
+        worksExecuted: optionalString(operation.values.worksExecuted),
+        incidents: optionalString(operation.values.incidents),
+        deliveries: optionalString(operation.values.deliveries),
+        notes: optionalString(operation.values.notes),
+        status: 'draft',
+        preparedBy: context.userId,
+        createdBy: context.userId,
+        updatedBy: context.userId,
+      })
+      .returning();
+    if (!row) {
+      throw new DomainError('DAILY_REPORT_NOT_FOUND', 'Daily report was not created', 500);
+    }
+    await appendAudit(tx, {
+      tenantId: context.tenantId,
+      projectId: context.projectId,
+      actorUserId: context.userId,
+      action: 'daily_report.created',
+      resourceType: 'daily_report',
+      resourceId: row.id,
+      after: { reportDate: row.reportDate, status: row.status, source: 'offline_sync' },
+    });
+    return resultFor(operation, 'applied', clientRecord(row as unknown as Record<string, unknown>));
+  } catch (error) {
+    if (isUniqueViolation(error, 'daily_reports_tenant_project_date_uq')) {
+      throw new DomainError(
+        'DAILY_REPORT_DATE_TAKEN',
+        'A daily report already exists for this date',
+        409,
+      );
+    }
+    if (isUniqueViolation(error, 'daily_reports_tenant_project_id_uq')) {
+      throw new DomainError('DAILY_REPORT_EXISTS', 'Daily report already exists', 409);
     }
     throw error;
   }
@@ -971,8 +1034,7 @@ function mergeOperation(
   operation: SyncPushOperation,
 ): MergeOutcome {
   const editable = new Set(SYNC_EDITABLE_FIELDS[entity]);
-  const baseUpdatedAt =
-    operation.baseUpdatedAt === null ? null : new Date(operation.baseUpdatedAt);
+  const baseUpdatedAt = operation.baseUpdatedAt === null ? null : new Date(operation.baseUpdatedAt);
   const baseMatches =
     baseUpdatedAt !== null &&
     !Number.isNaN(baseUpdatedAt.getTime()) &&
@@ -1023,6 +1085,8 @@ async function updateEntity(
       return updateSnag(tx, context, operation);
     case 'quality_check':
       return updateQualityCheck(tx, context, operation);
+    case 'daily_report':
+      return updateDailyReport(tx, context, operation);
     case 'photo':
       return updatePhoto(tx, context, operation);
     case 'video':
@@ -1089,11 +1153,7 @@ async function updateSiteVisit(
     update.notes = optionalString(merged.values.notes);
   }
   if (changed(current, merged.values, 'status')) {
-    update.status = requireEnum(
-      merged.values.status,
-      VISIT_STATUS_VALUES,
-      'status',
-    );
+    update.status = requireEnum(merged.values.status, VISIT_STATUS_VALUES, 'status');
   }
 
   try {
@@ -1129,11 +1189,7 @@ async function updateSiteVisit(
     );
   } catch (error) {
     if (isUniqueViolation(error, 'site_visits_tenant_project_reference_uq')) {
-      throw new DomainError(
-        'SITE_VISIT_REFERENCE_TAKEN',
-        'Visit reference is already in use',
-        409,
-      );
+      throw new DomainError('SITE_VISIT_REFERENCE_TAKEN', 'Visit reference is already in use', 409);
     }
     throw error;
   }
@@ -1180,18 +1236,10 @@ async function updateObservation(
     update.description = optionalString(merged.values.description);
   }
   if (changed(current, merged.values, 'severity')) {
-    update.severity = requireEnum(
-      merged.values.severity,
-      OBSERVATION_SEVERITY_VALUES,
-      'severity',
-    );
+    update.severity = requireEnum(merged.values.severity, OBSERVATION_SEVERITY_VALUES, 'severity');
   }
   if (changed(current, merged.values, 'status')) {
-    const status = requireEnum(
-      merged.values.status,
-      OBSERVATION_STATUS_VALUES,
-      'status',
-    );
+    const status = requireEnum(merged.values.status, OBSERVATION_STATUS_VALUES, 'status');
     update.status = status;
     update.resolvedAt =
       status === 'resolved' || status === 'closed'
@@ -1322,11 +1370,7 @@ async function updateSnag(
     update.description = optionalString(merged.values.description);
   }
   if (changed(current, merged.values, 'priority')) {
-    update.priority = requireEnum(
-      merged.values.priority,
-      SNAG_PRIORITY_VALUES,
-      'priority',
-    );
+    update.priority = requireEnum(merged.values.priority, SNAG_PRIORITY_VALUES, 'priority');
   }
   if (changed(current, merged.values, 'observationId')) {
     update.observationId = (merged.values.observationId as string | null | undefined) ?? null;
@@ -1353,11 +1397,7 @@ async function updateSnag(
     update.lotId = (merged.values.lotId as string | null | undefined) ?? null;
   }
   if (changed(current, merged.values, 'status')) {
-    const nextStatus = requireEnum(
-      merged.values.status,
-      SNAG_STATUS_VALUES,
-      'status',
-    );
+    const nextStatus = requireEnum(merged.values.status, SNAG_STATUS_VALUES, 'status');
     await assertSnagTransition(tx, context, currentRow, nextStatus);
     update.status = nextStatus;
     const now = new Date();
@@ -1519,18 +1559,10 @@ async function updateQualityCheck(
     update.checklist = recordArray(merged.values.checklist);
   }
   if (changed(current, merged.values, 'result')) {
-    update.result = requireEnum(
-      merged.values.result,
-      QUALITY_RESULT_VALUES,
-      'result',
-    );
+    update.result = requireEnum(merged.values.result, QUALITY_RESULT_VALUES, 'result');
   }
   if (changed(current, merged.values, 'status')) {
-    const status = requireEnum(
-      merged.values.status,
-      QUALITY_STATUS_VALUES,
-      'status',
-    );
+    const status = requireEnum(merged.values.status, QUALITY_STATUS_VALUES, 'status');
     update.status = status;
     if (status === 'completed' && !currentRow.checkedAt) {
       update.checkedAt = new Date();
@@ -1597,6 +1629,113 @@ async function updateQualityCheck(
       throw new DomainError(
         'QUALITY_CHECK_REFERENCE_TAKEN',
         'Quality check reference is already in use',
+        409,
+      );
+    }
+    throw error;
+  }
+}
+
+async function updateDailyReport(
+  tx: AppTransaction,
+  context: PushContext,
+  operation: SyncPushOperation,
+): Promise<SyncPushResult> {
+  const [currentRow] = await tx
+    .select()
+    .from(dailyReports)
+    .where(
+      and(
+        eq(dailyReports.tenantId, context.tenantId),
+        eq(dailyReports.projectId, context.projectId),
+        eq(dailyReports.id, operation.entityId),
+      ),
+    )
+    .limit(1);
+  if (!currentRow) {
+    throw new DomainError('SYNC_NOT_FOUND', 'The record no longer exists', 404);
+  }
+  const current = clientRecord(currentRow as unknown as Record<string, unknown>);
+  const values: Record<string, unknown> = { ...operation.values };
+  if ('temperatureCelsius' in values) {
+    values.temperatureCelsius = numericValue(values.temperatureCelsius, 'temperatureCelsius');
+  }
+  const merged = mergeOperation('daily_report', current, { ...operation, values });
+  if (!merged.applied) {
+    return resultFor(
+      operation,
+      merged.conflicts.length > 0 ? 'conflict' : 'unchanged',
+      current,
+      merged.conflicts,
+    );
+  }
+
+  const update: Partial<typeof dailyReports.$inferInsert> = { updatedBy: context.userId };
+  if (changed(current, merged.values, 'reportDate')) {
+    update.reportDate = requireDateOnly(merged.values.reportDate, 'reportDate');
+  }
+  if (changed(current, merged.values, 'weather')) {
+    update.weather = optionalString(merged.values.weather);
+  }
+  if (changed(current, merged.values, 'temperatureCelsius')) {
+    update.temperatureCelsius = numericValue(
+      merged.values.temperatureCelsius,
+      'temperatureCelsius',
+    );
+  }
+  if (changed(current, merged.values, 'workforceCount')) {
+    update.workforceCount = countValue(merged.values.workforceCount, 'workforceCount');
+  }
+  if (changed(current, merged.values, 'equipmentCount')) {
+    update.equipmentCount = countValue(merged.values.equipmentCount, 'equipmentCount');
+  }
+  for (const field of ['worksExecuted', 'incidents', 'deliveries', 'notes'] as const) {
+    if (changed(current, merged.values, field)) {
+      update[field] = optionalString(merged.values[field]);
+    }
+  }
+  if (changed(current, merged.values, 'status')) {
+    const nextStatus = requireEnum(merged.values.status, DAILY_REPORT_STATUSES, 'status');
+    assertDailyReportTransition(currentRow.status, nextStatus);
+    update.status = nextStatus;
+  }
+
+  try {
+    const [row] = await tx
+      .update(dailyReports)
+      .set(update)
+      .where(
+        and(
+          eq(dailyReports.tenantId, context.tenantId),
+          eq(dailyReports.projectId, context.projectId),
+          eq(dailyReports.id, operation.entityId),
+        ),
+      )
+      .returning();
+    if (!row) {
+      throw new DomainError('SYNC_NOT_FOUND', 'The record no longer exists', 404);
+    }
+    await appendAudit(tx, {
+      tenantId: context.tenantId,
+      projectId: context.projectId,
+      actorUserId: context.userId,
+      action: 'daily_report.updated',
+      resourceType: 'daily_report',
+      resourceId: row.id,
+      before: current,
+      after: { ...clientRecord(row as unknown as Record<string, unknown>), source: 'offline_sync' },
+    });
+    return resultFor(
+      operation,
+      merged.conflicts.length > 0 ? 'conflict' : 'applied',
+      clientRecord(row as unknown as Record<string, unknown>),
+      merged.conflicts,
+    );
+  } catch (error) {
+    if (isUniqueViolation(error, 'daily_reports_tenant_project_date_uq')) {
+      throw new DomainError(
+        'DAILY_REPORT_DATE_TAKEN',
+        'A daily report already exists for this date',
         409,
       );
     }
@@ -1722,9 +1861,7 @@ async function updateVideo(
   }
   if (changed(current, merged.values, 'durationSeconds')) {
     update.durationSeconds =
-      typeof merged.values.durationSeconds === 'number'
-        ? merged.values.durationSeconds
-        : null;
+      typeof merged.values.durationSeconds === 'number' ? merged.values.durationSeconds : null;
   }
   if (changed(current, merged.values, 'gpsLatitude')) {
     update.gpsLatitude = optionalCoordinate(merged.values.gpsLatitude);
@@ -1795,17 +1932,12 @@ async function updateTask(
     );
   }
 
-  const nextStatus = requireEnum(
-    merged.values.status,
-    TASK_STATUS_VALUES,
-    'status',
-  );
+  const nextStatus = requireEnum(merged.values.status, TASK_STATUS_VALUES, 'status');
   const [row] = await tx
     .update(tasks)
     .set({
       status: nextStatus,
-      completedAt:
-        nextStatus === 'done' ? (currentRow.completedAt ?? new Date()) : null,
+      completedAt: nextStatus === 'done' ? (currentRow.completedAt ?? new Date()) : null,
       updatedBy: context.userId,
     })
     .where(

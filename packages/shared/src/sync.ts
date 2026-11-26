@@ -9,6 +9,7 @@ export const SYNC_ENTITIES = [
   'observation',
   'snag',
   'quality_check',
+  'daily_report',
   'photo',
   'video',
   'task',
@@ -35,6 +36,7 @@ export const SYNC_PUSHABLE_ENTITIES = [
   'observation',
   'snag',
   'quality_check',
+  'daily_report',
   'photo',
   'video',
   'task',
@@ -47,6 +49,7 @@ export const SYNC_READ_PERMISSIONS: Readonly<Record<SyncEntity, PermissionKey>> 
   observation: 'observation:read',
   snag: 'snag:read',
   quality_check: 'quality_check:read',
+  daily_report: 'site_visit:read',
   photo: 'document:read',
   video: 'document:read',
   task: 'task:read',
@@ -68,6 +71,7 @@ export const SYNC_CREATE_PERMISSIONS: Readonly<Record<SyncPushableEntity, Permis
   observation: 'observation:create',
   snag: 'snag:create',
   quality_check: 'quality_check:create',
+  daily_report: 'site_visit:create',
   photo: 'photo:upload',
   video: 'photo:upload',
   task: 'task:manage',
@@ -78,6 +82,7 @@ export const SYNC_UPDATE_PERMISSIONS: Readonly<Record<SyncPushableEntity, Permis
   observation: 'observation:update',
   snag: 'snag:update',
   quality_check: 'quality_check:update',
+  daily_report: 'site_visit:update',
   photo: 'photo:upload',
   video: 'photo:upload',
   task: 'task:manage',
@@ -158,6 +163,18 @@ export const SYNC_EDITABLE_FIELDS: Readonly<Record<SyncPushableEntity, readonly 
     'roomId',
     'lotId',
     'notes',
+  ],
+  daily_report: [
+    'reportDate',
+    'weather',
+    'temperatureCelsius',
+    'workforceCount',
+    'equipmentCount',
+    'worksExecuted',
+    'incidents',
+    'deliveries',
+    'notes',
+    'status',
   ],
   photo: ['caption', 'role', 'takenAt', 'gpsLatitude', 'gpsLongitude'],
   video: ['caption', 'recordedAt', 'durationSeconds', 'gpsLatitude', 'gpsLongitude'],
@@ -246,7 +263,8 @@ export function syncValuesEqual(left: unknown, right: unknown): boolean {
   }
   if (Array.isArray(left) && Array.isArray(right)) {
     return (
-      left.length === right.length && left.every((value, index) => syncValuesEqual(value, right[index]))
+      left.length === right.length &&
+      left.every((value, index) => syncValuesEqual(value, right[index]))
     );
   }
   if (isPlainObject(left) && isPlainObject(right)) {

@@ -26,6 +26,7 @@ const ENTITY_KEYS: Partial<Record<SyncEntity, TranslationKey>> = {
   observation: 'entity.observations',
   snag: 'entity.snags',
   quality_check: 'entity.quality',
+  daily_report: 'entity.dailyReports',
   photo: 'capture.photo',
   video: 'capture.video',
   task: 'entity.tasks',

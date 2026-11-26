@@ -35,6 +35,7 @@ const PHOTO_ROLE: readonly { value: string; label: TranslationKey }[] = [
 
 const DATE_ONLY_KEYS = new Set([
   'visitDate',
+  'reportDate',
   'dueDate',
   'checkedAt',
   'raisedAt',
@@ -55,7 +56,10 @@ const DATE_TIME_KEYS = new Set([
   'actualDate',
 ]);
 
-type Translate = (key: TranslationKey, params?: Readonly<Record<string, string | number>>) => string;
+type Translate = (
+  key: TranslationKey,
+  params?: Readonly<Record<string, string | number>>,
+) => string;
 
 export interface DisplayOptions {
   readonly config: EntityConfig;
@@ -64,11 +68,7 @@ export interface DisplayOptions {
   readonly resolveReference?: (key: string, id: string) => string | null;
 }
 
-export function displayFieldValue(
-  key: string,
-  value: unknown,
-  options: DisplayOptions,
-): string {
+export function displayFieldValue(key: string, value: unknown, options: DisplayOptions): string {
   if (value === null || value === undefined || value === '') {
     return '—';
   }
@@ -165,10 +165,7 @@ export function displayFieldValue(
   return String(value);
 }
 
-export function formatSyncState(
-  state: 'synced' | 'pending' | 'rejected',
-  t: Translate,
-): string {
+export function formatSyncState(state: 'synced' | 'pending' | 'rejected', t: Translate): string {
   if (state === 'pending') {
     return t('common.pending');
   }

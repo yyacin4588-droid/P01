@@ -1253,6 +1253,7 @@
       "MFA_REQUIRED": "La double authentification doit être activée pour continuer.",
       "FORBIDDEN": "Vous n’avez pas le droit d’effectuer cette action.",
       "DAILY_REPORT_NOT_FOUND": "Rapport journalier introuvable.",
+      "DAILY_REPORT_EXISTS": "Un rapport journalier avec cet identifiant existe déjà.",
       "DAILY_REPORT_DATE_TAKEN": "Un rapport journalier existe déjà pour cette date.",
       "DAILY_REPORT_STATUS_INVALID": "Transition de statut non autorisée.",
       "DAILY_REPORT_LOCKED": "Un rapport approuvé est verrouillé ; seul un brouillon peut être supprimé.",

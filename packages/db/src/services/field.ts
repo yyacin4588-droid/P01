@@ -1083,7 +1083,7 @@ const DAILY_REPORT_TRANSITIONS: Record<DailyReportStatus, readonly DailyReportSt
   approved: [],
 };
 
-function assertDailyReportTransition(from: DailyReportStatus, to: DailyReportStatus): void {
+export function assertDailyReportTransition(from: DailyReportStatus, to: DailyReportStatus): void {
   if (from === to) {
     return;
   }
@@ -1331,11 +1331,7 @@ export async function deleteDailyReport(
   await db.withTenant(tenantId, userId, async (tx) => {
     const before = await loadDailyReportRow(tx, tenantId, projectId, reportId);
     if (before.status !== 'draft') {
-      throw new DomainError(
-        'DAILY_REPORT_LOCKED',
-        'Only draft daily reports can be deleted',
-        409,
-      );
+      throw new DomainError('DAILY_REPORT_LOCKED', 'Only draft daily reports can be deleted', 409);
     }
 
     await tx
@@ -2338,7 +2334,10 @@ export async function listLabTests(
         .orderBy(desc(labTests.createdAt), desc(labTests.id))
         .limit(options.pageSize)
         .offset(offset),
-      tx.select({ count: sql<number>`count(*)::int` }).from(labTests).where(where),
+      tx
+        .select({ count: sql<number>`count(*)::int` })
+        .from(labTests)
+        .where(where),
     ]);
     return {
       items: rows.map(mapLabTest),

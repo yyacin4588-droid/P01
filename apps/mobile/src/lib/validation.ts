@@ -28,6 +28,16 @@ export function parseDateInput(value: string): Date | null {
   return null;
 }
 
+/** Calendar dates sent to date columns must be canonical YYYY-MM-DD values. */
+export function isDateOnlyInput(value: string): boolean {
+  const trimmed = value.trim();
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(trimmed)) {
+    return false;
+  }
+  const date = new Date(`${trimmed}T00:00:00.000Z`);
+  return !Number.isNaN(date.getTime()) && date.toISOString().slice(0, 10) === trimmed;
+}
+
 export function toIsoOrNull(value: string): string | null {
   const parsed = parseDateInput(value);
   return parsed ? parsed.toISOString() : null;
@@ -48,9 +58,7 @@ export function required(value: string): boolean {
   return value.trim().length > 0;
 }
 
-export function compactValues(
-  values: Readonly<Record<string, unknown>>,
-): Record<string, unknown> {
+export function compactValues(values: Readonly<Record<string, unknown>>): Record<string, unknown> {
   return Object.fromEntries(
     Object.entries(values).filter(([, value]) => {
       if (value === null || value === undefined) {

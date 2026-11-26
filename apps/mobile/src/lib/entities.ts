@@ -1,12 +1,13 @@
 import type { SyncEntity, SyncPushableEntity } from '@p01/shared';
 import type { TranslationKey } from '../i18n/en';
-import { compactValues, toDateInput } from './validation';
+import { compactValues, isDateOnlyInput, toDateInput } from './validation';
 
 export const ENTITY_KEYS = [
   'visits',
   'observations',
   'snags',
   'quality',
+  'dailyReports',
   'tasks',
   'meetings',
   'library',
@@ -14,7 +15,8 @@ export const ENTITY_KEYS = [
 
 export type EntityKey = (typeof ENTITY_KEYS)[number];
 
-export type FieldKind = 'text' | 'textarea' | 'date' | 'select' | 'member' | 'record' | 'lines';
+export type FieldKind =
+  'text' | 'textarea' | 'date' | 'dateOnly' | 'number' | 'select' | 'member' | 'record' | 'lines';
 
 export interface SelectOption {
   readonly value: string;
@@ -27,6 +29,10 @@ export interface EntityField {
   readonly kind: FieldKind;
   readonly required?: boolean;
   readonly maxLength?: number;
+  readonly integer?: boolean;
+  readonly nullable?: boolean;
+  readonly min?: number;
+  readonly max?: number;
   readonly options?: readonly SelectOption[];
   readonly sourceEntity?: SyncEntity;
 }
@@ -123,6 +129,12 @@ const meetingType: readonly SelectOption[] = [
   { value: 'other', label: 'meetings.type.other' },
 ];
 
+const dailyReportStatus: readonly SelectOption[] = [
+  { value: 'draft', label: 'dailyReports.status.draft' },
+  { value: 'submitted', label: 'dailyReports.status.submitted' },
+  { value: 'approved', label: 'dailyReports.status.approved' },
+];
+
 const libraryStatus: readonly SelectOption[] = [
   { value: 'draft', label: 'library.status.draft' },
   { value: 'published', label: 'library.status.published' },
@@ -159,15 +171,7 @@ export const ENTITY_CONFIGS: Readonly<Record<EntityKey, EntityConfig>> = {
     resultField: null,
     resultOptions: [],
     dateField: 'visitDate',
-    detailFields: [
-      'reference',
-      'visitDate',
-      'status',
-      'purpose',
-      'weather',
-      'attendees',
-      'notes',
-    ],
+    detailFields: ['reference', 'visitDate', 'status', 'purpose', 'weather', 'attendees', 'notes'],
     formFields: [
       { key: 'title', label: 'visits.title', kind: 'text', required: true, maxLength: 300 },
       { key: 'visitDate', label: 'visits.visitDate', kind: 'date', required: true },
@@ -208,8 +212,18 @@ export const ENTITY_CONFIGS: Readonly<Record<EntityKey, EntityConfig>> = {
     ],
     formFields: [
       { key: 'title', label: 'observations.title', kind: 'text', required: true, maxLength: 300 },
-      { key: 'description', label: 'observations.description', kind: 'textarea', maxLength: 10_000 },
-      { key: 'severity', label: 'observations.severity', kind: 'select', options: observationSeverity },
+      {
+        key: 'description',
+        label: 'observations.description',
+        kind: 'textarea',
+        maxLength: 10_000,
+      },
+      {
+        key: 'severity',
+        label: 'observations.severity',
+        kind: 'select',
+        options: observationSeverity,
+      },
       { key: 'status', label: 'observations.status', kind: 'select', options: observationStatus },
       { key: 'dueDate', label: 'observations.dueDate', kind: 'date' },
       { key: 'assignedTo', label: 'observations.assignedTo', kind: 'member' },
@@ -217,8 +231,18 @@ export const ENTITY_CONFIGS: Readonly<Record<EntityKey, EntityConfig>> = {
     ],
     createFields: [
       { key: 'title', label: 'observations.title', kind: 'text', required: true, maxLength: 300 },
-      { key: 'description', label: 'observations.description', kind: 'textarea', maxLength: 10_000 },
-      { key: 'severity', label: 'observations.severity', kind: 'select', options: observationSeverity },
+      {
+        key: 'description',
+        label: 'observations.description',
+        kind: 'textarea',
+        maxLength: 10_000,
+      },
+      {
+        key: 'severity',
+        label: 'observations.severity',
+        kind: 'select',
+        options: observationSeverity,
+      },
       { key: 'dueDate', label: 'observations.dueDate', kind: 'date' },
       { key: 'assignedTo', label: 'observations.assignedTo', kind: 'member' },
       { key: 'visitId', label: 'observations.visit', kind: 'record', sourceEntity: 'site_visit' },
@@ -258,7 +282,12 @@ export const ENTITY_CONFIGS: Readonly<Record<EntityKey, EntityConfig>> = {
       { key: 'priority', label: 'snags.priority', kind: 'select', options: snagPriority },
       { key: 'dueDate', label: 'snags.dueDate', kind: 'date' },
       { key: 'assignedTo', label: 'snags.assignedTo', kind: 'member' },
-      { key: 'observationId', label: 'snags.observation', kind: 'record', sourceEntity: 'observation' },
+      {
+        key: 'observationId',
+        label: 'snags.observation',
+        kind: 'record',
+        sourceEntity: 'observation',
+      },
     ],
     createFields: [
       { key: 'title', label: 'snags.title', kind: 'text', required: true, maxLength: 300 },
@@ -266,7 +295,12 @@ export const ENTITY_CONFIGS: Readonly<Record<EntityKey, EntityConfig>> = {
       { key: 'priority', label: 'snags.priority', kind: 'select', options: snagPriority },
       { key: 'dueDate', label: 'snags.dueDate', kind: 'date' },
       { key: 'assignedTo', label: 'snags.assignedTo', kind: 'member' },
-      { key: 'observationId', label: 'snags.observation', kind: 'record', sourceEntity: 'observation' },
+      {
+        key: 'observationId',
+        label: 'snags.observation',
+        kind: 'record',
+        sourceEntity: 'observation',
+      },
     ],
     searchFields: ['title', 'reference', 'description'],
   },
@@ -297,6 +331,112 @@ export const ENTITY_CONFIGS: Readonly<Record<EntityKey, EntityConfig>> = {
       { key: 'notes', label: 'quality.notes', kind: 'textarea', maxLength: 10_000 },
     ],
     searchFields: ['title', 'reference', 'notes'],
+  },
+  dailyReports: {
+    key: 'dailyReports',
+    entity: 'daily_report',
+    icon: 'description',
+    listTitle: 'entity.dailyReports',
+    singular: 'entity.dailyReports.singular',
+    newTitle: 'entity.new.dailyReports',
+    empty: 'dailyReports.empty',
+    creatable: true,
+    updatable: true,
+    titleField: 'reportDate',
+    referenceField: null,
+    statusField: 'status',
+    statusOptions: dailyReportStatus,
+    resultField: null,
+    resultOptions: [],
+    dateField: 'reportDate',
+    detailFields: [
+      'reportDate',
+      'status',
+      'weather',
+      'temperatureCelsius',
+      'workforceCount',
+      'equipmentCount',
+      'worksExecuted',
+      'incidents',
+      'deliveries',
+      'notes',
+    ],
+    formFields: [
+      { key: 'reportDate', label: 'dailyReports.reportDate', kind: 'dateOnly', required: true },
+      { key: 'weather', label: 'dailyReports.weather', kind: 'text', maxLength: 120 },
+      {
+        key: 'temperatureCelsius',
+        label: 'dailyReports.temperatureCelsius',
+        kind: 'number',
+        nullable: true,
+        min: -80,
+        max: 80,
+      },
+      {
+        key: 'workforceCount',
+        label: 'dailyReports.workforceCount',
+        kind: 'number',
+        integer: true,
+        min: 0,
+        max: 100_000,
+      },
+      {
+        key: 'equipmentCount',
+        label: 'dailyReports.equipmentCount',
+        kind: 'number',
+        integer: true,
+        min: 0,
+        max: 100_000,
+      },
+      {
+        key: 'worksExecuted',
+        label: 'dailyReports.worksExecuted',
+        kind: 'textarea',
+        maxLength: 20_000,
+      },
+      { key: 'incidents', label: 'dailyReports.incidents', kind: 'textarea', maxLength: 20_000 },
+      { key: 'deliveries', label: 'dailyReports.deliveries', kind: 'textarea', maxLength: 20_000 },
+      { key: 'notes', label: 'field.notes', kind: 'textarea', maxLength: 20_000 },
+      { key: 'status', label: 'field.status', kind: 'select', options: dailyReportStatus },
+    ],
+    createFields: [
+      { key: 'reportDate', label: 'dailyReports.reportDate', kind: 'dateOnly', required: true },
+      { key: 'weather', label: 'dailyReports.weather', kind: 'text', maxLength: 120 },
+      {
+        key: 'temperatureCelsius',
+        label: 'dailyReports.temperatureCelsius',
+        kind: 'number',
+        nullable: true,
+        min: -80,
+        max: 80,
+      },
+      {
+        key: 'workforceCount',
+        label: 'dailyReports.workforceCount',
+        kind: 'number',
+        integer: true,
+        min: 0,
+        max: 100_000,
+      },
+      {
+        key: 'equipmentCount',
+        label: 'dailyReports.equipmentCount',
+        kind: 'number',
+        integer: true,
+        min: 0,
+        max: 100_000,
+      },
+      {
+        key: 'worksExecuted',
+        label: 'dailyReports.worksExecuted',
+        kind: 'textarea',
+        maxLength: 20_000,
+      },
+      { key: 'incidents', label: 'dailyReports.incidents', kind: 'textarea', maxLength: 20_000 },
+      { key: 'deliveries', label: 'dailyReports.deliveries', kind: 'textarea', maxLength: 20_000 },
+      { key: 'notes', label: 'field.notes', kind: 'textarea', maxLength: 20_000 },
+    ],
+    searchFields: ['reportDate', 'weather', 'worksExecuted', 'notes'],
   },
   tasks: {
     key: 'tasks',
@@ -374,7 +514,10 @@ export function entityConfig(key: EntityKey): EntityConfig {
   return ENTITY_CONFIGS[key];
 }
 
-export function formFieldsFor(config: EntityConfig, mode: 'create' | 'update'): readonly EntityField[] {
+export function formFieldsFor(
+  config: EntityConfig,
+  mode: 'create' | 'update',
+): readonly EntityField[] {
   return mode === 'create' ? (config.createFields ?? config.formFields) : config.formFields;
 }
 
@@ -393,6 +536,7 @@ export function isPushable(entity: SyncEntity): entity is SyncPushableEntity {
     entity === 'observation' ||
     entity === 'snag' ||
     entity === 'quality_check' ||
+    entity === 'daily_report' ||
     entity === 'photo' ||
     entity === 'video' ||
     entity === 'task'
@@ -474,7 +618,7 @@ export function toFormValues(
 ): Record<string, string> {
   const values: Record<string, string> = {};
   for (const field of config.formFields) {
-    if (field.kind === 'date') {
+    if (field.kind === 'date' || field.kind === 'dateOnly') {
       values[field.key] = toDateInput(data[field.key]);
     } else {
       values[field.key] = valueAsText(data[field.key]);
@@ -531,6 +675,25 @@ export function fromFormValues(
       }
       continue;
     }
+    if (field.kind === 'dateOnly') {
+      const trimmed = raw.trim();
+      if (isDateOnlyInput(trimmed)) {
+        result[field.key] = trimmed;
+      }
+      continue;
+    }
+    if (field.kind === 'number') {
+      const trimmed = raw.trim();
+      if (trimmed.length > 0) {
+        const parsed = Number(trimmed);
+        if (Number.isFinite(parsed)) {
+          result[field.key] = field.integer ? Math.trunc(parsed) : parsed;
+        }
+      } else if (mode === 'update' && field.nullable) {
+        result[field.key] = null;
+      }
+      continue;
+    }
     if (field.kind === 'lines') {
       const parsed = parseLines(raw, field.key === 'attendees' ? 'name' : 'label');
       if (parsed.length > 0) {
@@ -548,7 +711,11 @@ export function fromFormValues(
     }
   }
   if (mode === 'create' && location) {
-    if (config.entity === 'observation' || config.entity === 'snag' || config.entity === 'quality_check') {
+    if (
+      config.entity === 'observation' ||
+      config.entity === 'snag' ||
+      config.entity === 'quality_check'
+    ) {
       for (const key of ['buildingId', 'floorId', 'zoneId', 'roomId', 'lotId'] as const) {
         if (location[key]) {
           result[key] = location[key];
@@ -556,7 +723,20 @@ export function fromFormValues(
       }
     }
   }
-  return compactValues(result);
+  const compacted = compactValues(result);
+  // `compactValues` drops nulls by design; a nullable number cleared offline
+  // must still be sent as null so the server can clear the stored value.
+  for (const field of config.formFields) {
+    if (
+      mode === 'update' &&
+      field.kind === 'number' &&
+      field.nullable === true &&
+      (values[field.key] ?? '').trim().length === 0
+    ) {
+      compacted[field.key] = null;
+    }
+  }
+  return compacted;
 }
 
 const FIELD_LABEL_KEYS: Readonly<Record<string, TranslationKey>> = {
@@ -602,6 +782,7 @@ export function statusTone(value: unknown): RecordTone {
     value === 'done' ||
     value === 'pass' ||
     value === 'verified' ||
+    value === 'approved' ||
     value === 'published'
   ) {
     return 'success';
@@ -614,6 +795,7 @@ export function statusTone(value: unknown): RecordTone {
     value === 'raised' ||
     value === 'partial' ||
     value === 'held' ||
+    value === 'submitted' ||
     value === 'execution'
   ) {
     return 'primary';
@@ -633,10 +815,7 @@ export function statusTone(value: unknown): RecordTone {
   return 'info';
 }
 
-export function recordTitle(
-  config: EntityConfig,
-  data: Readonly<Record<string, unknown>>,
-): string {
+export function recordTitle(config: EntityConfig, data: Readonly<Record<string, unknown>>): string {
   const title = data[config.titleField];
   if (typeof title === 'string' && title.trim().length > 0) {
     return title;

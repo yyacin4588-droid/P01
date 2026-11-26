@@ -2,7 +2,7 @@ import { ALL_PERMISSION_KEYS, newId } from '@p01/shared';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { Database } from '../src/database';
 import { files, users } from '../src/schema';
-import { createSnag, updateSnag } from '../src/services/field';
+import { createSnag, updateDailyReport, updateSnag } from '../src/services/field';
 import { createBuilding } from '../src/services/project-structure';
 import { createProject } from '../src/services/projects';
 import { pullProjectChanges, pushProjectChanges } from '../src/services/sync';
@@ -110,23 +110,16 @@ describe('offline sync pull', () => {
 
     expect(response.changes.some((change) => change.entity === 'building')).toBe(true);
     expect(
-      response.changes.some(
-        (change) => change.entity === 'snag' && change.id === snagBId,
-      ),
+      response.changes.some((change) => change.entity === 'snag' && change.id === snagBId),
     ).toBe(false);
     expect(response.hasMore).toBe(false);
     expect(new Date(response.serverTime).getTime()).toBeGreaterThan(0);
   });
 
   it('filters entities by permission', async () => {
-    const response = await pullProjectChanges(
-      db,
-      tenantA.id,
-      ownerA,
-      projectAId,
-      new Date(0),
-      ['project:read'],
-    );
+    const response = await pullProjectChanges(db, tenantA.id, ownerA, projectAId, new Date(0), [
+      'project:read',
+    ]);
 
     expect(response.changes.every((change) => change.entity === 'building')).toBe(true);
   });
@@ -454,6 +447,250 @@ describe('offline sync visit status and media parents', () => {
     expect(response.results[0]?.status).toBe('applied');
     expect(response.results[0]?.record?.fileId).toBe(fileId);
     expect(response.results[0]?.record?.visitId).toBe(visitId);
+  });
+});
+
+describe('offline sync daily reports', () => {
+  const reportId = newId();
+  const reportDate = '2026-11-20';
+  const createOperation = {
+    clientOperationId: newId(),
+    entity: 'daily_report' as const,
+    action: 'create' as const,
+    entityId: reportId,
+    baseUpdatedAt: null,
+    clientUpdatedAt: new Date().toISOString(),
+    values: {
+      reportDate,
+      weather: 'Cloudy',
+      temperatureCelsius: 18.25,
+      workforceCount: 8,
+      equipmentCount: 2,
+      worksExecuted: 'Foundation pouring',
+    },
+  };
+  let currentUpdatedAt = '';
+
+  it('creates a daily report from an offline operation', async () => {
+    const response = await pushProjectChanges(
+      db,
+      {
+        tenantId: tenantA.id,
+        userId: ownerA,
+        projectId: projectAId,
+        permissions: ALL_PERMISSION_KEYS,
+      },
+      [createOperation],
+    );
+
+    expect(response.results[0]?.status).toBe('applied');
+    expect(response.results[0]?.entityId).toBe(reportId);
+    expect(response.results[0]?.record?.reportDate).toBe(reportDate);
+    expect(response.results[0]?.record?.status).toBe('draft');
+    expect(Number(response.results[0]?.record?.temperatureCelsius)).toBeCloseTo(18.25);
+    currentUpdatedAt = String(response.results[0]?.record?.updatedAt);
+  });
+
+  it('pulls the offline daily report into the project change set', async () => {
+    const response = await pullProjectChanges(
+      db,
+      tenantA.id,
+      ownerA,
+      projectAId,
+      new Date(0),
+      ALL_PERMISSION_KEYS,
+    );
+
+    const change = response.changes.find(
+      (item) => item.entity === 'daily_report' && item.id === reportId,
+    );
+    expect(change?.data.reportDate).toBe(reportDate);
+    expect(change?.data.status).toBe('draft');
+  });
+
+  it('returns duplicate when the create operation is retried', async () => {
+    const response = await pushProjectChanges(
+      db,
+      {
+        tenantId: tenantA.id,
+        userId: ownerA,
+        projectId: projectAId,
+        permissions: ALL_PERMISSION_KEYS,
+      },
+      [createOperation],
+    );
+
+    expect(response.results[0]?.status).toBe('duplicate');
+  });
+
+  it('rejects a second report for the same calendar date', async () => {
+    const response = await pushProjectChanges(
+      db,
+      {
+        tenantId: tenantA.id,
+        userId: ownerA,
+        projectId: projectAId,
+        permissions: ALL_PERMISSION_KEYS,
+      },
+      [
+        {
+          clientOperationId: newId(),
+          entity: 'daily_report',
+          action: 'create',
+          entityId: newId(),
+          baseUpdatedAt: null,
+          clientUpdatedAt: new Date().toISOString(),
+          values: { reportDate },
+        },
+      ],
+    );
+
+    expect(response.results[0]?.status).toBe('rejected');
+    expect(response.results[0]?.code).toBe('DAILY_REPORT_DATE_TAKEN');
+  });
+
+  it('reports a conflict when a field changed on the server', async () => {
+    await updateDailyReport(db, tenantA.id, ownerA, projectAId, reportId, {
+      notes: 'Server note',
+    });
+
+    const response = await pushProjectChanges(
+      db,
+      {
+        tenantId: tenantA.id,
+        userId: ownerA,
+        projectId: projectAId,
+        permissions: ALL_PERMISSION_KEYS,
+      },
+      [
+        {
+          clientOperationId: newId(),
+          entity: 'daily_report',
+          action: 'update',
+          entityId: reportId,
+          baseUpdatedAt: currentUpdatedAt,
+          clientUpdatedAt: new Date().toISOString(),
+          values: { notes: 'Offline note' },
+        },
+      ],
+    );
+
+    expect(response.results[0]?.status).toBe('conflict');
+    expect(response.results[0]?.record?.notes).toBe('Server note');
+  });
+
+  it('applies valid field and status changes from a current base', async () => {
+    const pulled = await pullProjectChanges(
+      db,
+      tenantA.id,
+      ownerA,
+      projectAId,
+      new Date(0),
+      ALL_PERMISSION_KEYS,
+    );
+    const current = pulled.changes.find(
+      (change) => change.entity === 'daily_report' && change.id === reportId,
+    );
+
+    const response = await pushProjectChanges(
+      db,
+      {
+        tenantId: tenantA.id,
+        userId: ownerA,
+        projectId: projectAId,
+        permissions: ALL_PERMISSION_KEYS,
+      },
+      [
+        {
+          clientOperationId: newId(),
+          entity: 'daily_report',
+          action: 'update',
+          entityId: reportId,
+          baseUpdatedAt: String(current?.updatedAt),
+          clientUpdatedAt: new Date().toISOString(),
+          values: { status: 'submitted', workforceCount: 9 },
+        },
+      ],
+    );
+
+    expect(response.results[0]?.status).toBe('applied');
+    expect(response.results[0]?.record?.status).toBe('submitted');
+    expect(response.results[0]?.record?.workforceCount).toBe(9);
+    currentUpdatedAt = String(response.results[0]?.record?.updatedAt);
+  });
+
+  it('enforces the daily report status workflow', async () => {
+    const approve = await pushProjectChanges(
+      db,
+      {
+        tenantId: tenantA.id,
+        userId: ownerA,
+        projectId: projectAId,
+        permissions: ALL_PERMISSION_KEYS,
+      },
+      [
+        {
+          clientOperationId: newId(),
+          entity: 'daily_report',
+          action: 'update',
+          entityId: reportId,
+          baseUpdatedAt: currentUpdatedAt,
+          clientUpdatedAt: new Date().toISOString(),
+          values: { status: 'approved' },
+        },
+      ],
+    );
+    expect(approve.results[0]?.status).toBe('applied');
+    currentUpdatedAt = String(approve.results[0]?.record?.updatedAt);
+
+    const reopen = await pushProjectChanges(
+      db,
+      {
+        tenantId: tenantA.id,
+        userId: ownerA,
+        projectId: projectAId,
+        permissions: ALL_PERMISSION_KEYS,
+      },
+      [
+        {
+          clientOperationId: newId(),
+          entity: 'daily_report',
+          action: 'update',
+          entityId: reportId,
+          baseUpdatedAt: currentUpdatedAt,
+          clientUpdatedAt: new Date().toISOString(),
+          values: { status: 'submitted' },
+        },
+      ],
+    );
+    expect(reopen.results[0]?.status).toBe('rejected');
+    expect(reopen.results[0]?.code).toBe('DAILY_REPORT_STATUS_INVALID');
+  });
+
+  it('rejects offline writes without the daily report permission', async () => {
+    const response = await pushProjectChanges(
+      db,
+      {
+        tenantId: tenantA.id,
+        userId: ownerA,
+        projectId: projectAId,
+        permissions: ['site_visit:read'],
+      },
+      [
+        {
+          clientOperationId: newId(),
+          entity: 'daily_report',
+          action: 'create',
+          entityId: newId(),
+          baseUpdatedAt: null,
+          clientUpdatedAt: new Date().toISOString(),
+          values: { reportDate: '2026-11-21' },
+        },
+      ],
+    );
+
+    expect(response.results[0]?.status).toBe('rejected');
+    expect(response.results[0]?.code).toBe('FORBIDDEN');
   });
 });
 
