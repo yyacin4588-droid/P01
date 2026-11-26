@@ -1,8 +1,8 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Pressable, View } from 'react-native';
 import { Text } from './text';
-import { ExpoSpeechRecognitionModule, useSpeechRecognitionEvent } from 'expo-speech-recognition';
 import { MaterialIcons } from '@expo/vector-icons';
+import { useSpeechEvents, useSpeechModule } from '../speech';
 import { useI18n, type Locale } from '../i18n';
 import {
   createExcludedKeys,
@@ -26,35 +26,42 @@ const SPEECH_LOCALES: Record<Locale, string> = {
 function DictationButton({ onTranscript }: { readonly onTranscript: (text: string) => void }) {
   const { colors, radii } = useTheme();
   const { t, locale } = useI18n();
+  const speech = useSpeechModule();
   const [listening, setListening] = useState(false);
-  const [unavailable, setUnavailable] = useState(false);
+  const [failed, setFailed] = useState(false);
 
-  useSpeechRecognitionEvent('result', (event) => {
-    const transcript = event.results[0]?.transcript ?? '';
-    if (transcript.trim().length > 0) {
-      onTranscript(transcript.trim());
-    }
-  });
-  useSpeechRecognitionEvent('end', () => setListening(false));
-  useSpeechRecognitionEvent('error', () => {
+  const handleResult = useCallback((text: string) => onTranscript(text), [onTranscript]);
+  const handleEnd = useCallback(() => setListening(false), []);
+  const handleError = useCallback(() => {
     setListening(false);
-    setUnavailable(true);
+    setFailed(true);
+  }, []);
+  useSpeechEvents(speech, {
+    onResult: handleResult,
+    onEnd: handleEnd,
+    onError: handleError,
   });
+
+  const unavailable = failed || speech === null;
 
   const toggle = useCallback(async () => {
+    if (!speech) {
+      setFailed(true);
+      return;
+    }
     if (listening) {
-      ExpoSpeechRecognitionModule.stop();
+      speech.stop();
       setListening(false);
       return;
     }
     try {
-      const permission = await ExpoSpeechRecognitionModule.requestPermissionsAsync();
+      const permission = await speech.requestPermissionsAsync();
       if (!permission.granted) {
-        setUnavailable(true);
+        setFailed(true);
         return;
       }
-      setUnavailable(false);
-      ExpoSpeechRecognitionModule.start({
+      setFailed(false);
+      speech.start({
         lang: SPEECH_LOCALES[locale],
         interimResults: false,
         continuous: false,
@@ -62,10 +69,10 @@ function DictationButton({ onTranscript }: { readonly onTranscript: (text: strin
       });
       setListening(true);
     } catch {
-      setUnavailable(true);
+      setFailed(true);
       setListening(false);
     }
-  }, [listening, locale]);
+  }, [listening, locale, speech]);
 
   return (
     <View style={{ alignItems: 'flex-end', marginTop: 6, gap: 4 }}>
