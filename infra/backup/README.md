@@ -47,7 +47,7 @@ docker compose -f infra/docker/docker-compose.prod.yml --env-file .env.productio
 
 ## 4. تمرين الاستعادة
 
-نفّذ شهريًا على staging وفق [`restore-full.md`](../../docs/runbooks/restore-full.md)، وسجّل النتيجة والزمن الفعلي مقابل RTO في `docs/PROGRESS.md`.
+نفّذ شهريًا على staging بـ`node scripts/restore-drill.mjs` وفق [`restore-drill.md`](../../docs/runbooks/restore-drill.md) لقياس RTO وتوليد تقرير JSON، ثم سجّل النتيجة في `docs/PROGRESS.md`. المرجع اليدوي الكامل: [`restore-full.md`](../../docs/runbooks/restore-full.md).
 
 ## 5. ملاحظات
 

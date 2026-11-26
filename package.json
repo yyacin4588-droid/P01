@@ -16,6 +16,7 @@
     "test": "pnpm build:packages && pnpm db:test:prepare && turbo run test --concurrency=1",
     "test:coverage": "pnpm build:packages && pnpm db:test:prepare && turbo run test:coverage --concurrency=1",
     "test:e2e": "playwright test",
+    "test:restore-drill": "node --test scripts/restore-drill.test.mjs",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "db:bootstrap": "pnpm --filter @p01/db bootstrap",

@@ -106,8 +106,17 @@ export default tseslint.config(
   },
   {
     files: ['packages/db/src/scripts/**/*.ts', 'packages/db/src/seed/**/*.ts', 'scripts/**/*.mjs'],
+    languageOptions: {
+      parserOptions: {
+        projectService: false,
+      },
+      sourceType: 'module',
+    },
     rules: {
       'no-console': 'off',
+      '@typescript-eslint/consistent-type-imports': 'off',
+      '@typescript-eslint/no-floating-promises': 'off',
+      '@typescript-eslint/no-misused-promises': 'off',
     },
   },
   prettier,
