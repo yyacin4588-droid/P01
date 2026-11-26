@@ -834,7 +834,8 @@ export class AiService {
     userId: string,
     projectId: string,
     options: { status?: string; type?: string; limit?: number },
-  ): Promise<readonly AiRecommendationRecord[]> {    return listAiRecommendations(this.db, tenantId, userId, projectId, {
+  ): Promise<readonly AiRecommendationRecord[]> {
+    return listAiRecommendations(this.db, tenantId, userId, projectId, {
       ...(options.status ? { status: options.status as AiRecommendationRecord['status'] } : {}),
       ...(options.type ? { type: options.type as AiRecommendationRecord['type'] } : {}),
       limit: options.limit,
@@ -932,15 +933,7 @@ export class AiService {
     return this.embedder
       .embed([query])
       .then(([vector]) =>
-        searchProjectChunks(
-          this.db,
-          tenantId,
-          userId,
-          projectId,
-          query,
-          vector ?? [],
-          limit,
-        ),
+        searchProjectChunks(this.db, tenantId, userId, projectId, query, vector ?? [], limit),
       );
   }
 }

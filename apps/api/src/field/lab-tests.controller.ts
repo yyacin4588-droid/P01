@@ -11,13 +11,7 @@ import {
   UseGuards,
 } from '@nestjs/common';
 import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
-import {
-  createLabTest,
-  deleteLabTest,
-  getLabTest,
-  listLabTests,
-  updateLabTest,
-} from '@p01/db';
+import { createLabTest, deleteLabTest, getLabTest, listLabTests, updateLabTest } from '@p01/db';
 import {
   createLabTestSchema,
   labTestIdParamSchema,

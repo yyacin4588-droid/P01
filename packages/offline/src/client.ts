@@ -435,10 +435,7 @@ export class OfflineSyncClient {
     await this.markSyncedIfIdle(operation.entity, operation.entityId);
   }
 
-  private async scheduleRetry(
-    operation: OutboxOperation,
-    message: string,
-  ): Promise<void> {
+  private async scheduleRetry(operation: OutboxOperation, message: string): Promise<void> {
     const attempts = operation.attempts + 1;
     const delay = Math.min(this.retryMaxMs, this.retryBaseMs * 2 ** (attempts - 1));
     await this.store.putOutbox({
@@ -449,10 +446,7 @@ export class OfflineSyncClient {
     });
   }
 
-  private async recordConflicts(
-    operation: OutboxOperation,
-    result: SyncPushResult,
-  ): Promise<void> {
+  private async recordConflicts(operation: OutboxOperation, result: SyncPushResult): Promise<void> {
     const detectedAt = this.now().toISOString();
     for (const conflict of result.conflicts ?? []) {
       await this.store.addConflict({
@@ -486,9 +480,7 @@ export class OfflineSyncClient {
     serverUpdatedAt: string,
     deletedAt: string | null,
   ): Promise<void> {
-    const pending = (
-      await this.store.findOutboxForEntity(entity, id)
-    ).filter(
+    const pending = (await this.store.findOutboxForEntity(entity, id)).filter(
       (operation) => operation.status === 'pending' || operation.status === 'rejected',
     );
 
@@ -522,9 +514,7 @@ export class OfflineSyncClient {
     if (!record) {
       return;
     }
-    const pending = (
-      await this.store.findOutboxForEntity(entity, id)
-    ).filter(
+    const pending = (await this.store.findOutboxForEntity(entity, id)).filter(
       (operation) => operation.status === 'pending' || operation.status === 'rejected',
     );
     if (pending.length > 0) {

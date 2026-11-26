@@ -64,10 +64,7 @@ export class ApiClient {
     suffix: string,
     options?: RequestOptions,
   ): Promise<T> {
-    return this.request<T>(
-      `/api/v1/tenants/${tenantId}/projects/${projectId}${suffix}`,
-      options,
-    );
+    return this.request<T>(`/api/v1/tenants/${tenantId}/projects/${projectId}${suffix}`, options);
   }
 
   async getMe(): Promise<MeResponse> {
@@ -121,7 +118,11 @@ export class ApiClient {
   async initializeFileUpload(
     tenantId: string,
     projectId: string,
-    input: { readonly originalName: string; readonly contentType: string; readonly sizeBytes: number },
+    input: {
+      readonly originalName: string;
+      readonly contentType: string;
+      readonly sizeBytes: number;
+    },
   ): Promise<InitializedUpload> {
     return this.projectRequest<InitializedUpload>(tenantId, projectId, '/files', {
       method: 'POST',

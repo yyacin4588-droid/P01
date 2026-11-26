@@ -2,10 +2,7 @@ import { DomainError, newId } from '@p01/shared';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { Database } from '../src/database';
 import { users } from '../src/schema';
-import {
-  getArchitectureDashboard,
-  getQualityDashboard,
-} from '../src/services/dashboard';
+import { getArchitectureDashboard, getQualityDashboard } from '../src/services/dashboard';
 import {
   createDocument,
   createDocumentVersion,
@@ -22,11 +19,7 @@ import {
   updateLabTest,
 } from '../src/services/field';
 import { createStakeholder } from '../src/services/parties';
-import {
-  createBuilding,
-  createFloor,
-  createRoom,
-} from '../src/services/project-structure';
+import { createBuilding, createFloor, createRoom } from '../src/services/project-structure';
 import { createProject } from '../src/services/projects';
 import { createTenant, type TenantRecord } from '../src/services/tenants';
 
@@ -281,12 +274,7 @@ describe('architecture dashboard services', () => {
       area: '125.5000',
     });
 
-    const approvedFile = await createCleanFile(
-      tenantA.id,
-      ownerA,
-      projectAId,
-      'plan-approved.pdf',
-    );
+    const approvedFile = await createCleanFile(tenantA.id, ownerA, projectAId, 'plan-approved.pdf');
     const approved = await createDocument(db, tenantA.id, ownerA, projectAId, {
       code: `PLAN-A-${runId}`,
       title: 'Plan architectural RDC',
@@ -307,12 +295,7 @@ describe('architecture dashboard services', () => {
       decision: 'approved',
     });
 
-    const rejectedFile = await createCleanFile(
-      tenantA.id,
-      ownerA,
-      projectAId,
-      'plan-rejected.pdf',
-    );
+    const rejectedFile = await createCleanFile(tenantA.id, ownerA, projectAId, 'plan-rejected.pdf');
     const rejected = await createDocument(db, tenantA.id, ownerA, projectAId, {
       code: `PLAN-R-${runId}`,
       title: 'Plan architectural étage 1',

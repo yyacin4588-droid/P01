@@ -72,13 +72,7 @@ export class AcceptancesController {
     @Body(new ZodValidationPipe(createAcceptanceSchema)) body: CreateAcceptanceInput,
   ) {
     return {
-      acceptance: await createAcceptance(
-        this.db,
-        params.tenantId,
-        user.id,
-        params.projectId,
-        body,
-      ),
+      acceptance: await createAcceptance(this.db, params.tenantId, user.id, params.projectId, body),
     };
   }
 

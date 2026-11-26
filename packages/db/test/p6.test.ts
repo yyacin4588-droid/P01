@@ -27,7 +27,12 @@ import {
   updateMaintenance,
   updateWarranty,
 } from '../src/services/operations';
-import { createBuilding, createFloor, createLot, createZone } from '../src/services/project-structure';
+import {
+  createBuilding,
+  createFloor,
+  createLot,
+  createZone,
+} from '../src/services/project-structure';
 import { createProject } from '../src/services/projects';
 import { createEquipment } from '../src/services/resources';
 import { createTenant, type TenantRecord } from '../src/services/tenants';
@@ -330,14 +335,9 @@ describe('maintenance interventions', () => {
   });
 
   it('marks completion and stamps the completion date', async () => {
-    const updated = await updateMaintenance(
-      db,
-      tenantA.id,
-      ownerA,
-      projectAId,
-      maintenanceId,
-      { status: 'completed' },
-    );
+    const updated = await updateMaintenance(db, tenantA.id, ownerA, projectAId, maintenanceId, {
+      status: 'completed',
+    });
     expect(updated.status).toBe('completed');
     expect(updated.completedDate).not.toBeNull();
 
@@ -390,14 +390,9 @@ describe('technical library', () => {
     });
     expect(search.total).toBe(1);
 
-    const updated = await updateLibraryResource(
-      db,
-      tenantA.id,
-      ownerA,
-      projectAId,
-      resource.id,
-      { status: 'archived' },
-    );
+    const updated = await updateLibraryResource(db, tenantA.id, ownerA, projectAId, resource.id, {
+      status: 'archived',
+    });
     expect(updated.status).toBe('archived');
 
     await deleteLibraryResource(db, tenantA.id, ownerA, projectAId, resource.id);
@@ -466,11 +461,7 @@ describe('API keys', () => {
     expect(revoked.revokedAt).not.toBeNull();
     expect(await authenticateApiKey(db, token)).toBeNull();
 
-    await expectDomainError(
-      revokeApiKey(db, tenantA.id, ownerA, apiKeyId),
-      'API_KEY_REVOKED',
-      409,
-    );
+    await expectDomainError(revokeApiKey(db, tenantA.id, ownerA, apiKeyId), 'API_KEY_REVOKED', 409);
 
     const active = await listApiKeys(db, tenantA.id, ownerA, { page: 1, pageSize: 10 });
     expect(active.items.some((item) => item.id === apiKeyId)).toBe(false);

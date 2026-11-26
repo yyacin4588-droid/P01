@@ -32,7 +32,10 @@ function splitSentences(content: string): readonly string[] {
     .filter((sentence) => sentence.length >= 20);
 }
 
-function scoreSentences(query: string, chunks: readonly RetrievedChunk[]): readonly ScoredSentence[] {
+function scoreSentences(
+  query: string,
+  chunks: readonly RetrievedChunk[],
+): readonly ScoredSentence[] {
   const queryTokens = new Set(tokenize(query));
   const scored: ScoredSentence[] = [];
   chunks.forEach((chunk, chunkIndex) => {
@@ -97,8 +100,9 @@ export function composeExtractiveAnswer(input: ExtractiveInput): ExtractiveAnswe
           ].filter((item) => item.sentence.length > 0)
         : [];
 
-  const usedChunkIds = [...new Set(selected.map((item) => input.chunks[item.chunkIndex]?.chunkId))]
-    .filter((value): value is string => typeof value === 'string');
+  const usedChunkIds = [
+    ...new Set(selected.map((item) => input.chunks[item.chunkIndex]?.chunkId)),
+  ].filter((value): value is string => typeof value === 'string');
 
   if (selected.length === 0 && facts.length === 0) {
     const content =
@@ -121,7 +125,13 @@ export function composeExtractiveAnswer(input: ExtractiveInput): ExtractiveAnswe
 
   if (facts.length > 0) {
     lines.push('');
-    lines.push(language === 'ar' ? 'بيانات مباشرة من المنصة:' : language === 'fr' ? 'Données directes de la plateforme :' : 'Direct platform data:');
+    lines.push(
+      language === 'ar'
+        ? 'بيانات مباشرة من المنصة:'
+        : language === 'fr'
+          ? 'Données directes de la plateforme :'
+          : 'Direct platform data:',
+    );
     for (const fact of facts) {
       lines.push(`- ${fact.label}: ${fact.value}`);
     }
@@ -142,7 +152,9 @@ export function composeExtractiveAnswer(input: ExtractiveInput): ExtractiveAnswe
       seen.add(item.chunkIndex);
       const chunk = input.chunks[item.chunkIndex];
       if (chunk) {
-        lines.push(`[${item.chunkIndex + 1}] ${chunk.documentTitle}${chunk.page ? ` — p. ${chunk.page}` : ''}`);
+        lines.push(
+          `[${item.chunkIndex + 1}] ${chunk.documentTitle}${chunk.page ? ` — p. ${chunk.page}` : ''}`,
+        );
       }
     }
   }

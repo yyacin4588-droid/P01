@@ -4,11 +4,7 @@ import * as SecureStore from 'expo-secure-store';
 import { openDatabaseAsync, type SQLiteDatabase } from 'expo-sqlite';
 import { Platform } from 'react-native';
 import type { OfflineStore, OutboxFilter } from '@p01/offline';
-import type {
-  LocalRecord,
-  OutboxOperation,
-  SyncConflict,
-} from '@p01/offline';
+import type { LocalRecord, OutboxOperation, SyncConflict } from '@p01/offline';
 
 const DB_KEY_STORAGE = 'p01.mobile.db.key';
 
@@ -407,7 +403,8 @@ export class SqliteOfflineStore implements OfflineStore {
       params.push(filter.dueBefore);
     }
     const where = conditions.length > 0 ? `WHERE ${conditions.join(' AND ')}` : '';
-    const limit = filter?.limit !== undefined ? `LIMIT ${Math.max(0, Math.trunc(filter.limit))}` : '';
+    const limit =
+      filter?.limit !== undefined ? `LIMIT ${Math.max(0, Math.trunc(filter.limit))}` : '';
     const rows = await this.db.getAllAsync<OutboxRow>(
       `SELECT * FROM outbox ${where} ORDER BY created_at ASC ${limit}`,
       params,
@@ -458,9 +455,7 @@ export class SqliteOfflineStore implements OfflineStore {
   }
 
   async removeOutbox(clientOperationId: string): Promise<void> {
-    await this.db.runAsync('DELETE FROM outbox WHERE client_operation_id = ?', [
-      clientOperationId,
-    ]);
+    await this.db.runAsync('DELETE FROM outbox WHERE client_operation_id = ?', [clientOperationId]);
   }
 
   async addConflict(conflict: SyncConflict): Promise<void> {
@@ -543,10 +538,9 @@ export class SqliteOfflineStore implements OfflineStore {
   }
 
   async getMedia(id: string): Promise<MediaQueueItem | null> {
-    const row = await this.db.getFirstAsync<MediaRow>(
-      'SELECT * FROM media_queue WHERE id = ?',
-      [id],
-    );
+    const row = await this.db.getFirstAsync<MediaRow>('SELECT * FROM media_queue WHERE id = ?', [
+      id,
+    ]);
     return row ? mapMedia(row) : null;
   }
 

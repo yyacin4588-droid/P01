@@ -153,7 +153,9 @@ export const updateWarrantySchema = z
   .refine((value) => Object.keys(value).length > 0, 'At least one field must be provided')
   .refine(
     (value) =>
-      value.startDate === undefined || value.endDate === undefined || value.endDate >= value.startDate,
+      value.startDate === undefined ||
+      value.endDate === undefined ||
+      value.endDate >= value.startDate,
     { message: 'End date must be on or after the start date', path: ['endDate'] },
   );
 

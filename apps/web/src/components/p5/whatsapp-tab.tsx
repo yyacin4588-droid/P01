@@ -203,7 +203,9 @@ export function ConfigForm({ tenantId }: { readonly tenantId: string }) {
                   dir="ltr"
                   autoComplete="new-password"
                   placeholder={
-                    existing?.hasAccessToken ? t('whatsapp.accessTokenKeep') : t('whatsapp.accessTokenPlaceholder')
+                    existing?.hasAccessToken
+                      ? t('whatsapp.accessTokenKeep')
+                      : t('whatsapp.accessTokenPlaceholder')
                   }
                   aria-invalid={Boolean(errors.accessToken)}
                   {...register('accessToken', {
@@ -467,10 +469,7 @@ function MessageLog({ tenantId }: { readonly tenantId: string }) {
   const locale = useLocale();
   const errorMessage = useErrorMessage();
   const [direction, setDirection] = useState<'all' | 'inbound' | 'outbound'>('all');
-  const messages = useWhatsAppMessages(
-    tenantId,
-    direction === 'all' ? undefined : direction,
-  );
+  const messages = useWhatsAppMessages(tenantId, direction === 'all' ? undefined : direction);
 
   return (
     <Card>
@@ -501,10 +500,7 @@ function MessageLog({ tenantId }: { readonly tenantId: string }) {
               onClick={() => void messages.refetch()}
               disabled={messages.isFetching}
             >
-              <RefreshCw
-                aria-hidden
-                className={messages.isFetching ? 'animate-spin' : undefined}
-              />
+              <RefreshCw aria-hidden className={messages.isFetching ? 'animate-spin' : undefined} />
             </Button>
           </div>
         </div>

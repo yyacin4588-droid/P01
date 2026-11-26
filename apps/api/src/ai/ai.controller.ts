@@ -98,11 +98,7 @@ export class AiController {
     @Param(new ZodValidationPipe(conversationParamSchema)) params: ConversationParam,
   ) {
     return {
-      conversation: await this.ai.getConversation(
-        params.tenantId,
-        user.id,
-        params.conversationId,
-      ),
+      conversation: await this.ai.getConversation(params.tenantId, user.id, params.conversationId),
     };
   }
 

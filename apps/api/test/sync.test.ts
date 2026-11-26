@@ -89,10 +89,7 @@ afterAll(async () => {
 
 describe('mobile bearer authentication', () => {
   it('accepts the Better Auth session token without a cookie', async () => {
-    const me = await request(app.getHttpServer())
-      .get('/api/v1/me')
-      .set(withBearer())
-      .expect(200);
+    const me = await request(app.getHttpServer()).get('/api/v1/me').set(withBearer()).expect(200);
     expect(me.body.user.email).toBe(user.email);
   });
 

@@ -325,9 +325,7 @@ describe('API keys API', () => {
     apiKeyToken = created.body.token as string;
     expect(apiKeyToken.startsWith(created.body.apiKey.prefix)).toBe(true);
 
-    const list = await alpha.agent
-      .get(`/api/v1/tenants/${alpha.tenantId}/api-keys`)
-      .expect(200);
+    const list = await alpha.agent.get(`/api/v1/tenants/${alpha.tenantId}/api-keys`).expect(200);
     expect(list.body.items.some((item: { id: string }) => item.id === apiKeyId)).toBe(true);
     expect(JSON.stringify(list.body)).not.toContain(apiKeyToken);
   });
@@ -354,12 +352,9 @@ describe('API keys API', () => {
       .set('Authorization', 'Bearer p01_invalid_token')
       .expect(401);
 
-    const list = await alpha.agent
-      .get(`/api/v1/tenants/${alpha.tenantId}/api-keys`)
-      .expect(200);
+    const list = await alpha.agent.get(`/api/v1/tenants/${alpha.tenantId}/api-keys`).expect(200);
     const record = list.body.items.find((item: { id: string }) => item.id === apiKeyId) as
-      | { lastUsedAt: string | null }
-      | undefined;
+      { lastUsedAt: string | null } | undefined;
     expect(record?.lastUsedAt).not.toBeNull();
   });
 
@@ -381,9 +376,7 @@ describe('API keys API', () => {
   });
 
   it('keeps API keys isolated between tenants', async () => {
-    const list = await beta.agent
-      .get(`/api/v1/tenants/${beta.tenantId}/api-keys`)
-      .expect(200);
+    const list = await beta.agent.get(`/api/v1/tenants/${beta.tenantId}/api-keys`).expect(200);
     expect(list.body.total).toBe(0);
   });
 });

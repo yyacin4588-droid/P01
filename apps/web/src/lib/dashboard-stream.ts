@@ -6,12 +6,7 @@ import { API_URL } from './config';
 import { queryKeys } from './query-keys';
 
 export type DashboardSection =
-  | 'general'
-  | 'field'
-  | 'finance'
-  | 'resources'
-  | 'quality'
-  | 'documents';
+  'general' | 'field' | 'finance' | 'resources' | 'quality' | 'documents';
 
 interface DashboardStreamPayload {
   readonly scope: 'tenant' | 'project';

@@ -604,13 +604,7 @@ async function loadApiKeyRow(
   const [row] = await tx
     .select()
     .from(apiKeys)
-    .where(
-      and(
-        eq(apiKeys.tenantId, tenantId),
-        eq(apiKeys.id, apiKeyId),
-        isNull(apiKeys.deletedAt),
-      ),
-    )
+    .where(and(eq(apiKeys.tenantId, tenantId), eq(apiKeys.id, apiKeyId), isNull(apiKeys.deletedAt)))
     .limit(1);
   if (!row) {
     throw new DomainError('API_KEY_NOT_FOUND', 'API key not found', 404);
@@ -871,10 +865,7 @@ export async function listAcceptances(
     }
     if (options.search) {
       const pattern = `%${options.search}%`;
-      const search = or(
-        ilike(acceptances.reference, pattern),
-        ilike(acceptances.title, pattern),
-      );
+      const search = or(ilike(acceptances.reference, pattern), ilike(acceptances.title, pattern));
       if (search) {
         conditions.push(search);
       }
@@ -1277,7 +1268,10 @@ export async function listWarranties(
         .orderBy(warranties.endDate, warranties.id)
         .limit(options.pageSize)
         .offset(offset),
-      tx.select({ count: sql<number>`count(*)::int` }).from(warranties).where(where),
+      tx
+        .select({ count: sql<number>`count(*)::int` })
+        .from(warranties)
+        .where(where),
     ]);
     return {
       items: rows.map(mapWarranty),
@@ -1589,7 +1583,11 @@ export async function updateMaintenance(
         values.reportDocumentId = input.reportDocumentId;
       }
       if (input.notes !== undefined) values.notes = input.notes;
-      if (input.status === 'completed' && input.completedDate === undefined && !before.completedDate) {
+      if (
+        input.status === 'completed' &&
+        input.completedDate === undefined &&
+        !before.completedDate
+      ) {
         values.completedDate = new Date();
       }
 
@@ -1749,7 +1747,10 @@ export async function listLibraryResources(
         .orderBy(libraryResources.title, libraryResources.id)
         .limit(options.pageSize)
         .offset(offset),
-      tx.select({ count: sql<number>`count(*)::int` }).from(libraryResources).where(where),
+      tx
+        .select({ count: sql<number>`count(*)::int` })
+        .from(libraryResources)
+        .where(where),
     ]);
     return {
       items: rows.map(mapLibraryResource),
@@ -1924,7 +1925,10 @@ export async function listApiKeys(
         .orderBy(desc(apiKeys.createdAt), desc(apiKeys.id))
         .limit(options.pageSize)
         .offset(offset),
-      tx.select({ count: sql<number>`count(*)::int` }).from(apiKeys).where(where),
+      tx
+        .select({ count: sql<number>`count(*)::int` })
+        .from(apiKeys)
+        .where(where),
     ]);
     return {
       items: rows.map(mapApiKey),
@@ -2068,11 +2072,7 @@ export async function getBuildingPassport(
         .select({ count: sql<number>`count(*)::int` })
         .from(lots)
         .where(
-          and(
-            eq(lots.tenantId, tenantId),
-            eq(lots.projectId, projectId),
-            isNull(lots.deletedAt),
-          ),
+          and(eq(lots.tenantId, tenantId), eq(lots.projectId, projectId), isNull(lots.deletedAt)),
         ),
     ]);
 
@@ -2098,11 +2098,7 @@ export async function getBuildingPassport(
       })
       .from(snags)
       .where(
-        and(
-          eq(snags.tenantId, tenantId),
-          eq(snags.projectId, projectId),
-          isNull(snags.deletedAt),
-        ),
+        and(eq(snags.tenantId, tenantId), eq(snags.projectId, projectId), isNull(snags.deletedAt)),
       );
 
     const [equipmentRows, warrantyRows, maintenanceRows, acceptanceRows] = await Promise.all([

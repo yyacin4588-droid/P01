@@ -1,10 +1,5 @@
 import { Inject, Injectable, Logger } from '@nestjs/common';
-import {
-  decryptString,
-  DomainError,
-  encryptString,
-  type WhatsAppMessageStatus,
-} from '@p01/shared';
+import { decryptString, DomainError, encryptString, type WhatsAppMessageStatus } from '@p01/shared';
 import {
   findWhatsAppUser,
   getWhatsAppConfig,
@@ -308,9 +303,7 @@ export class WhatsAppService {
     if (env.whatsapp.appSecret.length === 0 || !rawBody || !signature) {
       return false;
     }
-    const expected = createHmac('sha256', env.whatsapp.appSecret)
-      .update(rawBody)
-      .digest('hex');
+    const expected = createHmac('sha256', env.whatsapp.appSecret).update(rawBody).digest('hex');
     const provided = signature.startsWith('sha256=') ? signature.slice(7) : signature;
     const expectedBuffer = Buffer.from(expected, 'utf8');
     const providedBuffer = Buffer.from(provided, 'utf8');
@@ -337,21 +330,14 @@ export class WhatsAppService {
     }
     if (message.type === 'interactive') {
       return (
-        message.interactive?.button_reply?.title ??
-        message.interactive?.list_reply?.title ??
-        null
+        message.interactive?.button_reply?.title ?? message.interactive?.list_reply?.title ?? null
       );
     }
     return null;
   }
 
   private statusFromWebhook(status: string | undefined): WhatsAppMessageStatus | null {
-    if (
-      status === 'sent' ||
-      status === 'delivered' ||
-      status === 'read' ||
-      status === 'failed'
-    ) {
+    if (status === 'sent' || status === 'delivered' || status === 'read' || status === 'failed') {
       return status;
     }
     return null;
@@ -404,15 +390,11 @@ export class WhatsAppService {
             continue;
           }
           const errorMessage =
-            status.errors?.map((item) => item.message ?? item.title).filter(Boolean).join('; ') ??
-            null;
-          await updateWhatsAppMessageStatus(
-            this.db,
-            tenantId,
-            status.id,
-            mapped,
-            errorMessage,
-          );
+            status.errors
+              ?.map((item) => item.message ?? item.title)
+              .filter(Boolean)
+              .join('; ') ?? null;
+          await updateWhatsAppMessageStatus(this.db, tenantId, status.id, mapped, errorMessage);
           processed += 1;
         }
 

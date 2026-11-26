@@ -28,9 +28,7 @@ function element(id: string, size = 1): PreviewElement {
 describe('BIM projection helpers', () => {
   it('computes bounding box volume', () => {
     expect(boundsVolume(UNIT_BOX)).toBe(1);
-    expect(
-      boundsVolume({ min: [0, 0, 0], max: [2, 3, 4] }),
-    ).toBe(24);
+    expect(boundsVolume({ min: [0, 0, 0], max: [2, 3, 4] })).toBe(24);
     expect(boundsVolume({ min: [5, 5, 5], max: [1, 1, 1] })).toBe(0);
   });
 
@@ -52,10 +50,7 @@ describe('BIM projection helpers', () => {
 
   it('keeps the largest elements up to the limit', () => {
     const elements = [element('small', 1), element('large', 10), element('medium', 5)];
-    expect(selectPreviewElements(elements, 2).map((item) => item.id)).toEqual([
-      'large',
-      'medium',
-    ]);
+    expect(selectPreviewElements(elements, 2).map((item) => item.id)).toEqual(['large', 'medium']);
     expect(selectPreviewElements(elements, MAX_PREVIEW_ELEMENTS)).toHaveLength(3);
   });
 
@@ -65,19 +60,23 @@ describe('BIM projection helpers', () => {
   });
 
   it('returns no boxes without bounds or viewport', () => {
-    expect(projectScene([], { width: 300, height: 200, yawDeg: 30, pitchDeg: 30, zoom: 1 })).toEqual(
-      [],
-    );
+    expect(
+      projectScene([], { width: 300, height: 200, yawDeg: 30, pitchDeg: 30, zoom: 1 }),
+    ).toEqual([]);
     expect(
       projectScene([element('a')], { width: 0, height: 200, yawDeg: 30, pitchDeg: 30, zoom: 1 }),
     ).toEqual([]);
   });
 
   it('fits boxes inside the viewport and sorts far to near', () => {
-    const boxes = projectScene(
-      [element('front', 2), element('back', 2)],
-      { width: 320, height: 240, padding: 10, yawDeg: 35, pitchDeg: 32, zoom: 1 },
-    );
+    const boxes = projectScene([element('front', 2), element('back', 2)], {
+      width: 320,
+      height: 240,
+      padding: 10,
+      yawDeg: 35,
+      pitchDeg: 32,
+      zoom: 1,
+    });
     expect(boxes).toHaveLength(2);
     for (const box of boxes) {
       expect(box.left).toBeGreaterThanOrEqual(0);

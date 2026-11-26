@@ -4,9 +4,7 @@ import { extractText as extractPdfText } from 'unpdf';
 
 export type DocumentExtractionKind = 'text' | 'pdf' | 'docx' | 'xlsx' | 'pptx';
 
-export type DocumentExtractionErrorCode =
-  | 'AI_EXTRACTION_UNSUPPORTED'
-  | 'AI_EXTRACTION_FAILED';
+export type DocumentExtractionErrorCode = 'AI_EXTRACTION_UNSUPPORTED' | 'AI_EXTRACTION_FAILED';
 
 export interface ExtractedDocumentPage {
   /** 1-based page or slide number, or null when the format has no pages. */
@@ -315,10 +313,7 @@ function extractPptx(buffer: Buffer): readonly ExtractedDocumentPage[] {
     .sort((left, right) => left.number - right.number);
 
   if (slides.length === 0) {
-    throw new DocumentExtractionError(
-      'AI_EXTRACTION_FAILED',
-      'The presentation has no slides',
-    );
+    throw new DocumentExtractionError('AI_EXTRACTION_FAILED', 'The presentation has no slides');
   }
 
   return slides.map((slide, index) => ({

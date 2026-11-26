@@ -719,9 +719,7 @@ describe('collaboration workflow', () => {
       .send({ fileId: approvedFileId, revision: 'A' })
       .expect(201);
     await alpha.agent
-      .post(
-        `/api/v1/tenants/${alpha.tenantId}/projects/${projectId}/documents/${approvedId}/visas`,
-      )
+      .post(`/api/v1/tenants/${alpha.tenantId}/projects/${projectId}/documents/${approvedId}/visas`)
       .send({ documentVersionId: approvedVersion.body.version.id, decision: 'approved' })
       .expect(201);
 
@@ -747,9 +745,7 @@ describe('collaboration workflow', () => {
       .send({ fileId: rejectedFileId, revision: 'A' })
       .expect(201);
     await alpha.agent
-      .post(
-        `/api/v1/tenants/${alpha.tenantId}/projects/${projectId}/documents/${rejectedId}/visas`,
-      )
+      .post(`/api/v1/tenants/${alpha.tenantId}/projects/${projectId}/documents/${rejectedId}/visas`)
       .send({ documentVersionId: rejectedVersion.body.version.id, decision: 'rejected' })
       .expect(201);
 

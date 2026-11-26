@@ -1429,13 +1429,10 @@ export function useAiMcpTools(
   return useQuery({
     queryKey: queryKeys.aiMcpTools(tenantId ?? 'none', projectId ?? 'none'),
     queryFn: () =>
-      apiFetch<McpToolsResponse>(
-        `/api/v1/tenants/${tenantId}/projects/${projectId}/ai/mcp`,
-        {
-          method: 'POST',
-          body: JSON.stringify({ jsonrpc: '2.0', id: 'tools', method: 'tools/list' }),
-        },
-      ),
+      apiFetch<McpToolsResponse>(`/api/v1/tenants/${tenantId}/projects/${projectId}/ai/mcp`, {
+        method: 'POST',
+        body: JSON.stringify({ jsonrpc: '2.0', id: 'tools', method: 'tools/list' }),
+      }),
     enabled: Boolean(tenantId && projectId) && enabled,
     staleTime: 60_000,
     retry: shouldRetry,
@@ -1448,8 +1445,7 @@ export function useWhatsAppConfig(
 ): UseQueryResult<WhatsAppConfigResponse> {
   return useQuery({
     queryKey: queryKeys.whatsappConfig(tenantId ?? 'none'),
-    queryFn: () =>
-      apiFetch<WhatsAppConfigResponse>(`/api/v1/tenants/${tenantId}/whatsapp/config`),
+    queryFn: () => apiFetch<WhatsAppConfigResponse>(`/api/v1/tenants/${tenantId}/whatsapp/config`),
     enabled: Boolean(tenantId) && enabled,
     retry: shouldRetry,
   });

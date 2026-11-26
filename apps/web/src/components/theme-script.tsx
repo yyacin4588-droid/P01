@@ -25,9 +25,7 @@ export function ThemeScript({ nonce }: { readonly nonce?: string }) {
       return null;
     }
     inserted.current = true;
-    return (
-      <script nonce={nonce} dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
-    );
+    return <script nonce={nonce} dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />;
   });
 
   return null;

@@ -85,10 +85,7 @@ export class Database {
    * example a signed WhatsApp webhook). RLS policies that depend on
    * app.current_user_id() still fail closed.
    */
-  async withTenantScope<T>(
-    tenantId: string,
-    fn: (tx: AppTransaction) => Promise<T>,
-  ): Promise<T> {
+  async withTenantScope<T>(tenantId: string, fn: (tx: AppTransaction) => Promise<T>): Promise<T> {
     assertUuid(tenantId, 'tenantId');
     return this.app.transaction(async (tx) => {
       await tx.execute(sql`select set_config('app.tenant_id', ${tenantId}, true)`);

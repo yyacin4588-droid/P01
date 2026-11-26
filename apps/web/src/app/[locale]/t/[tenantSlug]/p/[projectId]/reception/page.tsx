@@ -11,15 +11,7 @@ import {
 } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
 import { useMemo, useState } from 'react';
-import {
-  Card,
-  CardContent,
-  ErrorState,
-  Tabs,
-  TabsContent,
-  TabsList,
-  TabsTrigger,
-} from '@p01/ui';
+import { Card, CardContent, ErrorState, Tabs, TabsContent, TabsList, TabsTrigger } from '@p01/ui';
 import { formatNumber } from '@/lib/format';
 import { hasPermission } from '@/lib/permissions';
 import {
@@ -32,11 +24,7 @@ import {
 import { useProjectContext } from '@/components/projects/project-context';
 import { useWorkspace } from '@/components/workspace/workspace-context';
 import { KpiCard } from '@/components/p2/kpi';
-import {
-  AcceptancesTab,
-  BuildingPassportTab,
-  WarrantiesTab,
-} from '@/components/p6/reception-tabs';
+import { AcceptancesTab, BuildingPassportTab, WarrantiesTab } from '@/components/p6/reception-tabs';
 import { ArchiveActions } from '@/components/p6/archive-actions';
 
 export default function ReceptionPage() {
@@ -51,12 +39,7 @@ export default function ReceptionPage() {
   const structure = useStructure(tenant.id, project.id);
   const passport = useBuildingPassport(tenant.id, project.id, canRead);
   const acceptances = useAcceptances(tenant.id, project.id, { page: 1 }, canRead);
-  const passed = useAcceptances(
-    tenant.id,
-    project.id,
-    { status: 'passed', page: 1 },
-    canRead,
-  );
+  const passed = useAcceptances(tenant.id, project.id, { status: 'passed', page: 1 }, canRead);
   const withReservations = useAcceptances(
     tenant.id,
     project.id,
@@ -77,38 +60,37 @@ export default function ReceptionPage() {
   );
 
   const tabs = useMemo(
-    () =>
-      [
-        {
-          id: 'acceptances',
-          label: t('tabs.acceptances'),
-          content: (
-            <AcceptancesTab
-              tenantId={tenant.id}
-              projectId={project.id}
-              structure={structure.data?.structure}
-              canManage={canManage}
-            />
-          ),
-        },
-        {
-          id: 'warranties',
-          label: t('tabs.warranties'),
-          content: (
-            <WarrantiesTab
-              tenantId={tenant.id}
-              projectId={project.id}
-              structure={structure.data?.structure}
-              canManage={canManage}
-            />
-          ),
-        },
-        {
-          id: 'passport',
-          label: t('tabs.passport'),
-          content: <BuildingPassportTab tenantId={tenant.id} projectId={project.id} />,
-        },
-      ],
+    () => [
+      {
+        id: 'acceptances',
+        label: t('tabs.acceptances'),
+        content: (
+          <AcceptancesTab
+            tenantId={tenant.id}
+            projectId={project.id}
+            structure={structure.data?.structure}
+            canManage={canManage}
+          />
+        ),
+      },
+      {
+        id: 'warranties',
+        label: t('tabs.warranties'),
+        content: (
+          <WarrantiesTab
+            tenantId={tenant.id}
+            projectId={project.id}
+            structure={structure.data?.structure}
+            canManage={canManage}
+          />
+        ),
+      },
+      {
+        id: 'passport',
+        label: t('tabs.passport'),
+        content: <BuildingPassportTab tenantId={tenant.id} projectId={project.id} />,
+      },
+    ],
     [canManage, project.id, structure.data, t, tenant.id],
   );
 

@@ -1830,10 +1830,10 @@ export function useAskAi(tenantId: string | undefined, projectId: string) {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: (input: Input<typeof askAiSchema>) =>
-      apiFetch<AiAskResponse>(
-        `/api/v1/tenants/${tenantId}/projects/${projectId}/ai/ask`,
-        { method: 'POST', body: JSON.stringify(input) },
-      ),
+      apiFetch<AiAskResponse>(`/api/v1/tenants/${tenantId}/projects/${projectId}/ai/ask`, {
+        method: 'POST',
+        body: JSON.stringify(input),
+      }),
     onSuccess: async (result) => {
       await Promise.all([
         queryClient.invalidateQueries({
@@ -1854,10 +1854,10 @@ export function useIngestDocument(tenantId: string | undefined, projectId: strin
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: (input: Input<typeof ingestDocumentSchema>) =>
-      apiFetch<AiIngestionResponse>(
-        `/api/v1/tenants/${tenantId}/projects/${projectId}/ai/ingest`,
-        { method: 'POST', body: JSON.stringify(input) },
-      ),
+      apiFetch<AiIngestionResponse>(`/api/v1/tenants/${tenantId}/projects/${projectId}/ai/ingest`, {
+        method: 'POST',
+        body: JSON.stringify(input),
+      }),
     onSuccess: async () => {
       await queryClient.invalidateQueries({
         queryKey: queryKeys.aiIngestionJobs(tenantId ?? 'none', projectId),
@@ -2044,10 +2044,10 @@ export function useCreateWarranty(tenantId: string | undefined, projectId: strin
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: (input: Input<typeof createWarrantySchema>) =>
-      apiFetch<WarrantyResponse>(
-        `/api/v1/tenants/${tenantId}/projects/${projectId}/warranties`,
-        { method: 'POST', body: JSON.stringify(input) },
-      ),
+      apiFetch<WarrantyResponse>(`/api/v1/tenants/${tenantId}/projects/${projectId}/warranties`, {
+        method: 'POST',
+        body: JSON.stringify(input),
+      }),
     onSuccess: async () => invalidateReception(queryClient, tenantId, projectId),
   });
 }
@@ -2074,10 +2074,9 @@ export function useDeleteWarranty(tenantId: string | undefined, projectId: strin
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: (warrantyId: string) =>
-      apiFetch<void>(
-        `/api/v1/tenants/${tenantId}/projects/${projectId}/warranties/${warrantyId}`,
-        { method: 'DELETE' },
-      ),
+      apiFetch<void>(`/api/v1/tenants/${tenantId}/projects/${projectId}/warranties/${warrantyId}`, {
+        method: 'DELETE',
+      }),
     onSuccess: async () => invalidateReception(queryClient, tenantId, projectId),
   });
 }
@@ -2199,10 +2198,9 @@ export function useDeleteLibraryResource(tenantId: string | undefined, projectId
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: (resourceId: string) =>
-      apiFetch<void>(
-        `/api/v1/tenants/${tenantId}/projects/${projectId}/library/${resourceId}`,
-        { method: 'DELETE' },
-      ),
+      apiFetch<void>(`/api/v1/tenants/${tenantId}/projects/${projectId}/library/${resourceId}`, {
+        method: 'DELETE',
+      }),
     onSuccess: async () => {
       await Promise.all(
         libraryKeys(tenantId, projectId).map((queryKey) =>
@@ -2231,10 +2229,9 @@ export function useRevokeApiKey(tenantId: string | undefined) {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: (apiKeyId: string) =>
-      apiFetch<ApiKeyResponse>(
-        `/api/v1/tenants/${tenantId}/api-keys/${apiKeyId}/revoke`,
-        { method: 'POST' },
-      ),
+      apiFetch<ApiKeyResponse>(`/api/v1/tenants/${tenantId}/api-keys/${apiKeyId}/revoke`, {
+        method: 'POST',
+      }),
     onSuccess: async () => {
       await queryClient.invalidateQueries({ queryKey: ['api-keys', tenantId ?? 'none'] });
     },

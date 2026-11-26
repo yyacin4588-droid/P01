@@ -137,11 +137,7 @@ function formatDateTime(value: string, locale: ArchiveLocale): string {
   }).format(date);
 }
 
-function label(
-  labels: ArchiveLabels,
-  group: keyof ArchiveLabels['labels'],
-  value: string,
-): string {
+function label(labels: ArchiveLabels, group: keyof ArchiveLabels['labels'], value: string): string {
   return archiveValueLabel(labels.labels[group], '', value);
 }
 
@@ -289,14 +285,7 @@ function buildDoeHtml(
 
   <h2>${escapeHtml(labels.warranties)}</h2>
   ${table(
-    [
-      labels.reference,
-      labels.title,
-      labels.type,
-      labels.status,
-      labels.startDate,
-      labels.endDate,
-    ],
+    [labels.reference, labels.title, labels.type, labels.status, labels.startDate, labels.endDate],
     warrantyRows,
   )}
 
@@ -317,17 +306,21 @@ function buildDoeHtml(
   ${table([labels.code, labels.title, labels.category, labels.location], equipmentRows)}
 
   <h2>${escapeHtml(labels.documentIndex)}</h2>
-  ${documents.length === 0 ? `<p class="muted">${escapeHtml(labels.noDocuments)}</p>` : table(
-    [
-      labels.code,
-      labels.title,
-      labels.type,
-      labels.status,
-      labels.confidentiality,
-      labels.issuedAt,
-    ],
-    documentRows,
-  )}
+  ${
+    documents.length === 0
+      ? `<p class="muted">${escapeHtml(labels.noDocuments)}</p>`
+      : table(
+          [
+            labels.code,
+            labels.title,
+            labels.type,
+            labels.status,
+            labels.confidentiality,
+            labels.issuedAt,
+          ],
+          documentRows,
+        )
+  }
 </body>
 </html>`;
 }
@@ -451,12 +444,7 @@ export class ArchiveService {
   async generateDoe(request: ArchiveRequest): Promise<ArchiveResult> {
     const locale = request.locale as ArchiveLocale;
     const labels = archiveLabels(locale);
-    const project = await getProject(
-      this.db,
-      request.tenantId,
-      request.userId,
-      request.projectId,
-    );
+    const project = await getProject(this.db, request.tenantId, request.userId, request.projectId);
     const passport = await getBuildingPassport(
       this.db,
       request.tenantId,
@@ -486,12 +474,7 @@ export class ArchiveService {
   async generateArchive(request: ArchiveRequest): Promise<ArchiveResult> {
     const locale = request.locale as ArchiveLocale;
     const labels = archiveLabels(locale);
-    const project = await getProject(
-      this.db,
-      request.tenantId,
-      request.userId,
-      request.projectId,
-    );
+    const project = await getProject(this.db, request.tenantId, request.userId, request.projectId);
     const passport = await getBuildingPassport(
       this.db,
       request.tenantId,

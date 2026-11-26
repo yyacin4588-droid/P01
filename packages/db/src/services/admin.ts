@@ -1,13 +1,6 @@
 import { and, eq, isNull, sql } from 'drizzle-orm';
 import type { Database } from '../database';
-import {
-  apiKeys,
-  auditLog,
-  documents,
-  files,
-  memberships,
-  projects,
-} from '../schema';
+import { apiKeys, auditLog, documents, files, memberships, projects } from '../schema';
 
 export interface TenantAdminSummary {
   readonly members: number;

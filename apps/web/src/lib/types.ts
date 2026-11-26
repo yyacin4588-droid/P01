@@ -1379,7 +1379,10 @@ export interface AiDashboard {
   readonly recommendationsOpen: number;
   readonly priorityActions: number;
   readonly projectHealthIndex: number;
-  readonly bySeverity: readonly { readonly severity: AiRecommendationSeverity; readonly count: number }[];
+  readonly bySeverity: readonly {
+    readonly severity: AiRecommendationSeverity;
+    readonly count: number;
+  }[];
   readonly byType: readonly { readonly type: AiRecommendationType; readonly count: number }[];
   readonly generatedAt: string;
 }

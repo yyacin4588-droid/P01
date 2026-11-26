@@ -150,7 +150,10 @@ describe('daily site reports', () => {
       .expect(400);
     expect(invalidCount.body.error.code).toBe('VALIDATION_FAILED');
 
-    const emptyUpdate = await alpha.agent.patch(`${reportsPath(alpha)}/${reportId}`).send({}).expect(400);
+    const emptyUpdate = await alpha.agent
+      .patch(`${reportsPath(alpha)}/${reportId}`)
+      .send({})
+      .expect(400);
     expect(emptyUpdate.body.error.code).toBe('VALIDATION_FAILED');
   });
 
@@ -159,24 +162,16 @@ describe('daily site reports', () => {
     expect(all.body.total).toBe(1);
     expect(all.body.items[0].id).toBe(reportId);
 
-    const byStatus = await alpha.agent
-      .get(`${reportsPath(alpha)}?status=draft`)
-      .expect(200);
+    const byStatus = await alpha.agent.get(`${reportsPath(alpha)}?status=draft`).expect(200);
     expect(byStatus.body.total).toBe(1);
 
-    const approvedOnly = await alpha.agent
-      .get(`${reportsPath(alpha)}?status=approved`)
-      .expect(200);
+    const approvedOnly = await alpha.agent.get(`${reportsPath(alpha)}?status=approved`).expect(200);
     expect(approvedOnly.body.total).toBe(0);
 
-    const search = await alpha.agent
-      .get(`${reportsPath(alpha)}?search=dalle`)
-      .expect(200);
+    const search = await alpha.agent.get(`${reportsPath(alpha)}?search=dalle`).expect(200);
     expect(search.body.total).toBe(1);
 
-    const outsideRange = await alpha.agent
-      .get(`${reportsPath(alpha)}?from=2026-04-01`)
-      .expect(200);
+    const outsideRange = await alpha.agent.get(`${reportsPath(alpha)}?from=2026-04-01`).expect(200);
     expect(outsideRange.body.total).toBe(0);
 
     const insideRange = await alpha.agent
@@ -186,9 +181,7 @@ describe('daily site reports', () => {
   });
 
   it('reads a single report', async () => {
-    const response = await alpha.agent
-      .get(`${reportsPath(alpha)}/${reportId}`)
-      .expect(200);
+    const response = await alpha.agent.get(`${reportsPath(alpha)}/${reportId}`).expect(200);
     expect(response.body.report.id).toBe(reportId);
     expect(response.body.report.worksExecuted).toBe('Coulage de la dalle du niveau 1');
   });
@@ -239,9 +232,7 @@ describe('daily site reports', () => {
       .expect(409);
     expect(lockedContent.body.error.code).toBe('DAILY_REPORT_LOCKED');
 
-    const lockedDelete = await alpha.agent
-      .delete(`${reportsPath(alpha)}/${reportId}`)
-      .expect(409);
+    const lockedDelete = await alpha.agent.delete(`${reportsPath(alpha)}/${reportId}`).expect(409);
     expect(lockedDelete.body.error.code).toBe('DAILY_REPORT_LOCKED');
   });
 
@@ -254,9 +245,7 @@ describe('daily site reports', () => {
 
     await alpha.agent.delete(`${reportsPath(alpha)}/${draftId}`).expect(204);
 
-    const gone = await alpha.agent
-      .get(`${reportsPath(alpha)}/${draftId}`)
-      .expect(404);
+    const gone = await alpha.agent.get(`${reportsPath(alpha)}/${draftId}`).expect(404);
     expect(gone.body.error.code).toBe('DAILY_REPORT_NOT_FOUND');
 
     const recreated = await alpha.agent
@@ -267,9 +256,7 @@ describe('daily site reports', () => {
   });
 
   it('requires authentication', async () => {
-    const anonymous = await createAgent(app)
-      .get(reportsPath(alpha))
-      .expect(401);
+    const anonymous = await createAgent(app).get(reportsPath(alpha)).expect(401);
     expect(anonymous.body.error.code).toBe('AUTH_REQUIRED');
   });
 

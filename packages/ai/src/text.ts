@@ -31,7 +31,11 @@ export function estimateTokens(input: string): number {
 }
 
 export function collapseWhitespace(input: string): string {
-  return input.replace(/\r\n/g, '\n').replace(/[ \t]+/g, ' ').replace(/\n{3,}/g, '\n\n').trim();
+  return input
+    .replace(/\r\n/g, '\n')
+    .replace(/[ \t]+/g, ' ')
+    .replace(/\n{3,}/g, '\n\n')
+    .trim();
 }
 
 export function truncate(input: string, maxChars: number): string {
@@ -41,10 +45,7 @@ export function truncate(input: string, maxChars: number): string {
   return `${input.slice(0, Math.max(0, maxChars - 1)).trimEnd()}…`;
 }
 
-export function cosineSimilarity(
-  left: readonly number[],
-  right: readonly number[],
-): number {
+export function cosineSimilarity(left: readonly number[], right: readonly number[]): number {
   if (left.length === 0 || right.length === 0 || left.length !== right.length) {
     return 0;
   }

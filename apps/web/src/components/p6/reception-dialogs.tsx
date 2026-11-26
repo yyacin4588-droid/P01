@@ -1,10 +1,7 @@
 'use client';
 
 import { zodResolver } from '@hookform/resolvers/zod';
-import {
-  createAcceptanceSchema,
-  createWarrantySchema,
-} from '@p01/schemas';
+import { createAcceptanceSchema, createWarrantySchema } from '@p01/schemas';
 import {
   ACCEPTANCE_STATUSES,
   ACCEPTANCE_TYPES,
@@ -53,11 +50,7 @@ import {
   useSnagDirectory,
   useStakeholderDirectory,
 } from '@/lib/queries';
-import type {
-  AcceptanceRecord,
-  ProjectStructure,
-  WarrantyRecord,
-} from '@/lib/types';
+import type { AcceptanceRecord, ProjectStructure, WarrantyRecord } from '@/lib/types';
 import { dateInputValue, HierarchySelects, nullIfEmpty } from '@/components/p2/form-fields';
 import { statusTone } from '@/components/p2/status';
 
@@ -76,7 +69,9 @@ function participantsToText(participants: AcceptanceRecord['participants'] | und
     .join('\n');
 }
 
-function parseParticipants(text: string): { name: string; organization: string | null; role: string | null; email: string | null }[] {
+function parseParticipants(
+  text: string,
+): { name: string; organization: string | null; role: string | null; email: string | null }[] {
   return text
     .split('\n')
     .map((line) => line.trim())
@@ -225,7 +220,10 @@ export function AcceptanceFormDialog({
       return;
     }
     try {
-      await linkSnag.mutateAsync({ acceptanceId: acceptance.id, input: { snagId: selectedSnagId } });
+      await linkSnag.mutateAsync({
+        acceptanceId: acceptance.id,
+        input: { snagId: selectedSnagId },
+      });
       setSelectedSnagId('');
       toast.success(t('acceptances.snagLinked'));
     } catch (error) {
@@ -247,7 +245,10 @@ export function AcceptanceFormDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-h-[90vh] max-w-3xl overflow-y-auto" closeLabel={common('close')}>
+      <DialogContent
+        className="max-h-[90vh] max-w-3xl overflow-y-auto"
+        closeLabel={common('close')}
+      >
         <DialogHeader>
           <DialogTitle>
             {isEdit ? t('acceptances.editTitle') : t('acceptances.createTitle')}
@@ -416,7 +417,10 @@ export function AcceptanceFormDialog({
               <div className="flex flex-col gap-2 sm:flex-row sm:items-end">
                 <Field className="flex-1">
                   <Label>{t('acceptances.selectSnag')}</Label>
-                  <Select value={selectedSnagId || 'none'} onValueChange={(value) => setSelectedSnagId(value === 'none' ? '' : value)}>
+                  <Select
+                    value={selectedSnagId || 'none'}
+                    onValueChange={(value) => setSelectedSnagId(value === 'none' ? '' : value)}
+                  >
                     <SelectTrigger aria-label={t('acceptances.selectSnag')}>
                       <SelectValue placeholder={t('acceptances.selectSnag')} />
                     </SelectTrigger>
@@ -448,7 +452,10 @@ export function AcceptanceFormDialog({
             <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>
               {common('cancel')}
             </Button>
-            <Button type="submit" disabled={createAcceptance.isPending || updateAcceptance.isPending}>
+            <Button
+              type="submit"
+              disabled={createAcceptance.isPending || updateAcceptance.isPending}
+            >
               {common('save')}
             </Button>
           </DialogFooter>
@@ -536,7 +543,10 @@ export function WarrantyFormDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-h-[90vh] max-w-3xl overflow-y-auto" closeLabel={common('close')}>
+      <DialogContent
+        className="max-h-[90vh] max-w-3xl overflow-y-auto"
+        closeLabel={common('close')}
+      >
         <DialogHeader>
           <DialogTitle>
             {isEdit ? t('warranties.editTitle') : t('warranties.createTitle')}
@@ -561,7 +571,10 @@ export function WarrantyFormDialog({
                 control={control}
                 name="type"
                 render={({ field }) => (
-                  <Select value={field.value ?? 'perfect_completion'} onValueChange={field.onChange}>
+                  <Select
+                    value={field.value ?? 'perfect_completion'}
+                    onValueChange={field.onChange}
+                  >
                     <SelectTrigger aria-label={t('fields.type')}>
                       <SelectValue />
                     </SelectTrigger>

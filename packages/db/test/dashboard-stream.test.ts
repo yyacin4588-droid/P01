@@ -8,9 +8,12 @@ describe('dashboard stream section mapping', () => {
     expect(resolveDashboardSections('project', ['stock_movement'])).toEqual(['resources']);
     expect(resolveDashboardSections('project', ['quality_check'])).toEqual(['field', 'quality']);
     expect(resolveDashboardSections('project', ['document'])).toEqual(['documents']);
-    expect(
-      resolveDashboardSections('project', ['snag', 'payment', 'workforce']),
-    ).toEqual(['field', 'finance', 'resources', 'quality']);
+    expect(resolveDashboardSections('project', ['snag', 'payment', 'workforce'])).toEqual([
+      'field',
+      'finance',
+      'resources',
+      'quality',
+    ]);
   });
 
   it('maps quality and documentary resources to their own sections', () => {

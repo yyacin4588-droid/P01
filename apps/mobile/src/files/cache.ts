@@ -77,10 +77,7 @@ export async function cachePlanFile(
 /**
  * Deletes a cached plan from the device and forgets its offline entry.
  */
-export async function removeCachedPlan(
-  store: SqliteOfflineStore,
-  fileId: string,
-): Promise<void> {
+export async function removeCachedPlan(store: SqliteOfflineStore, fileId: string): Promise<void> {
   const record = await store.getCachedFile(fileId);
   if (record) {
     await FileSystem.deleteAsync(record.localUri, { idempotent: true });

@@ -192,9 +192,7 @@ export function AssistantOverviewTab({
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div>
                 <h3 className="text-sm font-semibold">{t('overview.recommendationsTitle')}</h3>
-                <p className="text-xs text-muted-foreground">
-                  {t('overview.recommendationsHint')}
-                </p>
+                <p className="text-xs text-muted-foreground">{t('overview.recommendationsHint')}</p>
               </div>
               <div className="flex items-center gap-2">
                 <Select
@@ -245,7 +243,11 @@ export function AssistantOverviewTab({
                 icon={<Sparkles className="size-5" aria-hidden />}
                 action={
                   canManage ? (
-                    <Button size="sm" onClick={() => void onGenerate()} disabled={generate.isPending}>
+                    <Button
+                      size="sm"
+                      onClick={() => void onGenerate()}
+                      disabled={generate.isPending}
+                    >
                       <Sparkles aria-hidden />
                       {t('actions.generate')}
                     </Button>
@@ -263,15 +265,11 @@ export function AssistantOverviewTab({
                       <Badge variant={statusTone(recommendation.severity)}>
                         {t(`statuses.severity.${recommendation.severity}`)}
                       </Badge>
-                      <Badge variant="outline">
-                        {t(`statuses.type.${recommendation.type}`)}
-                      </Badge>
+                      <Badge variant="outline">{t(`statuses.type.${recommendation.type}`)}</Badge>
                       <Badge variant={statusTone(recommendation.status)}>
                         {t(`statuses.recommendation.${recommendation.status}`)}
                       </Badge>
-                      <span className="text-xs text-muted-foreground">
-                        {recommendation.source}
-                      </span>
+                      <span className="text-xs text-muted-foreground">{recommendation.source}</span>
                       {recommendation.dueDate ? (
                         <span className="text-xs text-muted-foreground">
                           {t('overview.due', {

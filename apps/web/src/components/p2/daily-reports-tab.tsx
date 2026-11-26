@@ -57,11 +57,7 @@ import {
 } from '@p01/ui';
 import { useErrorMessage } from '@/lib/errors';
 import { formatDate, formatDateTime, formatNumber } from '@/lib/format';
-import {
-  useCreateDailyReport,
-  useDeleteDailyReport,
-  useUpdateDailyReport,
-} from '@/lib/mutations';
+import { useCreateDailyReport, useDeleteDailyReport, useUpdateDailyReport } from '@/lib/mutations';
 import { useDailyReports } from '@/lib/queries';
 import { useDebouncedValue } from '@/lib/use-debounced-value';
 import type { DailyReportRecord } from '@/lib/types';
@@ -77,9 +73,7 @@ function dailyReportDefaults(report: DailyReportRecord | undefined): DailyReport
   return {
     reportDate: dateInputValue(report?.reportDate) || new Date().toISOString().slice(0, 10),
     weather: report?.weather ?? '',
-    temperatureCelsius: report?.temperatureCelsius
-      ? Number(report.temperatureCelsius)
-      : null,
+    temperatureCelsius: report?.temperatureCelsius ? Number(report.temperatureCelsius) : null,
     workforceCount: report?.workforceCount ?? 0,
     equipmentCount: report?.equipmentCount ?? 0,
     worksExecuted: report?.worksExecuted ?? '',
@@ -189,7 +183,9 @@ export function DailyReportFormDialog({
                   setValueAs: (value: string) => (value === '' ? null : Number(value)),
                 })}
               />
-              <FieldError>{errors.temperatureCelsius ? t('fields.temperatureHint') : null}</FieldError>
+              <FieldError>
+                {errors.temperatureCelsius ? t('fields.temperatureHint') : null}
+              </FieldError>
             </Field>
             <Field>
               <Label htmlFor="daily-report-workforce">{t('fields.workforceCount')}</Label>
@@ -323,9 +319,7 @@ export function DailyReportDetailDialog({
             <DetailRow
               label={t('table.status')}
               value={
-                <Badge variant={statusTone(report.status)}>
-                  {t(`statuses.${report.status}`)}
-                </Badge>
+                <Badge variant={statusTone(report.status)}>{t(`statuses.${report.status}`)}</Badge>
               }
             />
             <DetailRow label={t('fields.weather')} value={report.weather ?? '—'} />
@@ -646,9 +640,7 @@ export function DailyReportsTab({
                                   <CheckCircle2 aria-hidden="true" />
                                   {t('approve')}
                                 </DropdownMenuItem>
-                                <DropdownMenuItem
-                                  onSelect={() => void transition(report, 'draft')}
-                                >
+                                <DropdownMenuItem onSelect={() => void transition(report, 'draft')}>
                                   <RotateCcw aria-hidden="true" />
                                   {t('returnToDraft')}
                                 </DropdownMenuItem>

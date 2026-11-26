@@ -114,10 +114,7 @@ const schema = environmentSchema.superRefine((value, context) => {
         message: 'AI_BASE_URL and AI_API_KEY are required for the hosted AI provider',
       });
     }
-    if (
-      value.AI_EMBEDDING_PROVIDER === 'openai' &&
-      (!value.AI_BASE_URL || !value.AI_API_KEY)
-    ) {
+    if (value.AI_EMBEDDING_PROVIDER === 'openai' && (!value.AI_BASE_URL || !value.AI_API_KEY)) {
       context.addIssue({
         code: 'custom',
         path: ['AI_EMBEDDING_PROVIDER'],

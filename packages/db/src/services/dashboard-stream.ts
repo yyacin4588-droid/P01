@@ -4,12 +4,7 @@ import { auditLog, projects } from '../schema';
 import { loadProjectRow } from './projects';
 
 export type DashboardSection =
-  | 'general'
-  | 'field'
-  | 'finance'
-  | 'resources'
-  | 'quality'
-  | 'documents';
+  'general' | 'field' | 'finance' | 'resources' | 'quality' | 'documents';
 
 export type DashboardStreamScope = 'tenant' | 'project';
 
@@ -40,45 +35,34 @@ const PROJECT_SECTIONS: readonly Exclude<DashboardSection, 'general'>[] = [
   'documents',
 ];
 
-const SECTION_RESOURCE_TYPES: Readonly<Record<Exclude<DashboardSection, 'general'>, ReadonlySet<string>>> =
-  {
-    field: new Set([
-      'schedule_activity',
-      'schedule_dependency',
-      'snag',
-      'site_visit',
-      'observation',
-      'quality_check',
-      'daily_report',
-      'photo',
-      'video',
-    ]),
-    finance: new Set([
-      'quantity',
-      'certification',
-      'statement',
-      'invoice',
-      'payment',
-      'contract',
-      'penalty',
-      'retention',
-    ]),
-    resources: new Set([
-      'material',
-      'stock_item',
-      'stock_movement',
-      'equipment',
-      'workforce',
-    ]),
-    quality: new Set([
-      'quality_check',
-      'snag',
-      'stakeholder',
-      'lot',
-      'building',
-    ]),
-    documents: new Set(['document', 'room']),
-  };
+const SECTION_RESOURCE_TYPES: Readonly<
+  Record<Exclude<DashboardSection, 'general'>, ReadonlySet<string>>
+> = {
+  field: new Set([
+    'schedule_activity',
+    'schedule_dependency',
+    'snag',
+    'site_visit',
+    'observation',
+    'quality_check',
+    'daily_report',
+    'photo',
+    'video',
+  ]),
+  finance: new Set([
+    'quantity',
+    'certification',
+    'statement',
+    'invoice',
+    'payment',
+    'contract',
+    'penalty',
+    'retention',
+  ]),
+  resources: new Set(['material', 'stock_item', 'stock_movement', 'equipment', 'workforce']),
+  quality: new Set(['quality_check', 'snag', 'stakeholder', 'lot', 'building']),
+  documents: new Set(['document', 'room']),
+};
 
 const GENERAL_RESOURCE_TYPES: ReadonlySet<string> = new Set([
   'project',
@@ -171,12 +155,7 @@ export async function listDashboardChanges(
       const accessibleProject = tx
         .select({ id: projects.id })
         .from(projects)
-        .where(
-          and(
-            eq(projects.id, auditLog.projectId),
-            eq(projects.tenantId, auditLog.tenantId),
-          ),
-        );
+        .where(and(eq(projects.id, auditLog.projectId), eq(projects.tenantId, auditLog.tenantId)));
       const visibility = or(isNull(auditLog.projectId), sql`exists (${accessibleProject})`);
       if (visibility) {
         conditions.push(visibility);

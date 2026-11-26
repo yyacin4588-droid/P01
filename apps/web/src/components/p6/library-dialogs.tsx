@@ -120,7 +120,10 @@ export function LibraryResourceFormDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-h-[90vh] max-w-2xl overflow-y-auto" closeLabel={common('close')}>
+      <DialogContent
+        className="max-h-[90vh] max-w-2xl overflow-y-auto"
+        closeLabel={common('close')}
+      >
         <DialogHeader>
           <DialogTitle>{isEdit ? t('editTitle') : t('createTitle')}</DialogTitle>
           <DialogDescription>{t('formDescription')}</DialogDescription>

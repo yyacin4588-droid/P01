@@ -96,11 +96,7 @@ export const acceptances = pgTable(
     uniqueIndex('acceptances_tenant_project_reference_uq')
       .on(table.tenantId, table.projectId, sql`lower(${table.reference})`)
       .where(sql`${table.deletedAt} is null`),
-    uniqueIndex('acceptances_tenant_project_id_uq').on(
-      table.tenantId,
-      table.projectId,
-      table.id,
-    ),
+    uniqueIndex('acceptances_tenant_project_id_uq').on(table.tenantId, table.projectId, table.id),
     index('acceptances_tenant_project_status_idx').on(
       table.tenantId,
       table.projectId,
@@ -210,11 +206,7 @@ export const warranties = pgTable(
       .on(table.tenantId, table.projectId, sql`lower(${table.reference})`)
       .where(sql`${table.deletedAt} is null`),
     uniqueIndex('warranties_tenant_project_id_uq').on(table.tenantId, table.projectId, table.id),
-    index('warranties_tenant_project_status_idx').on(
-      table.tenantId,
-      table.projectId,
-      table.status,
-    ),
+    index('warranties_tenant_project_status_idx').on(table.tenantId, table.projectId, table.status),
     index('warranties_tenant_project_end_idx').on(table.tenantId, table.projectId, table.endDate),
     check('warranties_period_ck', sql`${table.endDate} >= ${table.startDate}`),
   ],
@@ -312,7 +304,10 @@ export const libraryResources = pgTable(
     issuer: text('issuer'),
     version: text('version'),
     language: char('language', { length: 2 }).notNull().default('fr'),
-    tags: jsonb('tags').$type<readonly string[]>().notNull().default(sql`'[]'::jsonb`),
+    tags: jsonb('tags')
+      .$type<readonly string[]>()
+      .notNull()
+      .default(sql`'[]'::jsonb`),
     summary: text('summary'),
     fileId: uuid('file_id'),
     externalUrl: text('external_url'),
@@ -366,7 +361,10 @@ export const apiKeys = pgTable(
     name: text('name').notNull(),
     prefix: text('prefix').notNull(),
     keyHash: text('key_hash').notNull(),
-    scopes: jsonb('scopes').$type<readonly string[]>().notNull().default(sql`'[]'::jsonb`),
+    scopes: jsonb('scopes')
+      .$type<readonly string[]>()
+      .notNull()
+      .default(sql`'[]'::jsonb`),
     lastUsedAt: timestamp('last_used_at', { withTimezone: true, mode: 'date' }),
     expiresAt: timestamp('expires_at', { withTimezone: true, mode: 'date' }),
     revokedAt: timestamp('revoked_at', { withTimezone: true, mode: 'date' }),

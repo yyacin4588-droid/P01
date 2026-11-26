@@ -18,7 +18,10 @@ test.describe('P5 assistant screenshots', () => {
 
     await page.getByRole('tab', { name: 'المساعد' }).click();
     await expect(page.getByText('المحادثات')).toBeVisible();
-    await page.getByRole('button', { name: /Quel est le dosage du beton/ }).first().click();
+    await page
+      .getByRole('button', { name: /Quel est le dosage du beton/ })
+      .first()
+      .click();
     await expect(page.getByText('المصادر', { exact: true })).toBeVisible();
     await expect(page.getByText('350 kg par metre cube').first()).toBeVisible();
     await page.screenshot({

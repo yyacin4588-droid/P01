@@ -196,7 +196,9 @@ export function ApiKeysCard() {
                       </TableCell>
                       <TableCell className="max-w-48">
                         {record.scopes.length === 0 ? (
-                          <span className="text-xs text-muted-foreground">{t('fields.noScopes')}</span>
+                          <span className="text-xs text-muted-foreground">
+                            {t('fields.noScopes')}
+                          </span>
                         ) : (
                           <div className="flex flex-wrap gap-1">
                             {record.scopes.map((scope) => (
@@ -213,7 +215,9 @@ export function ApiKeysCard() {
                           : t('fields.never')}
                       </TableCell>
                       <TableCell>
-                        {record.expiresAt ? formatDate(record.expiresAt, locale) : t('fields.never')}
+                        {record.expiresAt
+                          ? formatDate(record.expiresAt, locale)
+                          : t('fields.never')}
                       </TableCell>
                       <TableCell>
                         <Badge
@@ -230,11 +234,7 @@ export function ApiKeysCard() {
                       </TableCell>
                       <TableCell className="text-end">
                         {status === 'active' ? (
-                          <Button
-                            variant="ghost"
-                            size="sm"
-                            onClick={() => setRevokeTarget(record)}
-                          >
+                          <Button variant="ghost" size="sm" onClick={() => setRevokeTarget(record)}>
                             <ShieldOff aria-hidden="true" />
                             {t('revoke')}
                           </Button>

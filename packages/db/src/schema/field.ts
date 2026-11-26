@@ -435,16 +435,8 @@ export const labTests = pgTable(
       .on(table.tenantId, table.projectId, sql`lower(${table.reference})`)
       .where(sql`${table.deletedAt} is null`),
     uniqueIndex('lab_tests_tenant_project_id_uq').on(table.tenantId, table.projectId, table.id),
-    index('lab_tests_tenant_project_result_idx').on(
-      table.tenantId,
-      table.projectId,
-      table.result,
-    ),
-    index('lab_tests_tenant_project_type_idx').on(
-      table.tenantId,
-      table.projectId,
-      table.testType,
-    ),
+    index('lab_tests_tenant_project_result_idx').on(table.tenantId, table.projectId, table.result),
+    index('lab_tests_tenant_project_type_idx').on(table.tenantId, table.projectId, table.testType),
     index('lab_tests_tenant_project_lot_idx').on(table.tenantId, table.projectId, table.lotId),
     check(
       'lab_tests_dates_ck',
@@ -654,11 +646,7 @@ export const dailyReports = pgTable(
     uniqueIndex('daily_reports_tenant_project_date_uq')
       .on(table.tenantId, table.projectId, table.reportDate)
       .where(sql`${table.deletedAt} is null`),
-    uniqueIndex('daily_reports_tenant_project_id_uq').on(
-      table.tenantId,
-      table.projectId,
-      table.id,
-    ),
+    uniqueIndex('daily_reports_tenant_project_id_uq').on(table.tenantId, table.projectId, table.id),
     index('daily_reports_tenant_project_status_idx').on(
       table.tenantId,
       table.projectId,

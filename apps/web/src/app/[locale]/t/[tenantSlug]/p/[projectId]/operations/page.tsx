@@ -51,12 +51,7 @@ import { useWorkspace } from '@/components/workspace/workspace-context';
 import { KpiCard } from '@/components/p2/kpi';
 import { statusTone } from '@/components/p2/status';
 import { EquipmentTab } from '@/components/p3/resource-tabs';
-import {
-  Pagination,
-  QueryState,
-  SearchField,
-  StatusFilter,
-} from '@/components/p3/finance-tabs';
+import { Pagination, QueryState, SearchField, StatusFilter } from '@/components/p3/finance-tabs';
 import { ConfirmDeleteDialog } from '@/components/p6/confirm-delete-dialog';
 import { MaintenanceFormDialog } from '@/components/p6/operations-dialogs';
 

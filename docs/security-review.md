@@ -9,18 +9,18 @@
 
 ## 1. ملخص تنفيذي
 
-| المجال                     | النتيجة              | الدليل المختصر                                                                                   |
-| -------------------------- | -------------------- | ------------------------------------------------------------------------------------------------ |
-| عزل المستأجرين (RLS)       | ✅ مغطى              | `FORCE ROW LEVEL SECURITY` على كل الجداول، `withTenant` إلزامي، اختبارات عزل عبر PgBouncer في CI |
-| المصادقة و MFA             | ✅ مغطى              | Better Auth + TOTP + Argon2id + قفل/حدود مزود المصادقة                                           |
-| التصريح (Deny by default)  | ✅ مغطى              | `TenantAccessGuard` يرفض أي نقطة نهاية بلا `@RequirePermission`                                  |
-| سجل التدقيق                | ✅ مغطى              | جدول append-only + سلسلة SHA-256 + منع UPDATE/DELETE على مستوى الدور                             |
-| أمن الملفات                | ✅ مغطى              | فحص ClamAV + checksum + حجم + magic bytes (`inspectFileSignature`) + صلاحية presigned            |
-| التشفير                    | ✅ مغطى              | AES-256-GCM للأسرار المخزنة، Argon2id لكلمات المرور، TLS عبر Caddy                               |
-| رؤوس الويب و CSP           | ✅ مغطى              | nonce + `strict-dynamic` + HSTS + `frame-ancestors 'none'`                                       |
+| المجال                     | النتيجة              | الدليل المختصر                                                                                         |
+| -------------------------- | -------------------- | ------------------------------------------------------------------------------------------------------ |
+| عزل المستأجرين (RLS)       | ✅ مغطى              | `FORCE ROW LEVEL SECURITY` على كل الجداول، `withTenant` إلزامي، اختبارات عزل عبر PgBouncer في CI       |
+| المصادقة و MFA             | ✅ مغطى              | Better Auth + TOTP + Argon2id + قفل/حدود مزود المصادقة                                                 |
+| التصريح (Deny by default)  | ✅ مغطى              | `TenantAccessGuard` يرفض أي نقطة نهاية بلا `@RequirePermission`                                        |
+| سجل التدقيق                | ✅ مغطى              | جدول append-only + سلسلة SHA-256 + منع UPDATE/DELETE على مستوى الدور                                   |
+| أمن الملفات                | ✅ مغطى              | فحص ClamAV + checksum + حجم + magic bytes (`inspectFileSignature`) + صلاحية presigned                  |
+| التشفير                    | ✅ مغطى              | AES-256-GCM للأسرار المخزنة، Argon2id لكلمات المرور، TLS عبر Caddy                                     |
+| رؤوس الويب و CSP           | ✅ مغطى              | nonce + `strict-dynamic` + HSTS + `frame-ancestors 'none'`                                             |
 | الحد من المعدل             | ✅ مغطى              | `@nestjs/throttler` عالمي + Redis مع fallback داخلي؛ حدود أشد للمساعد/الملفات/الأرشيف/التصدير/WhatsApp |
-| CI الأمني                  | ✅ مغطى              | gitleaks + Semgrep + Trivy + pnpm audit + فحص OpenAPI                                            |
-| النسخ الاحتياطي والاستعادة | 🟡 غير مُختبر محليًا | الإعدادات والـrunbooks جاهزة؛ التمرين الفعلي في staging (R-08)                                   |
+| CI الأمني                  | ✅ مغطى              | gitleaks + Semgrep + Trivy + pnpm audit + فحص OpenAPI                                                  |
+| النسخ الاحتياطي والاستعادة | 🟡 غير مُختبر محليًا | الإعدادات والـrunbooks جاهزة؛ التمرين الفعلي في staging (R-08)                                         |
 
 ---
 
@@ -96,17 +96,17 @@
 
 ## 6. أمن الملفات (V12)
 
-| الضابط                 | الحالة | الدليل                                                                                                                                        |
-| ---------------------- | ------ | --------------------------------------------------------------------------------------------------------------------------------------------- |
+| الضابط                 | الحالة | الدليل                                                                                                                                                  |
+| ---------------------- | ------ | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | رفع مباشر presigned    | ✅     | `FilesService.initializeUpload` — رابط الرفع يوقّع مفتاح `quarantine/`، والمفتاح النهائي `tenant/{tenantId}/project/{projectId}/...` لا يُقرأ قبل الفحص |
-| تقييد النوع والحجم     | ✅     | `createUploadUrl` يمرر `contentType` و`maxSizeBytes`                                                                                          |
-| التحقق من الحجم الفعلي | ✅     | `headObject` ومقارنته بالحجم المعلن في `completeUpload`                                                                                       |
-| checksum SHA-256       | ✅     | `hashObject` + رفض `FILE_CHECKSUM_MISMATCH`                                                                                                   |
-| فحص الفيروسات          | ✅     | `VirusScannerService` (ClamAV INSTREAM)؛ الإنتاج يرفض `CLAMAV_MODE=none` عند الإقلاع                                                          |
-| منع تنزيل غير النظيف   | ✅     | `getDownloadUrl` يرفض `scanStatus !== 'clean'` برمز `FILE_NOT_CLEAN`                                                                          |
-| فحص magic bytes        | ✅     | `inspectFileSignature` يرفض التنفيذيات وعدم تطابق العائلة الثنائية مع `content-type`/الامتداد قبل `markFileScanResult` (`FILE_TYPE_MISMATCH`) |
-| الحجر الصحي الفعلي     | ✅     | الرفع إلى `tenant/{tenantId}/quarantine/...`، والنقل إلى `.../project/.../files/...` فقط بعد `clean` عبر `StorageService.moveObject`          |
-| عزل المعاينة           | 🟡     | التنزيل بـ`Content-Disposition: attachment` من التخزين؛ لا معاينة PDF/Office داخل iframe                                                      |
+| تقييد النوع والحجم     | ✅     | `createUploadUrl` يمرر `contentType` و`maxSizeBytes`                                                                                                    |
+| التحقق من الحجم الفعلي | ✅     | `headObject` ومقارنته بالحجم المعلن في `completeUpload`                                                                                                 |
+| checksum SHA-256       | ✅     | `hashObject` + رفض `FILE_CHECKSUM_MISMATCH`                                                                                                             |
+| فحص الفيروسات          | ✅     | `VirusScannerService` (ClamAV INSTREAM)؛ الإنتاج يرفض `CLAMAV_MODE=none` عند الإقلاع                                                                    |
+| منع تنزيل غير النظيف   | ✅     | `getDownloadUrl` يرفض `scanStatus !== 'clean'` برمز `FILE_NOT_CLEAN`                                                                                    |
+| فحص magic bytes        | ✅     | `inspectFileSignature` يرفض التنفيذيات وعدم تطابق العائلة الثنائية مع `content-type`/الامتداد قبل `markFileScanResult` (`FILE_TYPE_MISMATCH`)           |
+| الحجر الصحي الفعلي     | ✅     | الرفع إلى `tenant/{tenantId}/quarantine/...`، والنقل إلى `.../project/.../files/...` فقط بعد `clean` عبر `StorageService.moveObject`                    |
+| عزل المعاينة           | 🟡     | التنزيل بـ`Content-Disposition: attachment` من التخزين؛ لا معاينة PDF/Office داخل iframe                                                                |
 
 **ملاحظة**: الملفات المرفوعة تبقى في prefix `quarantine/` حتى يقرر ClamAV أنها نظيفة؛ الملفات المصابة أو الفاشلة لا تُنقل ولا يُصدر لها رابط تنزيل (R-02 مُعالج).
 
@@ -145,35 +145,35 @@
 
 ## 9. المخاطر المتبقية المقبولة
 
-| #    | الخطر                                          | الأثر                                           | التخفيف الحالي                                                         | المعالجة المستهدفة                                                          |
-| ---- | ---------------------------------------------- | ----------------------------------------------- | ---------------------------------------------------------------------- | --------------------------------------------------------------------------- |
-| R-01 | ✅ مُعالج — فحص magic bytes مضاف               | ملف بامتداد/نوع مضلل يُرفض قبل الفحص أو التنزيل | `inspectFileSignature` + ClamAV + منع التنزيل قبل `clean` + `nosniff`  | لا إجراء — اختبارات الوحدة والتكامل تغطي التنفيذيات وعدم التطابق            |
-| R-02 | ✅ مُعالج — حجر صحي فعلي في التخزين            | ملف مصاب يبقى في المخزن حتى الحذف               | رفع إلى `quarantine/` ثم نقل إلى `files/` فقط بعد `clean`؛ لا رابط تنزيل قبل ذلك | لا إجراء — الاختبار يثبت النقل وعدم وجود الكائن النهائي قبل الفحص |
-| R-03 | ✅ مُعالج — throttling عام + Redis            | إساءة استخدام/DoS                               | `ThrottlerGuard` عالمي + `RedisThrottlerStorage` (Lua) + fallback داخلي + حدود مسار أشد + اختبار 429 | لا إجراء — راقب `RATE_LIMITED` واضبط `RATE_LIMIT_MAX` حسب الحمل |
-| R-04 | اختبار PgBouncer لا يعمل محليًا                | قد يمر خلل سياق في بيئة بلا pooling             | الحزمة تعمل في CI على PgBouncer transaction-mode                       | تشغيلها في staging قبل كل إصدار                                             |
-| R-05 | PostgreSQL 17 محليًا مقابل 18 مستهدفًا         | فرق سلوك محتمل                                  | CI يستخدم `postgres:18`                                                | ترقية بيئة التطوير إلى 18                                                   |
-| R-06 | `style-src 'unsafe-inline'` في CSP             | خطر XSS نمطي محدود                              | `script-src` بنونس + `strict-dynamic`، لا HTML غير موثوق               | مزامنة nonce للأنماط أو hash عند توفر دعم Next                              |
-| R-07 | لا اختبار حمل إنتاجي بعد                       | أداء p95 غير مثبت على العتاد الحقيقي            | ميزانيات محددة + استعلامات مفهرسة                                      | تشغيل `scripts/load-test.mjs` على staging وتوثيق النتائج                    |
-| R-08 | تمرين استعادة كامل لم يُنفذ محليًا             | RTO غير مثبت                                    | runbooks + pgBackRest + RPO 15 د/RTO 4 س                               | تنفيذ تمرين staging شهري وتوثيقه في `docs/runbooks/`                        |
-| R-09 | ✅ مُعالج — استخراج PDF/Office مضاف               | فهرسة AI محدودة بالنصوص                         | `unpdf` للـPDF + `fflate`/`exceljs` لحزم Office + إصلاح الترتيب البصري للعربية | لا إجراء — 11 اختبار وحدة + اختبار تكامل؛ OCR للممسوح يبقى مؤجلًا |
-| R-10 | لا PostGIS محليًا                              | الموقع الجغرافي محدود                           | ADR-0008 يحدد مسار الترحيل                                             | تفعيل PostGIS عند توفر الحاوية                                              |
-| R-11 | WhatsApp tokens تُشفَّر بمفتاح واحد بلا Key ID | تدوير المفتاح يتطلب إعادة تشفير                 | إجراء موثق في `rotate-secrets.md`                                      | إضافة `keyId` إلى تنسيق التشفير لدعم مفاتيح متعددة                          |
+| #    | الخطر                                          | الأثر                                           | التخفيف الحالي                                                                                       | المعالجة المستهدفة                                                |
+| ---- | ---------------------------------------------- | ----------------------------------------------- | ---------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------- |
+| R-01 | ✅ مُعالج — فحص magic bytes مضاف               | ملف بامتداد/نوع مضلل يُرفض قبل الفحص أو التنزيل | `inspectFileSignature` + ClamAV + منع التنزيل قبل `clean` + `nosniff`                                | لا إجراء — اختبارات الوحدة والتكامل تغطي التنفيذيات وعدم التطابق  |
+| R-02 | ✅ مُعالج — حجر صحي فعلي في التخزين            | ملف مصاب يبقى في المخزن حتى الحذف               | رفع إلى `quarantine/` ثم نقل إلى `files/` فقط بعد `clean`؛ لا رابط تنزيل قبل ذلك                     | لا إجراء — الاختبار يثبت النقل وعدم وجود الكائن النهائي قبل الفحص |
+| R-03 | ✅ مُعالج — throttling عام + Redis             | إساءة استخدام/DoS                               | `ThrottlerGuard` عالمي + `RedisThrottlerStorage` (Lua) + fallback داخلي + حدود مسار أشد + اختبار 429 | لا إجراء — راقب `RATE_LIMITED` واضبط `RATE_LIMIT_MAX` حسب الحمل   |
+| R-04 | اختبار PgBouncer لا يعمل محليًا                | قد يمر خلل سياق في بيئة بلا pooling             | الحزمة تعمل في CI على PgBouncer transaction-mode                                                     | تشغيلها في staging قبل كل إصدار                                   |
+| R-05 | PostgreSQL 17 محليًا مقابل 18 مستهدفًا         | فرق سلوك محتمل                                  | CI يستخدم `postgres:18`                                                                              | ترقية بيئة التطوير إلى 18                                         |
+| R-06 | `style-src 'unsafe-inline'` في CSP             | خطر XSS نمطي محدود                              | `script-src` بنونس + `strict-dynamic`، لا HTML غير موثوق                                             | مزامنة nonce للأنماط أو hash عند توفر دعم Next                    |
+| R-07 | لا اختبار حمل إنتاجي بعد                       | أداء p95 غير مثبت على العتاد الحقيقي            | ميزانيات محددة + استعلامات مفهرسة                                                                    | تشغيل `scripts/load-test.mjs` على staging وتوثيق النتائج          |
+| R-08 | تمرين استعادة كامل لم يُنفذ محليًا             | RTO غير مثبت                                    | runbooks + pgBackRest + RPO 15 د/RTO 4 س                                                             | تنفيذ تمرين staging شهري وتوثيقه في `docs/runbooks/`              |
+| R-09 | ✅ مُعالج — استخراج PDF/Office مضاف            | فهرسة AI محدودة بالنصوص                         | `unpdf` للـPDF + `fflate`/`exceljs` لحزم Office + إصلاح الترتيب البصري للعربية                       | لا إجراء — 11 اختبار وحدة + اختبار تكامل؛ OCR للممسوح يبقى مؤجلًا |
+| R-10 | لا PostGIS محليًا                              | الموقع الجغرافي محدود                           | ADR-0008 يحدد مسار الترحيل                                                                           | تفعيل PostGIS عند توفر الحاوية                                    |
+| R-11 | WhatsApp tokens تُشفَّر بمفتاح واحد بلا Key ID | تدوير المفتاح يتطلب إعادة تشفير                 | إجراء موثق في `rotate-secrets.md`                                                                    | إضافة `keyId` إلى تنسيق التشفير لدعم مفاتيح متعددة                |
 
 ---
 
 ## 10. التحقق الآلي
 
-| الفحص                              | الأمر                                                            | النتيجة                                        |
-| ---------------------------------- | ---------------------------------------------------------------- | ---------------------------------------------- |
-| Lint                               | `pnpm lint`                                                      | ✅ 17/17                                       |
-| Typecheck                          | `pnpm typecheck`                                                 | ✅ 17/17                                       |
+| الفحص                              | الأمر                                                            | النتيجة                                                                                   |
+| ---------------------------------- | ---------------------------------------------------------------- | ----------------------------------------------------------------------------------------- |
+| Lint                               | `pnpm lint`                                                      | ✅ 17/17                                                                                  |
+| Typecheck                          | `pnpm typecheck`                                                 | ✅ 17/17                                                                                  |
 | اختبارات الوحدة والتكامل           | `pnpm test`                                                      | ✅ 15 حزمة (API 147، db 112، schemas 35، mobile 45، ai 19، shared 24، offline 12، bim 10) |
-| عزل RLS مباشر                      | `pnpm --filter @p01/db test`                                     | ✅                                             |
-| عزل PgBouncer                      | `pnpm --filter @p01/db test:pgbouncer`                           | ⏳ CI فقط                                      |
-| بناء الإنتاج                       | `pnpm build`                                                     | ✅ 10/10                                       |
-| OpenAPI                            | `pnpm --filter @p01/api openapi:export` + `git diff --exit-code` | ✅ في CI                                       |
-| gitleaks / Semgrep / Trivy / audit | `.github/workflows/ci.yml`                                       | ⏳ CI فقط (لا GitHub Actions محليًا)           |
-| E2E P1–P6 + P5 AI                  | `pnpm test:e2e`                                                  | ✅ محليًا (يتطلب خوادم dev و`E2E_TOTP_SECRET`) |
+| عزل RLS مباشر                      | `pnpm --filter @p01/db test`                                     | ✅                                                                                        |
+| عزل PgBouncer                      | `pnpm --filter @p01/db test:pgbouncer`                           | ⏳ CI فقط                                                                                 |
+| بناء الإنتاج                       | `pnpm build`                                                     | ✅ 10/10                                                                                  |
+| OpenAPI                            | `pnpm --filter @p01/api openapi:export` + `git diff --exit-code` | ✅ في CI                                                                                  |
+| gitleaks / Semgrep / Trivy / audit | `.github/workflows/ci.yml`                                       | ⏳ CI فقط (لا GitHub Actions محليًا)                                                      |
+| E2E P1–P6 + P5 AI                  | `pnpm test:e2e`                                                  | ✅ محليًا (يتطلب خوادم dev و`E2E_TOTP_SECRET`)                                            |
 
 ---
 

@@ -576,13 +576,7 @@ export const queryKeys = {
     projectId: string,
     filters: { readonly status?: string; readonly type?: string } = {},
   ) =>
-    [
-      'ai-recommendations',
-      tenantId,
-      projectId,
-      filters.status ?? '',
-      filters.type ?? '',
-    ] as const,
+    ['ai-recommendations', tenantId, projectId, filters.status ?? '', filters.type ?? ''] as const,
   aiIngestionJobs: (tenantId: string, projectId: string) =>
     ['ai-ingestion-jobs', tenantId, projectId] as const,
   aiMcpTools: (tenantId: string, projectId: string) =>
@@ -624,11 +618,7 @@ export const queryKeys = {
     ] as const,
   maintenanceDirectory: (tenantId: string, projectId: string) =>
     ['maintenance', tenantId, projectId, 'directory'] as const,
-  libraryResources: (
-    tenantId: string,
-    projectId: string,
-    filters: LibraryResourceFilters = {},
-  ) =>
+  libraryResources: (tenantId: string, projectId: string, filters: LibraryResourceFilters = {}) =>
     [
       'library-resources',
       tenantId,
@@ -644,6 +634,5 @@ export const queryKeys = {
   apiKeys: (tenantId: string, filters: ApiKeyFilters = {}) =>
     ['api-keys', tenantId, filters.includeRevoked ?? false, filters.page ?? 1] as const,
   adminSystem: (tenantId: string) => ['admin-system', tenantId] as const,
-  auditEntries: (tenantId: string, page: number) =>
-    ['audit-entries', tenantId, page] as const,
+  auditEntries: (tenantId: string, page: number) => ['audit-entries', tenantId, page] as const,
 };

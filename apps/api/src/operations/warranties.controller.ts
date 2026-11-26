@@ -66,13 +66,7 @@ export class WarrantiesController {
     @Body(new ZodValidationPipe(createWarrantySchema)) body: CreateWarrantyInput,
   ) {
     return {
-      warranty: await createWarranty(
-        this.db,
-        params.tenantId,
-        user.id,
-        params.projectId,
-        body,
-      ),
+      warranty: await createWarranty(this.db, params.tenantId, user.id, params.projectId, body),
     };
   }
 
@@ -122,12 +116,6 @@ export class WarrantiesController {
     @CurrentUser() user: AuthUser,
     @Param(new ZodValidationPipe(warrantyIdParamSchema)) params: WarrantyIdParam,
   ) {
-    await deleteWarranty(
-      this.db,
-      params.tenantId,
-      user.id,
-      params.projectId,
-      params.warrantyId,
-    );
+    await deleteWarranty(this.db, params.tenantId, user.id, params.projectId, params.warrantyId);
   }
 }

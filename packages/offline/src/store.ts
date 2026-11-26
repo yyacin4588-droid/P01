@@ -20,10 +20,7 @@ export interface OfflineStore {
 
   getOutbox(clientOperationId: string): Promise<OutboxOperation | null>;
   listOutbox(filter?: OutboxFilter): Promise<readonly OutboxOperation[]>;
-  findOutboxForEntity(
-    entity: SyncEntity,
-    entityId: string,
-  ): Promise<readonly OutboxOperation[]>;
+  findOutboxForEntity(entity: SyncEntity, entityId: string): Promise<readonly OutboxOperation[]>;
   putOutbox(operation: OutboxOperation): Promise<void>;
   removeOutbox(clientOperationId: string): Promise<void>;
 
@@ -80,8 +77,7 @@ export class MemoryOfflineStore implements OfflineStore {
     if (filter?.dueBefore) {
       const dueBefore = filter.dueBefore;
       operations = operations.filter(
-        (operation) =>
-          operation.nextAttemptAt === null || operation.nextAttemptAt <= dueBefore,
+        (operation) => operation.nextAttemptAt === null || operation.nextAttemptAt <= dueBefore,
       );
     }
     operations.sort((left, right) => left.createdAt.localeCompare(right.createdAt));

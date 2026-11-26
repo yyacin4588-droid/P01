@@ -265,12 +265,7 @@ describe('document ingestion and hybrid retrieval', () => {
       type: 'report',
     });
     documentId = document.id;
-    const fileId = await createCleanFile(
-      tenantA.id,
-      ownerA,
-      projectAId,
-      'rapport-visite.txt',
-    );
+    const fileId = await createCleanFile(tenantA.id, ownerA, projectAId, 'rapport-visite.txt');
     const version = await createDocumentVersion(db, tenantA.id, ownerA, projectAId, documentId, {
       fileId,
       revision: 'A',
@@ -344,10 +339,7 @@ describe('document ingestion and hybrid retrieval', () => {
         .select({ id: aiDocumentChunks.id })
         .from(aiDocumentChunks)
         .where(
-          and(
-            eq(aiDocumentChunks.tenantId, tenantA.id),
-            eq(aiDocumentChunks.versionId, versionId),
-          ),
+          and(eq(aiDocumentChunks.tenantId, tenantA.id), eq(aiDocumentChunks.versionId, versionId)),
         ),
     );
     expect(rows).toHaveLength(1);
@@ -380,15 +372,7 @@ describe('document ingestion and hybrid retrieval', () => {
 
   it('does not expose chunks across tenants', async () => {
     await expectDomainError(
-      searchProjectChunks(
-        db,
-        tenantB.id,
-        ownerB,
-        projectAId,
-        'réserve',
-        new Array(384).fill(0),
-        5,
-      ),
+      searchProjectChunks(db, tenantB.id, ownerB, projectAId, 'réserve', new Array(384).fill(0), 5),
       'PROJECT_NOT_FOUND',
       404,
     );
@@ -506,7 +490,9 @@ describe('WhatsApp configuration and messages', () => {
   it('finds a verified tenant user by phone number', async () => {
     const identity = await findWhatsAppUser(db, tenantA.id, `+21260000${runId.slice(0, 4)}`);
     expect(identity?.userId).toBe(ownerA);
-    await expect(findWhatsAppUser(db, tenantB.id, `+21260000${runId.slice(0, 4)}`)).resolves.toBeNull();
+    await expect(
+      findWhatsAppUser(db, tenantB.id, `+21260000${runId.slice(0, 4)}`),
+    ).resolves.toBeNull();
   });
 
   it('records inbound messages idempotently and outbound messages with status updates', async () => {

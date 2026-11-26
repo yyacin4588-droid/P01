@@ -1,7 +1,4 @@
-import type {
-  SyncPushResponse,
-  SyncPushResult,
-} from '@p01/shared';
+import type { SyncPushResponse, SyncPushResult } from '@p01/shared';
 import { describe, expect, it } from 'vitest';
 import {
   HttpSyncTransport,
@@ -40,15 +37,13 @@ class FakeTransport implements SyncTransport {
     }
     return (
       this.pushResponses.shift() ?? {
-        results: input.operations.map(
-          (operation): SyncPushResult => ({
-            clientOperationId: operation.clientOperationId,
-            entity: operation.entity,
-            entityId: operation.entityId,
-            status: 'applied',
-            record: { id: operation.entityId, ...operation.values },
-          }),
-        ),
+        results: input.operations.map((operation): SyncPushResult => ({
+          clientOperationId: operation.clientOperationId,
+          entity: operation.entity,
+          entityId: operation.entityId,
+          status: 'applied',
+          record: { id: operation.entityId, ...operation.values },
+        })),
         serverTime: '2026-11-13T09:00:00.000Z',
       }
     );
@@ -423,9 +418,7 @@ describe('HTTP transport', () => {
       message: 'Denied',
     });
 
-    expect(calls[0]?.url).toBe(
-      'https://api.p01.test/api/v1/tenants/t1/projects/p1/sync/pull',
-    );
+    expect(calls[0]?.url).toBe('https://api.p01.test/api/v1/tenants/t1/projects/p1/sync/pull');
     expect(calls[0]?.init.headers.Authorization).toBe('Bearer token-1');
   });
 

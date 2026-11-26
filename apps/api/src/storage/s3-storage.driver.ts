@@ -268,10 +268,7 @@ export class S3StorageDriver implements StorageDriver {
     if (sourceKey === destinationKey) {
       return;
     }
-    const copySource = `/${this.bucket}/${sourceKey
-      .split('/')
-      .map(encodeRfc3986)
-      .join('/')}`;
+    const copySource = `/${this.bucket}/${sourceKey.split('/').map(encodeRfc3986).join('/')}`;
     const response = await this.request('PUT', destinationKey, undefined, {
       'x-amz-copy-source': copySource,
     });

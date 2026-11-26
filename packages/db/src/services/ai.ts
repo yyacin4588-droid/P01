@@ -21,7 +21,12 @@ import {
   tenants,
 } from '../schema';
 import { appendAudit } from './audit';
-import { getDocumentDashboard, getFieldDashboard, getFinanceDashboard, getQualityDashboard } from './dashboard';
+import {
+  getDocumentDashboard,
+  getFieldDashboard,
+  getFinanceDashboard,
+  getQualityDashboard,
+} from './dashboard';
 import { loadProjectRow } from './projects';
 
 export type AiRecommendationType = (typeof aiRecommendations.$inferSelect)['type'];
@@ -210,7 +215,10 @@ export interface AiDashboard {
   readonly recommendationsOpen: number;
   readonly priorityActions: number;
   readonly projectHealthIndex: number;
-  readonly bySeverity: readonly { readonly severity: AiRecommendationSeverity; readonly count: number }[];
+  readonly bySeverity: readonly {
+    readonly severity: AiRecommendationSeverity;
+    readonly count: number;
+  }[];
   readonly byType: readonly { readonly type: AiRecommendationType; readonly count: number }[];
   readonly generatedAt: string;
 }
@@ -296,9 +304,7 @@ function mapIngestionJob(row: typeof aiIngestionJobs.$inferSelect): AiIngestionJ
   };
 }
 
-function mapRecommendation(
-  row: typeof aiRecommendations.$inferSelect,
-): AiRecommendationRecord {
+function mapRecommendation(row: typeof aiRecommendations.$inferSelect): AiRecommendationRecord {
   return {
     id: row.id,
     type: row.type,
@@ -424,10 +430,7 @@ export async function getAiConversation(
         .select()
         .from(aiMessages)
         .where(
-          and(
-            eq(aiMessages.tenantId, tenantId),
-            eq(aiMessages.conversationId, conversationId),
-          ),
+          and(eq(aiMessages.tenantId, tenantId), eq(aiMessages.conversationId, conversationId)),
         )
         .orderBy(aiMessages.createdAt, aiMessages.id),
       tx
@@ -502,12 +505,7 @@ export async function appendAiExchange(
   input: AppendAiExchangeInput,
 ): Promise<AiExchangeRecord> {
   return db.withTenant(tenantId, userId, async (tx) => {
-    const conversation = await loadConversationRow(
-      tx,
-      tenantId,
-      userId,
-      input.conversationId,
-    );
+    const conversation = await loadConversationRow(tx, tenantId, userId, input.conversationId);
 
     const userMessageId = newId();
     const assistantMessageId = newId();
@@ -563,7 +561,10 @@ export async function appendAiExchange(
             label: citation.label,
             snippet: citation.snippet,
             page: citation.page ?? null,
-            score: citation.score === null || citation.score === undefined ? null : citation.score.toFixed(4),
+            score:
+              citation.score === null || citation.score === undefined
+                ? null
+                : citation.score.toFixed(4),
             metadata: citation.metadata ?? {},
             createdBy: userId,
             updatedBy: userId,
@@ -742,12 +743,7 @@ export async function startIngestionJob(
     const [existing] = await tx
       .select()
       .from(aiIngestionJobs)
-      .where(
-        and(
-          eq(aiIngestionJobs.tenantId, tenantId),
-          eq(aiIngestionJobs.versionId, versionId),
-        ),
-      )
+      .where(and(eq(aiIngestionJobs.tenantId, tenantId), eq(aiIngestionJobs.versionId, versionId)))
       .limit(1);
 
     const now = new Date();
@@ -763,12 +759,7 @@ export async function startIngestionJob(
           updatedBy: userId,
           updatedAt: now,
         })
-        .where(
-          and(
-            eq(aiIngestionJobs.tenantId, tenantId),
-            eq(aiIngestionJobs.id, existing.id),
-          ),
-        )
+        .where(and(eq(aiIngestionJobs.tenantId, tenantId), eq(aiIngestionJobs.id, existing.id)))
         .returning();
       if (!row) {
         throw new Error('Ingestion job was not updated');
@@ -884,9 +875,7 @@ export async function completeIngestionJob(
         updatedBy: userId,
         updatedAt: now,
       })
-      .where(
-        and(eq(aiIngestionJobs.tenantId, tenantId), eq(aiIngestionJobs.id, job.id)),
-      )
+      .where(and(eq(aiIngestionJobs.tenantId, tenantId), eq(aiIngestionJobs.id, job.id)))
       .returning();
     if (!row) {
       throw new Error('Ingestion job was not completed');
@@ -919,12 +908,7 @@ export async function failIngestionJob(
     const [existing] = await tx
       .select()
       .from(aiIngestionJobs)
-      .where(
-        and(
-          eq(aiIngestionJobs.tenantId, tenantId),
-          eq(aiIngestionJobs.versionId, versionId),
-        ),
-      )
+      .where(and(eq(aiIngestionJobs.tenantId, tenantId), eq(aiIngestionJobs.versionId, versionId)))
       .limit(1);
     const now = new Date();
     if (existing) {
@@ -937,12 +921,7 @@ export async function failIngestionJob(
           updatedBy: userId,
           updatedAt: now,
         })
-        .where(
-          and(
-            eq(aiIngestionJobs.tenantId, tenantId),
-            eq(aiIngestionJobs.id, existing.id),
-          ),
-        )
+        .where(and(eq(aiIngestionJobs.tenantId, tenantId), eq(aiIngestionJobs.id, existing.id)))
         .returning();
       if (!row) {
         throw new Error('Ingestion job was not updated');
@@ -1129,10 +1108,7 @@ export async function updateAiRecommendationStatus(
       .update(aiRecommendations)
       .set({ status, updatedBy: userId, updatedAt: new Date() })
       .where(
-        and(
-          eq(aiRecommendations.tenantId, tenantId),
-          eq(aiRecommendations.id, recommendationId),
-        ),
+        and(eq(aiRecommendations.tenantId, tenantId), eq(aiRecommendations.id, recommendationId)),
       )
       .returning();
     if (!row) {
@@ -1428,7 +1404,9 @@ export async function generateAiRecommendations(
 
   const existing = await listAiRecommendations(db, tenantId, userId, projectId, { limit: 300 });
   const existingFingerprints = new Set(existing.map((item) => item.fingerprint));
-  const pending = candidates.filter((candidate) => !existingFingerprints.has(candidate.fingerprint));
+  const pending = candidates.filter(
+    (candidate) => !existingFingerprints.has(candidate.fingerprint),
+  );
 
   if (pending.length > 0) {
     await db.withTenant(tenantId, userId, async (tx) => {
@@ -1526,19 +1504,19 @@ export async function getAiDashboard(
 
   const delayedRatio =
     field.activitiesTotal > 0 ? field.activitiesStopped / field.activitiesTotal : 0;
-  const scheduleScore = Math.max(
-    0,
-    Math.min(100, field.physicalProgress - delayedRatio * 25),
-  );
+  const scheduleScore = Math.max(0, Math.min(100, field.physicalProgress - delayedRatio * 25));
   const qualityScore =
     quality.snagsTotal > 0
-      ? Math.max(0, 100 - (quality.snagsOpen + quality.snagsRaised) / quality.snagsTotal * 100)
+      ? Math.max(0, 100 - ((quality.snagsOpen + quality.snagsRaised) / quality.snagsTotal) * 100)
       : 100;
   const budgetValue = Number(finance.budget);
   const executedValue = Number(finance.executedAmount);
   const financeScore =
     budgetValue > 0
-      ? Math.max(0, Math.min(100, 100 - Math.max(0, (executedValue - budgetValue) / budgetValue) * 100))
+      ? Math.max(
+          0,
+          Math.min(100, 100 - Math.max(0, (executedValue - budgetValue) / budgetValue) * 100),
+        )
       : 100;
   const documentIssues = document.documentsInReview + document.documentsMissingVersion;
   const documentScore =
@@ -1555,10 +1533,7 @@ export async function getAiDashboard(
     photoAnomalies: countByType('anomaly'),
     documentaryConflicts: document.plansObsolete + document.documentsMissingVersion,
     technicalRisks: recommendationCounts
-      .filter(
-        (row) =>
-          row.type === 'risk' && (row.source === 'technical' || row.source === 'snag'),
-      )
+      .filter((row) => row.type === 'risk' && (row.source === 'technical' || row.source === 'snag'))
       .reduce((total, row) => total + row.count, 0),
     financialRisks: recommendationCounts
       .filter((row) => row.type === 'risk' && row.source === 'finance')

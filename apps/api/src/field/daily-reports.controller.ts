@@ -116,12 +116,6 @@ export class DailyReportsController {
     @CurrentUser() user: AuthUser,
     @Param(new ZodValidationPipe(dailyReportIdParamSchema)) params: DailyReportIdParam,
   ): Promise<void> {
-    await deleteDailyReport(
-      this.db,
-      params.tenantId,
-      user.id,
-      params.projectId,
-      params.reportId,
-    );
+    await deleteDailyReport(this.db, params.tenantId, user.id, params.projectId, params.reportId);
   }
 }

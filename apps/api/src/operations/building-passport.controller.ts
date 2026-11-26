@@ -24,12 +24,7 @@ export class BuildingPassportController {
     params: Pick<AcceptanceIdParam, 'tenantId' | 'projectId'>,
   ) {
     return {
-      passport: await getBuildingPassport(
-        this.db,
-        params.tenantId,
-        user.id,
-        params.projectId,
-      ),
+      passport: await getBuildingPassport(this.db, params.tenantId, user.id, params.projectId),
     };
   }
 }

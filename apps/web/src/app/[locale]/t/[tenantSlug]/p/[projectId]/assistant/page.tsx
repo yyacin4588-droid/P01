@@ -64,11 +64,7 @@ export default function AssistantPage() {
         </div>
 
         <TabsContent value="overview" className="mt-4">
-          <AssistantOverviewTab
-            tenantId={tenant.id}
-            projectId={project.id}
-            canManage={canUseAi}
-          />
+          <AssistantOverviewTab tenantId={tenant.id} projectId={project.id} canManage={canUseAi} />
         </TabsContent>
         <TabsContent value="chat" className="mt-4">
           <AssistantChatTab tenantId={tenant.id} projectId={project.id} />

@@ -65,7 +65,10 @@ function formatBytes(bytes: number, locale: string): string {
 
 function formatUptime(
   seconds: number,
-  t: (key: 'duration.days' | 'duration.hours' | 'duration.minutes', values: { count: number }) => string,
+  t: (
+    key: 'duration.days' | 'duration.hours' | 'duration.minutes',
+    values: { count: number },
+  ) => string,
 ): string {
   const days = Math.floor(seconds / 86_400);
   const hours = Math.floor((seconds % 86_400) / 3_600);
@@ -83,13 +86,7 @@ function formatUptime(
   return parts.join(' ');
 }
 
-function DetailRow({
-  label,
-  children,
-}: {
-  readonly label: string;
-  readonly children: ReactNode;
-}) {
+function DetailRow({ label, children }: { readonly label: string; readonly children: ReactNode }) {
   return (
     <div className="flex items-start justify-between gap-3 border-b border-border/60 py-2 last:border-0">
       <dt className="text-sm text-muted-foreground">{label}</dt>
@@ -98,11 +95,7 @@ function DetailRow({
   );
 }
 
-function SystemCard({
-  system,
-}: {
-  readonly system: AdminSystemStatus;
-}) {
+function SystemCard({ system }: { readonly system: AdminSystemStatus }) {
   const t = useTranslations('admin');
   return (
     <Card>
@@ -155,7 +148,8 @@ function SystemCard({
             <span className="inline-flex items-center gap-2">
               <Sparkles className="size-4 text-muted-foreground" aria-hidden="true" />
               <span dir="ltr">
-                {system.ai.provider} · {system.ai.embeddingProvider} ({system.ai.embeddingDimensions})
+                {system.ai.provider} · {system.ai.embeddingProvider} (
+                {system.ai.embeddingDimensions})
               </span>
             </span>
           </DetailRow>
@@ -173,11 +167,7 @@ function SystemCard({
   );
 }
 
-function BackupCard({
-  backup,
-}: {
-  readonly backup: AdminSystemStatus['backup'];
-}) {
+function BackupCard({ backup }: { readonly backup: AdminSystemStatus['backup'] }) {
   const t = useTranslations('admin');
   return (
     <Card>
@@ -196,8 +186,12 @@ function BackupCard({
               {backup.pointInTimeRecovery ? t('status.enabled') : t('status.disabled')}
             </Badge>
           </DetailRow>
-          <DetailRow label={t('backup.rpo')}>{t('backup.minutes', { count: backup.rpoMinutes })}</DetailRow>
-          <DetailRow label={t('backup.rto')}>{t('backup.hours', { count: backup.rtoHours })}</DetailRow>
+          <DetailRow label={t('backup.rpo')}>
+            {t('backup.minutes', { count: backup.rpoMinutes })}
+          </DetailRow>
+          <DetailRow label={t('backup.rto')}>
+            {t('backup.hours', { count: backup.rtoHours })}
+          </DetailRow>
           <DetailRow label={t('backup.retention')}>
             {t('backup.years', { count: backup.retentionYears })}
           </DetailRow>

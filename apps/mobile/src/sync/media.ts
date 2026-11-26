@@ -27,7 +27,11 @@ function messageOf(error: unknown): string {
   return String(error);
 }
 
-async function uploadBytes(item: MediaQueueItem, url: string, headers: Readonly<Record<string, string>>): Promise<void> {
+async function uploadBytes(
+  item: MediaQueueItem,
+  url: string,
+  headers: Readonly<Record<string, string>>,
+): Promise<void> {
   if (Platform.OS === 'web') {
     const source = await fetch(item.localUri);
     const blob = await source.blob();
@@ -112,9 +116,7 @@ function recordValues(item: MediaQueueItem, fileId: string): Record<string, unkn
  * sync create operation that attaches the clean file to its field record. Each
  * step updates the local queue so a failure never loses the captured file.
  */
-export async function processMediaQueue(
-  deps: MediaUploadDeps,
-): Promise<MediaUploadSummary> {
+export async function processMediaQueue(deps: MediaUploadDeps): Promise<MediaUploadSummary> {
   const items = await deps.store.listMedia();
   let attached = 0;
   let failed = 0;

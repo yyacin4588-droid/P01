@@ -1,9 +1,6 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import type { Project } from '../api/types';
-import {
-  EMPTY_FIELD_CONTEXT,
-  type FieldContextSnapshot,
-} from '../preferences/storage';
+import { EMPTY_FIELD_CONTEXT, type FieldContextSnapshot } from '../preferences/storage';
 
 const WORKSPACE_KEY = 'p01.mobile.workspace.v1';
 

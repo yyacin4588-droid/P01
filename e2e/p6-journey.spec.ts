@@ -46,9 +46,7 @@ test.describe('P6 reception, operations, library and API keys journey', () => {
 
     // ── Reception: acceptance ────────────────────────────────────────────────
     await page.goto(`${projectBase}/reception`);
-    await expect(
-      page.getByRole('heading', { level: 1, name: 'الاستلام والتسليم' }),
-    ).toBeVisible();
+    await expect(page.getByRole('heading', { level: 1, name: 'الاستلام والتسليم' })).toBeVisible();
 
     await page.getByRole('button', { name: 'استلام جديد' }).first().click();
     const acceptanceDialog = page.getByRole('dialog');
@@ -98,9 +96,7 @@ test.describe('P6 reception, operations, library and API keys journey', () => {
 
     // ── Operations: preventive maintenance ───────────────────────────────────
     await page.goto(`${projectBase}/operations`);
-    await expect(
-      page.getByRole('heading', { level: 1, name: 'الاستغلال والصيانة' }),
-    ).toBeVisible();
+    await expect(page.getByRole('heading', { level: 1, name: 'الاستغلال والصيانة' })).toBeVisible();
     await page.getByRole('button', { name: 'تدخل جديد' }).first().click();
     const maintenanceDialog = page.getByRole('dialog');
     await expect(maintenanceDialog.getByRole('heading', { name: 'تدخل جديد' })).toBeVisible();
@@ -177,9 +173,7 @@ test.describe('P6 reception, operations, library and API keys journey', () => {
     await page.getByRole('button', { name: 'إظهار الملغاة' }).click();
     await expect(page.getByRole('cell', { name: apiKeyName, exact: true })).toBeVisible();
     await expect(
-      page
-        .getByRole('row', { name: new RegExp(apiKeyName) })
-        .getByText('ملغى', { exact: true }),
+      page.getByRole('row', { name: new RegExp(apiKeyName) }).getByText('ملغى', { exact: true }),
     ).toBeVisible();
   });
 });

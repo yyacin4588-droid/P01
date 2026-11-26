@@ -45,12 +45,7 @@ import { useProjectContext } from '@/components/projects/project-context';
 import { useWorkspace } from '@/components/workspace/workspace-context';
 import { KpiCard } from '@/components/p2/kpi';
 import { statusTone } from '@/components/p2/status';
-import {
-  Pagination,
-  QueryState,
-  SearchField,
-  StatusFilter,
-} from '@/components/p3/finance-tabs';
+import { Pagination, QueryState, SearchField, StatusFilter } from '@/components/p3/finance-tabs';
 import { ConfirmDeleteDialog } from '@/components/p6/confirm-delete-dialog';
 import { LibraryResourceFormDialog } from '@/components/p6/library-dialogs';
 

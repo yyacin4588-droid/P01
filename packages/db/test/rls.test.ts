@@ -209,7 +209,8 @@ describe('schema invariants', () => {
     expect(result.rows).toEqual([]);
   });
 
-  it('starts every tenant_id index with tenant_id', async () => {    const result = await db.appPool.query<{ table_name: string }>(`
+  it('starts every tenant_id index with tenant_id', async () => {
+    const result = await db.appPool.query<{ table_name: string }>(`
       select c.relname as table_name
       from pg_class c
       join pg_namespace n on n.oid = c.relnamespace

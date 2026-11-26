@@ -130,12 +130,7 @@ export async function getWhatsAppConfig(
     const [row] = await tx
       .select()
       .from(whatsappConfigs)
-      .where(
-        and(
-          eq(whatsappConfigs.tenantId, tenantId),
-          isNull(whatsappConfigs.deletedAt),
-        ),
-      )
+      .where(and(eq(whatsappConfigs.tenantId, tenantId), isNull(whatsappConfigs.deletedAt)))
       .limit(1);
     return row ? mapConfig(row) : null;
   });
@@ -151,12 +146,7 @@ export async function upsertWhatsAppConfig(
     const [existing] = await tx
       .select()
       .from(whatsappConfigs)
-      .where(
-        and(
-          eq(whatsappConfigs.tenantId, tenantId),
-          isNull(whatsappConfigs.deletedAt),
-        ),
-      )
+      .where(and(eq(whatsappConfigs.tenantId, tenantId), isNull(whatsappConfigs.deletedAt)))
       .limit(1);
 
     const now = new Date();
@@ -173,12 +163,7 @@ export async function upsertWhatsAppConfig(
           updatedBy: userId,
           updatedAt: now,
         })
-        .where(
-          and(
-            eq(whatsappConfigs.tenantId, tenantId),
-            eq(whatsappConfigs.id, existing.id),
-          ),
-        )
+        .where(and(eq(whatsappConfigs.tenantId, tenantId), eq(whatsappConfigs.id, existing.id)))
         .returning();
       if (!row) {
         throw new Error('WhatsApp configuration was not updated');
@@ -246,12 +231,7 @@ export async function deleteWhatsAppConfig(
     const [existing] = await tx
       .select()
       .from(whatsappConfigs)
-      .where(
-        and(
-          eq(whatsappConfigs.tenantId, tenantId),
-          isNull(whatsappConfigs.deletedAt),
-        ),
-      )
+      .where(and(eq(whatsappConfigs.tenantId, tenantId), isNull(whatsappConfigs.deletedAt)))
       .limit(1);
     if (!existing) {
       throw new DomainError('WHATSAPP_CONFIG_NOT_FOUND', 'WhatsApp configuration not found', 404);
@@ -259,12 +239,7 @@ export async function deleteWhatsAppConfig(
     await tx
       .update(whatsappConfigs)
       .set({ isActive: false, deletedAt: new Date(), updatedBy: userId, updatedAt: new Date() })
-      .where(
-        and(
-          eq(whatsappConfigs.tenantId, tenantId),
-          eq(whatsappConfigs.id, existing.id),
-        ),
-      );
+      .where(and(eq(whatsappConfigs.tenantId, tenantId), eq(whatsappConfigs.id, existing.id)));
     await appendAudit(tx, {
       tenantId,
       actorUserId: userId,
@@ -359,12 +334,7 @@ export async function markOutboundWhatsAppSent(
     const [existing] = await tx
       .select()
       .from(whatsappMessages)
-      .where(
-        and(
-          eq(whatsappMessages.tenantId, tenantId),
-          eq(whatsappMessages.id, messageId),
-        ),
-      )
+      .where(and(eq(whatsappMessages.tenantId, tenantId), eq(whatsappMessages.id, messageId)))
       .limit(1);
     if (!existing) {
       throw new DomainError('WHATSAPP_MESSAGE_NOT_FOUND', 'WhatsApp message not found', 404);
@@ -379,12 +349,7 @@ export async function markOutboundWhatsAppSent(
         updatedBy: userId,
         updatedAt: new Date(),
       })
-      .where(
-        and(
-          eq(whatsappMessages.tenantId, tenantId),
-          eq(whatsappMessages.id, messageId),
-        ),
-      )
+      .where(and(eq(whatsappMessages.tenantId, tenantId), eq(whatsappMessages.id, messageId)))
       .returning();
     if (!row) {
       throw new Error('WhatsApp message was not updated');
@@ -414,12 +379,7 @@ export async function markOutboundWhatsAppFailed(
     const [existing] = await tx
       .select()
       .from(whatsappMessages)
-      .where(
-        and(
-          eq(whatsappMessages.tenantId, tenantId),
-          eq(whatsappMessages.id, messageId),
-        ),
-      )
+      .where(and(eq(whatsappMessages.tenantId, tenantId), eq(whatsappMessages.id, messageId)))
       .limit(1);
     if (!existing) {
       throw new DomainError('WHATSAPP_MESSAGE_NOT_FOUND', 'WhatsApp message not found', 404);
@@ -432,12 +392,7 @@ export async function markOutboundWhatsAppFailed(
         updatedBy: userId,
         updatedAt: new Date(),
       })
-      .where(
-        and(
-          eq(whatsappMessages.tenantId, tenantId),
-          eq(whatsappMessages.id, messageId),
-        ),
-      )
+      .where(and(eq(whatsappMessages.tenantId, tenantId), eq(whatsappMessages.id, messageId)))
       .returning();
     if (!row) {
       throw new Error('WhatsApp message was not updated');
@@ -485,9 +440,7 @@ export async function findWhatsAppUser(
     select user_id, locale, full_name
     from app.find_tenant_user_by_phone(${tenantId}::uuid, ${phone})
   `);
-  const row = result.rows[0] as
-    | { user_id: string; locale: string; full_name: string }
-    | undefined;
+  const row = result.rows[0] as { user_id: string; locale: string; full_name: string } | undefined;
   if (!row) {
     return null;
   }
@@ -576,10 +529,7 @@ export async function updateWhatsAppMessageStatus(
       .select()
       .from(whatsappMessages)
       .where(
-        and(
-          eq(whatsappMessages.tenantId, tenantId),
-          eq(whatsappMessages.waMessageId, waMessageId),
-        ),
+        and(eq(whatsappMessages.tenantId, tenantId), eq(whatsappMessages.waMessageId, waMessageId)),
       )
       .limit(1);
     if (!existing) {
@@ -592,16 +542,11 @@ export async function updateWhatsAppMessageStatus(
         errorMessage: errorMessage ? errorMessage.slice(0, 2_000) : existing.errorMessage,
         sentAt:
           status === 'sent' || status === 'delivered' || status === 'read'
-            ? existing.sentAt ?? new Date()
+            ? (existing.sentAt ?? new Date())
             : existing.sentAt,
         updatedAt: new Date(),
       })
-      .where(
-        and(
-          eq(whatsappMessages.tenantId, tenantId),
-          eq(whatsappMessages.id, existing.id),
-        ),
-      )
+      .where(and(eq(whatsappMessages.tenantId, tenantId), eq(whatsappMessages.id, existing.id)))
       .returning();
     if (!row) {
       throw new Error('WhatsApp message status was not updated');

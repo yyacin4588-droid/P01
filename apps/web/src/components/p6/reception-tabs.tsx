@@ -43,24 +43,11 @@ import {
 import { formatDate, formatDateTime, formatNumber } from '@/lib/format';
 import { useErrorMessage } from '@/lib/errors';
 import { useDeleteAcceptance, useDeleteWarranty } from '@/lib/mutations';
-import {
-  useAcceptances,
-  useBuildingPassport,
-  useWarranties,
-} from '@/lib/queries';
+import { useAcceptances, useBuildingPassport, useWarranties } from '@/lib/queries';
 import { useDebouncedValue } from '@/lib/use-debounced-value';
-import type {
-  AcceptanceRecord,
-  ProjectStructure,
-  WarrantyRecord,
-} from '@/lib/types';
+import type { AcceptanceRecord, ProjectStructure, WarrantyRecord } from '@/lib/types';
 import { statusTone } from '@/components/p2/status';
-import {
-  Pagination,
-  QueryState,
-  SearchField,
-  StatusFilter,
-} from '@/components/p3/finance-tabs';
+import { Pagination, QueryState, SearchField, StatusFilter } from '@/components/p3/finance-tabs';
 import { ConfirmDeleteDialog } from './confirm-delete-dialog';
 import { AcceptanceFormDialog, WarrantyFormDialog } from './reception-dialogs';
 
@@ -75,12 +62,7 @@ export interface ReceptionTabProps {
 /* Acceptances                                                         */
 /* ------------------------------------------------------------------ */
 
-export function AcceptancesTab({
-  tenantId,
-  projectId,
-  structure,
-  canManage,
-}: ReceptionTabProps) {
+export function AcceptancesTab({ tenantId, projectId, structure, canManage }: ReceptionTabProps) {
   const t = useTranslations('reception');
   const common = useTranslations('common');
   const locale = useLocale();
@@ -262,11 +244,7 @@ export function AcceptancesTab({
             </TableBody>
           </Table>
         </div>
-        <Pagination
-          page={page}
-          total={acceptances.data?.total ?? 0}
-          onPage={setPage}
-        />
+        <Pagination page={page} total={acceptances.data?.total ?? 0} onPage={setPage} />
       </QueryState>
 
       <AcceptanceFormDialog
@@ -741,10 +719,7 @@ export function BuildingPassportTab({
                 ) : (
                   <ul className="space-y-2">
                     {passport.data.passport.equipment.map((item) => (
-                      <li
-                        key={item.id}
-                        className="flex items-center justify-between gap-2 text-sm"
-                      >
+                      <li key={item.id} className="flex items-center justify-between gap-2 text-sm">
                         <span className="min-w-0 truncate">
                           {item.code} — {item.name}
                         </span>

@@ -20,12 +20,7 @@ import { documentVersions, documents } from './documents';
 import { tenants, users } from './identity';
 import { projects } from './projects';
 
-export const aiMessageRoleEnum = pgEnum('ai_message_role', [
-  'system',
-  'user',
-  'assistant',
-  'tool',
-]);
+export const aiMessageRoleEnum = pgEnum('ai_message_role', ['system', 'user', 'assistant', 'tool']);
 
 export const aiRecommendationTypeEnum = pgEnum('ai_recommendation_type', [
   'alert',
@@ -162,7 +157,9 @@ export const aiCitations = pgTable(
     snippet: text('snippet').notNull(),
     page: integer('page'),
     score: numeric('score', { precision: 6, scale: 4 }),
-    metadata: jsonb('metadata').notNull().default(sql`'{}'::jsonb`),
+    metadata: jsonb('metadata')
+      .notNull()
+      .default(sql`'{}'::jsonb`),
     ...auditColumns(),
   },
   (table) => [
@@ -176,10 +173,7 @@ export const aiCitations = pgTable(
       'ai_citations_source_type_ck',
       sql`${table.sourceType} in ('document','snag','task','meeting','kpi','bim_element','photo','recommendation','tool')`,
     ),
-    check(
-      'ai_citations_page_ck',
-      sql`${table.page} is null or ${table.page} > 0`,
-    ),
+    check('ai_citations_page_ck', sql`${table.page} is null or ${table.page} > 0`),
   ],
 );
 
@@ -196,7 +190,9 @@ export const aiToolCalls = pgTable(
       .references(() => aiConversations.id, { onDelete: 'cascade' }),
     messageId: uuid('message_id').references(() => aiMessages.id, { onDelete: 'set null' }),
     toolName: text('tool_name').notNull(),
-    arguments: jsonb('arguments').notNull().default(sql`'{}'::jsonb`),
+    arguments: jsonb('arguments')
+      .notNull()
+      .default(sql`'{}'::jsonb`),
     resultSummary: jsonb('result_summary'),
     status: aiToolCallStatusEnum('status').notNull().default('success'),
     durationMs: integer('duration_ms').notNull().default(0),
@@ -234,7 +230,9 @@ export const aiDocumentChunks = pgTable(
     content: text('content').notNull(),
     contentHash: char('content_hash', { length: 64 }).notNull(),
     tokenCount: integer('token_count').notNull().default(0),
-    embedding: jsonb('embedding').notNull().default(sql`'[]'::jsonb`),
+    embedding: jsonb('embedding')
+      .notNull()
+      .default(sql`'[]'::jsonb`),
     ...auditActorColumns(),
     ...auditColumns(),
     deletedAt: deletedAt(),
@@ -260,14 +258,8 @@ export const aiDocumentChunks = pgTable(
     ),
     check('ai_document_chunks_index_ck', sql`${table.chunkIndex} >= 0`),
     check('ai_document_chunks_tokens_ck', sql`${table.tokenCount} >= 0`),
-    check(
-      'ai_document_chunks_embedding_ck',
-      sql`jsonb_typeof(${table.embedding}) = 'array'`,
-    ),
-    check(
-      'ai_document_chunks_hash_ck',
-      sql`${table.contentHash} ~ '^[a-f0-9]{64}$'`,
-    ),
+    check('ai_document_chunks_embedding_ck', sql`jsonb_typeof(${table.embedding}) = 'array'`),
+    check('ai_document_chunks_hash_ck', sql`${table.contentHash} ~ '^[a-f0-9]{64}$'`),
   ],
 );
 
@@ -329,7 +321,9 @@ export const aiRecommendations = pgTable(
     title: text('title').notNull(),
     body: text('body').notNull(),
     source: text('source').notNull().default('rule'),
-    evidence: jsonb('evidence').notNull().default(sql`'{}'::jsonb`),
+    evidence: jsonb('evidence')
+      .notNull()
+      .default(sql`'{}'::jsonb`),
     confidence: numeric('confidence', { precision: 5, scale: 4 }),
     dueDate: timestamp('due_date', { withTimezone: true, mode: 'date' }),
     assignedTo: uuid('assigned_to').references(() => users.id, { onDelete: 'set null' }),
@@ -403,7 +397,9 @@ export const whatsappMessages = pgTable(
     messageType: text('message_type').notNull().default('text'),
     templateName: text('template_name'),
     body: text('body'),
-    payload: jsonb('payload').notNull().default(sql`'{}'::jsonb`),
+    payload: jsonb('payload')
+      .notNull()
+      .default(sql`'{}'::jsonb`),
     errorMessage: text('error_message'),
     sentAt: timestamp('sent_at', { withTimezone: true, mode: 'date' }),
     receivedAt: timestamp('received_at', { withTimezone: true, mode: 'date' }),

@@ -22,7 +22,8 @@ function chunk(overrides: Partial<RetrievedChunk> = {}): RetrievedChunk {
     documentId: 'doc-1',
     versionId: 'version-1',
     documentTitle: 'Rapport de visite',
-    content: 'La réserve R-12 concerne la fissure du voile au niveau 2. Elle doit être levée avant la réception.',
+    content:
+      'La réserve R-12 concerne la fissure du voile au niveau 2. Elle doit être levée avant la réception.',
     score: 0.8,
     lexicalScore: 0.7,
     semanticScore: 0.9,
@@ -64,7 +65,9 @@ describe('text normalization', () => {
 
 describe('chunkText', () => {
   it('keeps headings with the following content', () => {
-    const chunks = chunkText('# Réserves\n\nLa fissure doit être reprise.\n\n# Planning\n\nLa dalle est prévue en mars.');
+    const chunks = chunkText(
+      '# Réserves\n\nLa fissure doit être reprise.\n\n# Planning\n\nLa dalle est prévue en mars.',
+    );
     expect(chunks).toHaveLength(2);
     expect(chunks[0]?.heading).toBe('Réserves');
     expect(chunks[0]?.content).toContain('fissure');
@@ -72,7 +75,8 @@ describe('chunkText', () => {
   });
 
   it('splits long blocks and keeps an overlap', () => {
-    const sentence = 'Le contrôle du béton confirme une résistance conforme aux exigences du marché. ';
+    const sentence =
+      'Le contrôle du béton confirme une résistance conforme aux exigences du marché. ';
     const chunks = chunkText(sentence.repeat(40), { maxChars: 300, overlapChars: 60 });
     expect(chunks.length).toBeGreaterThan(2);
     for (const item of chunks) {
@@ -222,27 +226,28 @@ describe('MCP tool registry', () => {
 
 describe('OpenAiCompatibleProvider', () => {
   it('parses tool calls and usage', async () => {
-    const fetchMock = vi.fn(async () =>
-      new Response(
-        JSON.stringify({
-          model: 'test-model',
-          choices: [
-            {
-              message: {
-                content: 'Checking the data',
-                tool_calls: [
-                  {
-                    id: 'call-1',
-                    function: { name: 'list_snags', arguments: '{"status":"open"}' },
-                  },
-                ],
+    const fetchMock = vi.fn(
+      async () =>
+        new Response(
+          JSON.stringify({
+            model: 'test-model',
+            choices: [
+              {
+                message: {
+                  content: 'Checking the data',
+                  tool_calls: [
+                    {
+                      id: 'call-1',
+                      function: { name: 'list_snags', arguments: '{"status":"open"}' },
+                    },
+                  ],
+                },
               },
-            },
-          ],
-          usage: { prompt_tokens: 10, completion_tokens: 5 },
-        }),
-        { status: 200, headers: { 'content-type': 'application/json' } },
-      ),
+            ],
+            usage: { prompt_tokens: 10, completion_tokens: 5 },
+          }),
+          { status: 200, headers: { 'content-type': 'application/json' } },
+        ),
     );
     vi.stubGlobal('fetch', fetchMock);
 
@@ -270,8 +275,9 @@ describe('OpenAiCompatibleProvider', () => {
   it('marks rate limits as retryable', async () => {
     vi.stubGlobal(
       'fetch',
-      vi.fn(async () =>
-        new Response(JSON.stringify({ error: { message: 'slow down' } }), { status: 429 }),
+      vi.fn(
+        async () =>
+          new Response(JSON.stringify({ error: { message: 'slow down' } }), { status: 429 }),
       ),
     );
     const provider = new OpenAiCompatibleProvider({

@@ -18,19 +18,19 @@
 المسار: `GET /api/v1/tenants/:tenantId/projects/:projectId/dashboard/quality`.
 الصلاحية: `quality_check:read`.
 
-| #   | المؤشر (المفتاح)        | المعادلة / التعريف                                                        | الجدول والشرط                                                           |
-| --- | ----------------------- | ------------------------------------------------------------------------- | ----------------------------------------------------------------------- |
-| 41  | `checksTotal`           | عدد الضوابط الكلي                                                         | `quality_checks` كل السجلات غير المحذوفة                                |
-| 41أ | `checksCompleted`       | الضوابط المنجزة                                                           | `quality_checks.status = 'completed'`                                   |
-| 42  | `checksPending`         | الضوابط في الانتظار                                                       | `quality_checks.status = 'planned'`                                     |
-| 43  | `nonConformitiesOpen`   | حالات عدم المطابقة المفتوحة                                               | `quality_checks.result = 'fail' AND closed_at IS NULL`                  |
-| 44  | `nonConformitiesClosed` | حالات عدم المطابقة المغلقة                                                | `quality_checks.result = 'fail' AND closed_at IS NOT NULL`              |
+| #   | المؤشر (المفتاح)        | المعادلة / التعريف                                                        | الجدول والشرط                                                                                              |
+| --- | ----------------------- | ------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------- |
+| 41  | `checksTotal`           | عدد الضوابط الكلي                                                         | `quality_checks` كل السجلات غير المحذوفة                                                                   |
+| 41أ | `checksCompleted`       | الضوابط المنجزة                                                           | `quality_checks.status = 'completed'`                                                                      |
+| 42  | `checksPending`         | الضوابط في الانتظار                                                       | `quality_checks.status = 'planned'`                                                                        |
+| 43  | `nonConformitiesOpen`   | حالات عدم المطابقة المفتوحة                                               | `quality_checks.result = 'fail' AND closed_at IS NULL`                                                     |
+| 44  | `nonConformitiesClosed` | حالات عدم المطابقة المغلقة                                                | `quality_checks.result = 'fail' AND closed_at IS NOT NULL`                                                 |
 | 45  | `snagsByCompany`        | التحفظات حسب الشركة المسؤولة (المقاول/المتدخل)                            | `snags` مجمعة بـ`stakeholder_id` مع `INNER JOIN stakeholders`؛ التحفظات بلا شركة مسؤولة لا تظهر في التجميع |
-| 46  | `snagsByLot`            | عدد التحفظات لكل `lot`                                                    | `snags` مجمعة بـ`lot_id` مع `LEFT JOIN lots` (يشمل الـlots بصفر تحفظات) |
-| 47  | `snagsByBuilding`       | عدد التحفظات لكل مبنى                                                     | `snags` مجمعة بـ`building_id` مع `LEFT JOIN buildings`                  |
-| 48  | `snagsOverdue`          | التحفظات المتأخرة                                                         | `snags.due_date < now() AND status NOT IN ('closed', 'verified')`       |
-| 49  | `snagClosureRate`       | نسبة رفع التحفظات = `rate(snagsClosed, snagsTotal)`                       | البسط `status = 'closed'`، المقام كل التحفظات غير المحذوفة              |
-| 50  | `qualityIndex`          | مؤشر الجودة المركب = `round(0.5 × snagClosureRate + 0.5 × checkPassRate)` | المدى 0–100؛ `checkPassRate = rate(checksPassed, checksCompleted)`      |
+| 46  | `snagsByLot`            | عدد التحفظات لكل `lot`                                                    | `snags` مجمعة بـ`lot_id` مع `LEFT JOIN lots` (يشمل الـlots بصفر تحفظات)                                    |
+| 47  | `snagsByBuilding`       | عدد التحفظات لكل مبنى                                                     | `snags` مجمعة بـ`building_id` مع `LEFT JOIN buildings`                                                     |
+| 48  | `snagsOverdue`          | التحفظات المتأخرة                                                         | `snags.due_date < now() AND status NOT IN ('closed', 'verified')`                                          |
+| 49  | `snagClosureRate`       | نسبة رفع التحفظات = `rate(snagsClosed, snagsTotal)`                       | البسط `status = 'closed'`، المقام كل التحفظات غير المحذوفة                                                 |
+| 50  | `qualityIndex`          | مؤشر الجودة المركب = `round(0.5 × snagClosureRate + 0.5 × checkPassRate)` | المدى 0–100؛ `checkPassRate = rate(checksPassed, checksCompleted)`                                         |
 
 مؤشرات مساندة من نفس الاستعلام:
 
@@ -264,18 +264,18 @@
 المسار: `GET /api/v1/tenants/:tenantId/projects/:projectId/dashboard/architecture`.
 الصلاحية: `document:read`.
 
-| #   | المؤشر (المفتاح)      | المعادلة / التعريف                                     | الجدول والشرط                                                                                                     |
-| --- | --------------------- | ------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------- |
-| 11  | `projectsInDesign`    | مشاريع في طور التصميم                                  | `projects.status = 'design'` داخل الشركة (مشروع اللوحة يجب أن يكون قابلاً للوصول)                                  |
-| 12  | `plansInProduction`   | مخططات قيد الإنتاج                                     | `documents.type = 'plan' AND status = 'draft'`                                                                     |
-| 13  | `plansSubmittedForReview` | مخططات مسلّمة للمراقبة                             | `documents.type = 'plan' AND status = 'in_review'`                                                                 |
-| 14  | `plansApproved`       | مخططات معتمدة                                          | `documents.type = 'plan' AND status = 'approved'`                                                                  |
-| 15  | `plansRejected`       | مخططات مرفوضة (وثائق فريدة)                            | `count(distinct document_id)` من `document_visas` حيث `decision = 'rejected'` والوثيقة `type = 'plan'`              |
-| 16  | `plansAwaitingRevision` | مخططات في انتظار التعديل                             | مخططات نسختها الحالية (`current_version_id`) تحمل تأشيرة `rejected`                                               |
-| 17  | `revisionsCount`      | عدد المراجعات (الإصدارات)                              | `document_versions` المنتمية لمخططات غير محذوفة                                                                   |
-| 18  | `designedArea`        | المساحات المنجزة تصميمًا (م²)                          | `sum(rooms.area)` للمحلات الواقعة في مبانٍ تملك مخططًا معتمدًا واحدًا على الأقل (`documents.building_id`)          |
-| 19  | `designProgress`      | تقدم الدراسات المعمارية = `rate(plansApproved, plansTotal)` | `plansTotal` = كل مخططات المشروع غير المحذوفة                                                                |
-| 20  | `coordinationAlerts`  | إنذارات التنسيق المعماري                               | `plansAwaitingRevision + مخططات in_review` لم تُحدَّث منذ أكثر من 14 يومًا                                        |
+| #   | المؤشر (المفتاح)          | المعادلة / التعريف                                          | الجدول والشرط                                                                                             |
+| --- | ------------------------- | ----------------------------------------------------------- | --------------------------------------------------------------------------------------------------------- |
+| 11  | `projectsInDesign`        | مشاريع في طور التصميم                                       | `projects.status = 'design'` داخل الشركة (مشروع اللوحة يجب أن يكون قابلاً للوصول)                         |
+| 12  | `plansInProduction`       | مخططات قيد الإنتاج                                          | `documents.type = 'plan' AND status = 'draft'`                                                            |
+| 13  | `plansSubmittedForReview` | مخططات مسلّمة للمراقبة                                      | `documents.type = 'plan' AND status = 'in_review'`                                                        |
+| 14  | `plansApproved`           | مخططات معتمدة                                               | `documents.type = 'plan' AND status = 'approved'`                                                         |
+| 15  | `plansRejected`           | مخططات مرفوضة (وثائق فريدة)                                 | `count(distinct document_id)` من `document_visas` حيث `decision = 'rejected'` والوثيقة `type = 'plan'`    |
+| 16  | `plansAwaitingRevision`   | مخططات في انتظار التعديل                                    | مخططات نسختها الحالية (`current_version_id`) تحمل تأشيرة `rejected`                                       |
+| 17  | `revisionsCount`          | عدد المراجعات (الإصدارات)                                   | `document_versions` المنتمية لمخططات غير محذوفة                                                           |
+| 18  | `designedArea`            | المساحات المنجزة تصميمًا (م²)                               | `sum(rooms.area)` للمحلات الواقعة في مبانٍ تملك مخططًا معتمدًا واحدًا على الأقل (`documents.building_id`) |
+| 19  | `designProgress`          | تقدم الدراسات المعمارية = `rate(plansApproved, plansTotal)` | `plansTotal` = كل مخططات المشروع غير المحذوفة                                                             |
+| 20  | `coordinationAlerts`      | إنذارات التنسيق المعماري                                    | `plansAwaitingRevision + مخططات in_review` لم تُحدَّث منذ أكثر من 14 يومًا                                |
 
 ملاحظات دقة:
 
@@ -287,10 +287,10 @@
 
 ## المجموعات الأخرى (G09)
 
-| المجموعة | المرحلة | الحالة                                                                                 |
-| -------- | ------- | -------------------------------------------------------------------------------------- |
-| G02      | P2      | منفذة بالكامل في `getArchitectureDashboard` (المؤشرات 11–20) وواجهة تبويب الوثائق       |
-| G09      | P5      | يعتمد على مخرجات AI والتوصيات                                                          |
+| المجموعة | المرحلة | الحالة                                                                            |
+| -------- | ------- | --------------------------------------------------------------------------------- |
+| G02      | P2      | منفذة بالكامل في `getArchitectureDashboard` (المؤشرات 11–20) وواجهة تبويب الوثائق |
+| G09      | P5      | يعتمد على مخرجات AI والتوصيات                                                     |
 
 ## قواعد التحديث
 

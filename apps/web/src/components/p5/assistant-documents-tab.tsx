@@ -77,9 +77,7 @@ export function AssistantDocumentsTab({
     }
     const current = detail.data?.document.currentVersionId;
     setVersionId(
-      current && versions.some((version) => version.id === current)
-        ? current
-        : versions[0]!.id,
+      current && versions.some((version) => version.id === current) ? current : versions[0]!.id,
     );
   }, [documentId, detail.data, versions, versionId]);
 
@@ -261,7 +259,10 @@ export function AssistantDocumentsTab({
                     <TableRow key={job.id}>
                       <TableCell className="max-w-64">
                         <span className="flex items-center gap-1.5">
-                          <FileSearch className="size-4 shrink-0 text-muted-foreground" aria-hidden />
+                          <FileSearch
+                            className="size-4 shrink-0 text-muted-foreground"
+                            aria-hidden
+                          />
                           <span className="truncate">
                             {job.documentTitle ?? job.documentId.slice(0, 8)}
                           </span>

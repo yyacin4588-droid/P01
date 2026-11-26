@@ -29,11 +29,7 @@ import {
 } from '@p01/ui';
 import { useErrorMessage } from '@/lib/errors';
 import { useCreateMaintenance, useUpdateMaintenance } from '@/lib/mutations';
-import {
-  useDocuments,
-  useEquipmentDirectory,
-  useProjectMembers,
-} from '@/lib/queries';
+import { useDocuments, useEquipmentDirectory, useProjectMembers } from '@/lib/queries';
 import type { MaintenanceRecord, ProjectStructure } from '@/lib/types';
 import {
   dateInputValue,
@@ -155,7 +151,10 @@ export function MaintenanceFormDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-h-[90vh] max-w-3xl overflow-y-auto" closeLabel={common('close')}>
+      <DialogContent
+        className="max-h-[90vh] max-w-3xl overflow-y-auto"
+        closeLabel={common('close')}
+      >
         <DialogHeader>
           <DialogTitle>
             {isEdit ? t('maintenance.editTitle') : t('maintenance.createTitle')}
@@ -287,12 +286,7 @@ export function MaintenanceFormDialog({
             </Field>
             <Field>
               <Label htmlFor="maintenance-currency">{t('fields.currency')}</Label>
-              <Input
-                id="maintenance-currency"
-                dir="ltr"
-                maxLength={3}
-                {...register('currency')}
-              />
+              <Input id="maintenance-currency" dir="ltr" maxLength={3} {...register('currency')} />
             </Field>
             <Field>
               <Label>{t('fields.reportDocument')}</Label>

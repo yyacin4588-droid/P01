@@ -85,7 +85,7 @@ import { WarrantiesController } from './operations/warranties.controller.js';
     SyncController,
     SnagsController,
     QualityChecksController,
-  LabTestsController,
+    LabTestsController,
     PhotosController,
     MeetingsController,
     DecisionsController,

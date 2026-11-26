@@ -66,9 +66,7 @@ function input(overrides: Partial<VisitReportInput> = {}): VisitReportInput {
         status: 'Raised',
       },
     ],
-    photos: [
-      { caption: 'Façade <est>', dataUri: 'data:image/jpeg;base64,AAAA' },
-    ],
+    photos: [{ caption: 'Façade <est>', dataUri: 'data:image/jpeg;base64,AAAA' }],
     ...overrides,
   };
 }

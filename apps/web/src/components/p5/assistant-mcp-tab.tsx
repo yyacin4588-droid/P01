@@ -2,15 +2,7 @@
 
 import { Braces, CheckCircle2, Plug, RefreshCw, ShieldCheck, Wrench } from 'lucide-react';
 import { useTranslations } from 'next-intl';
-import {
-  Badge,
-  Button,
-  Card,
-  CardContent,
-  EmptyState,
-  ErrorState,
-  Skeleton,
-} from '@p01/ui';
+import { Badge, Button, Card, CardContent, EmptyState, ErrorState, Skeleton } from '@p01/ui';
 import { useErrorMessage } from '@/lib/errors';
 import { useAiMcpTools } from '@/lib/queries';
 
@@ -152,9 +144,7 @@ export function AssistantMcpTab({
                     </div>
                     <p className="mt-1.5 text-sm text-muted-foreground">{tool.description}</p>
                     <div className="mt-2 flex flex-wrap items-center gap-1">
-                      <span className="text-xs text-muted-foreground">
-                        {t('mcp.parameters')}:
-                      </span>
+                      <span className="text-xs text-muted-foreground">{t('mcp.parameters')}:</span>
                       {properties.length === 0 ? (
                         <span className="text-xs text-muted-foreground">
                           {t('mcp.noParameters')}

@@ -5,10 +5,7 @@ import { HttpSyncTransport, type SyncTransport } from '@p01/offline';
  * lazily on every request so a refreshed session is picked up without
  * recreating the client.
  */
-export function createSyncTransport(
-  baseUrl: string,
-  getToken: () => string | null,
-): SyncTransport {
+export function createSyncTransport(baseUrl: string, getToken: () => string | null): SyncTransport {
   return new HttpSyncTransport({
     baseUrl,
     getToken: () => {

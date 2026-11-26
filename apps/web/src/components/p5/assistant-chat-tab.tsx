@@ -225,7 +225,9 @@ export function AssistantChatTab({
                   >
                     <span
                       className={`mt-0.5 flex size-7 shrink-0 items-center justify-center rounded-full ${
-                        isUser ? 'bg-secondary text-secondary-foreground' : 'bg-primary/10 text-primary'
+                        isUser
+                          ? 'bg-secondary text-secondary-foreground'
+                          : 'bg-primary/10 text-primary'
                       }`}
                     >
                       {isUser ? (
@@ -256,11 +258,7 @@ export function AssistantChatTab({
                         <div className="space-y-1.5">
                           <p className="text-xs font-medium">{t('chat.citations')}</p>
                           {message.citations.map((citation, index) => (
-                            <CitationCard
-                              key={citation.id}
-                              citation={citation}
-                              index={index}
-                            />
+                            <CitationCard key={citation.id} citation={citation} index={index} />
                           ))}
                         </div>
                       ) : null}

@@ -212,7 +212,7 @@ beforeAll(async () => {
       [
         'Rapport de controle du beton',
         'Le dosage du beton pour la dalle du niveau 2 est de 350 kg par metre cube.',
-        "La resistance attendue est C25/30 et le controle a ete realise le 10 novembre 2026.",
+        'La resistance attendue est C25/30 et le controle a ete realise le 10 novembre 2026.',
         'Les resultats des eprouvettes sont conformes aux exigences du marche.',
       ].join('\n'),
       'utf8',
@@ -270,9 +270,7 @@ describe('P5 AI assistant and WhatsApp integration', () => {
     }>;
     expect(citations.length).toBeGreaterThan(0);
     expect(citations.some((citation) => citation.sourceType === 'document')).toBe(true);
-    expect(citations.some((citation) => citation.label === 'Rapport de controle beton')).toBe(
-      true,
-    );
+    expect(citations.some((citation) => citation.label === 'Rapport de controle beton')).toBe(true);
 
     const detail = await alpha.agent
       .get(
@@ -490,9 +488,7 @@ describe('P5 AI assistant and WhatsApp integration', () => {
     outboundMessageId = sent.body.message.id as string;
     outboundWaMessageId = sent.body.message.waMessageId as string;
     expect(graphRequests).toHaveLength(1);
-    expect(graphRequests[0]?.url).toBe(
-      `/v23.0/${WHATSAPP_PHONE_NUMBER_ID}/messages`,
-    );
+    expect(graphRequests[0]?.url).toBe(`/v23.0/${WHATSAPP_PHONE_NUMBER_ID}/messages`);
     const payload = graphRequests[0]?.body as {
       messaging_product?: string;
       type?: string;
@@ -609,8 +605,9 @@ describe('P5 AI assistant and WhatsApp integration', () => {
       userId: string | null;
       status: string;
     }>;
-    expect(inboundMessages.filter((message) => message.waMessageId === `wamid.inbound.${runId}`))
-      .toHaveLength(1);
+    expect(
+      inboundMessages.filter((message) => message.waMessageId === `wamid.inbound.${runId}`),
+    ).toHaveLength(1);
     expect(
       inboundMessages.find((message) => message.waMessageId === `wamid.inbound.${runId}`)?.userId,
     ).toBeNull();

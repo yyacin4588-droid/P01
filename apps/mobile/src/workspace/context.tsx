@@ -9,16 +9,8 @@ import {
   type ReactNode,
 } from 'react';
 import type { Membership, Project } from '../api/types';
-import {
-  EMPTY_FIELD_CONTEXT,
-  type FieldContextSnapshot,
-} from '../preferences/storage';
-import {
-  EMPTY_WORKSPACE,
-  loadWorkspace,
-  saveWorkspace,
-  type StoredWorkspace,
-} from './storage';
+import { EMPTY_FIELD_CONTEXT, type FieldContextSnapshot } from '../preferences/storage';
+import { EMPTY_WORKSPACE, loadWorkspace, saveWorkspace, type StoredWorkspace } from './storage';
 
 export interface WorkspaceContextValue {
   readonly ready: boolean;

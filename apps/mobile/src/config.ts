@@ -12,10 +12,8 @@ const extra = (Constants.expoConfig?.extra ?? {}) as ExpoExtra;
  * example `http://192.168.1.20:4000`; the defaults target the Android emulator
  * and the iOS simulator respectively.
  */
-export const API_URL =
-  process.env.EXPO_PUBLIC_API_URL ?? extra.apiUrl ?? 'http://localhost:4000';
+export const API_URL = process.env.EXPO_PUBLIC_API_URL ?? extra.apiUrl ?? 'http://localhost:4000';
 
-export const WEB_URL =
-  process.env.EXPO_PUBLIC_WEB_URL ?? extra.webUrl ?? 'http://localhost:3000';
+export const WEB_URL = process.env.EXPO_PUBLIC_WEB_URL ?? extra.webUrl ?? 'http://localhost:3000';
 
 export const REQUEST_TIMEOUT_MS = 20_000;

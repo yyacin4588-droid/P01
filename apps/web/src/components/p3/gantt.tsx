@@ -12,10 +12,7 @@ import {
 import * as echarts from 'echarts/core';
 import type { ComposeOption, EChartsType } from 'echarts/core';
 import { CanvasRenderer } from 'echarts/renderers';
-import type {
-  CustomSeriesRenderItem,
-  TooltipComponentFormatterCallbackParams,
-} from 'echarts';
+import type { CustomSeriesRenderItem, TooltipComponentFormatterCallbackParams } from 'echarts';
 import { useLocale, useTranslations } from 'next-intl';
 import { useEffect, useMemo, useRef } from 'react';
 import { formatDate } from '@/lib/format';
@@ -125,8 +122,7 @@ function buildModel(activities: readonly GanttActivity[]): GanttModel | null {
   const rangeEnd = monthTicks ? addMonths(startOfMonth(paddedEnd), 1) : paddedEnd;
   const totalDays = Math.max(1, dayDiff(rangeStart, rangeEnd));
   const today = startOfDay(new Date());
-  const todayMs =
-    today >= rangeStart && today <= rangeEnd ? today.getTime() : null;
+  const todayMs = today >= rangeStart && today <= rangeEnd ? today.getTime() : null;
 
   const rows = days.map(({ activity, start, end }) => ({
     activity,
@@ -154,10 +150,7 @@ function readPalette(): Palette {
   return {
     primary: token('--primary', '#0f5f7a'),
     destructive: token('--destructive', '#c93c39'),
-    warning: token(
-      isDark ? '--warning' : '--warning-foreground',
-      isDark ? '#e6b84c' : '#4a3a12',
-    ),
+    warning: token(isDark ? '--warning' : '--warning-foreground', isDark ? '#e6b84c' : '#4a3a12'),
     border: token('--border', '#d7dde3'),
     foreground: token('--foreground', '#0f172a'),
     mutedForeground: token('--muted-foreground', '#5b6572'),
@@ -483,10 +476,7 @@ export function GanttChart({
     return <p className="text-sm text-muted-foreground">{emptyLabel}</p>;
   }
 
-  const chartHeight = Math.max(
-    220,
-    model.rows.length * 26 + (model.showSlider ? 96 : 60),
-  );
+  const chartHeight = Math.max(220, model.rows.length * 26 + (model.showSlider ? 96 : 60));
 
   return (
     <div className="space-y-3">

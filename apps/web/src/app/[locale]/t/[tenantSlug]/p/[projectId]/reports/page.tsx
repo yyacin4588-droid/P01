@@ -394,9 +394,7 @@ export default function ReportsPage() {
         <TabsList>
           <TabsTrigger value="reports">{t('tabs.reports')}</TabsTrigger>
           <TabsTrigger value="minutes">{t('tabs.minutes')}</TabsTrigger>
-          {canReadDailyReports ? (
-            <TabsTrigger value="daily">{t('tabs.daily')}</TabsTrigger>
-          ) : null}
+          {canReadDailyReports ? <TabsTrigger value="daily">{t('tabs.daily')}</TabsTrigger> : null}
         </TabsList>
         <TabsContent value="reports">
           <DocumentTypeTab

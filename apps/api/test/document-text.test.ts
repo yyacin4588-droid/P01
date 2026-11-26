@@ -3,20 +3,14 @@ import { strToU8, zipSync } from 'fflate';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
-import {
-  DocumentExtractionError,
-  extractDocumentText,
-} from '../src/ai/document-text.js';
+import { DocumentExtractionError, extractDocumentText } from '../src/ai/document-text.js';
 
 const fixture = (name: string): Buffer =>
   readFileSync(fileURLToPath(new URL(`./fixtures/${name}`, import.meta.url)));
 
-const WORD_TYPE =
-  'application/vnd.openxmlformats-officedocument.wordprocessingml.document';
-const SHEET_TYPE =
-  'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
-const SLIDE_TYPE =
-  'application/vnd.openxmlformats-officedocument.presentationml.presentation';
+const WORD_TYPE = 'application/vnd.openxmlformats-officedocument.wordprocessingml.document';
+const SHEET_TYPE = 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
+const SLIDE_TYPE = 'application/vnd.openxmlformats-officedocument.presentationml.presentation';
 
 describe('document text extraction', () => {
   it('decodes plain text and Markdown as a single page', async () => {
