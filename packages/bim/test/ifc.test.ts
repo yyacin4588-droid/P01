@@ -6,6 +6,7 @@ import type { BimBounds, ClashElement } from '../src/index.js';
 
 const fixtures = join(process.cwd(), 'test', 'fixtures');
 const minimalIfc = readFileSync(join(fixtures, 'minimal.ifc'));
+const fullBuildingIfc = readFileSync(join(fixtures, 'full-building.ifc'));
 
 const box = (
   min: readonly [number, number, number],
@@ -51,6 +52,38 @@ describe('parseIfc', () => {
     expect(bounds.max[0] - bounds.min[0]).toBeCloseTo(5, 1);
     expect(bounds.max[1] - bounds.min[1]).toBeCloseTo(3, 1);
     expect(bounds.max[2] - bounds.min[2]).toBeCloseTo(0.2, 1);
+  });
+
+  it('parses a multi-storey building with meshes, quantities and properties', async () => {
+    const model = await parseIfc(new Uint8Array(fullBuildingIfc));
+
+    expect(model.schema).toBe('IFC4');
+    expect(model.projectName).toBe('P01 Full Building');
+    expect(model.buildings.map((building) => building.name)).toEqual(['Building A']);
+    expect(model.storeys.map((storey) => storey.name)).toEqual([
+      'Ground floor',
+      'Level 1',
+      'Level 2',
+    ]);
+    expect(model.elementCount).toBe(48);
+    expect(model.bounds).not.toBeNull();
+
+    const counts = new Map<string, number>();
+    for (const element of model.elements) {
+      counts.set(element.ifcType, (counts.get(element.ifcType) ?? 0) + 1);
+      expect(element.storeyName).toBeTruthy();
+      expect(element.buildingName).toBe('Building A');
+      expect(element.bounds).not.toBeNull();
+      expect(element.quantities.Length).toBeGreaterThan(0);
+      expect(element.quantities.Volume).toBeGreaterThan(0);
+      expect(element.properties.Material).toBeTruthy();
+    }
+    expect(counts.get('IFCWALL')).toBe(18);
+    expect(counts.get('IFCCOLUMN')).toBe(12);
+    expect(counts.get('IFCSLAB')).toBe(3);
+    expect(counts.get('IFCBEAM')).toBe(3);
+    expect(counts.get('IFCDOOR')).toBe(6);
+    expect(counts.get('IFCWINDOW')).toBe(6);
   });
 
   it('rejects a buffer that is not an IFC file', async () => {

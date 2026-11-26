@@ -46,7 +46,7 @@ DATABASE_URL=postgres://app_user:<APP_DB_PASSWORD>@127.0.0.1:5432/p01_dev
 AUTH_DATABASE_URL=postgres://app_auth:<AUTH_DB_PASSWORD>@127.0.0.1:5432/p01_dev
 ```
 
-> ملاحظة بيئة التطوير الحالية: PostgreSQL المحلي **17.11**، بينما الإنتاج وCI على **18**. الفرق موثق في ADR-0005.
+> ملاحظة بيئة التطوير الحالية: PostgreSQL المحلي **18.7**، وهو نفس الإصدار المستهدف للإنتاج وCI.
 
 ### تشغيل PostgreSQL 18
 
@@ -65,7 +65,7 @@ pnpm dev
 1. يبني حزم `packages/*`.
 2. ينشئ قاعدة `p01_dev` والدورين `app_user` و`app_auth` إن لم يوجدا.
 3. يطبق الهجرات.
-4. يزامن كتالوج الصلاحيات (57 صلاحية).
+4. يزامن كتالوج الصلاحيات (59 صلاحية).
 5. ينشئ بيانات التطوير إذا `SEED_DEV_DATA=true`.
 6. يشغّل API على `http://localhost:4000`.
 
@@ -153,3 +153,15 @@ pnpm build
 pnpm --filter @p01/api openapi:export
 git diff --exit-code docs/api/openapi.json
 ```
+
+## 9. نموذج BIM كامل لاختبار العارض ثلاثي الأبعاد
+
+الملف `packages/bim/test/fixtures/full-building.ifc` هو نموذج IFC4 حقيقي للاختبار والتطوير (مبنى واحد، 3 طوابق، 48 عنصرًا بكميات QTO وخصائص مواد). يُستخدم في اختبارات `@p01/bim`، وهو مُرفوع أيضًا إلى مستأجر التطوير `alpha-construction` / المشروع `0045-0045` بحالة `ready`.
+
+لفتح العارض بعد تشغيل المجموعة المحلية:
+
+1. سجّل الدخول على `http://localhost:3000/ar/sign-in` بالحساب `admin.a@p01.test` وكلمة المرور من `DEV_SEED_PASSWORD`، ثم أدخل رمز TOTP من `~/.local/bin/p01-totp`.
+2. افتح `http://localhost:3000/ar/t/alpha-construction/p/01a219c8-0d7c-7410-9a85-06ca87242b9a/bim`، واختر تبويب «العارض ثلاثي الأبعاد».
+3. اختر النموذج «Full Building — 3 storeys»؛ يجب أن يظهر `canvas` و48 عنصرًا و3 طوابق، مع إمكانية اختيار العناصر وعرض معلوماتها.
+
+إذا أُعيدت تهيئة قاعدة البيانات، يُرفع النموذج من الواجهة: تبويب «النماذج» → «استيراد نموذج IFC» → اختر الملف `packages/bim/test/fixtures/full-building.ifc` ← انتظر حتى تصبح الحالة `ready`. تُنشأ данные الاختبار هذه داخل `p01_dev` فقط؛ لا تُحمّل في الإنتاج.
