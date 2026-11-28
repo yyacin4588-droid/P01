@@ -119,14 +119,19 @@ pnpm db:test:prepare
 
 ## 6. استكشاف الأخطاء
 
-| العرض                                                | السبب المرجح                                 | الحل                                                           |
-| ---------------------------------------------------- | -------------------------------------------- | -------------------------------------------------------------- |
-| `Missing required environment variable`              | `.env` ناقص أو غير محمّل                     | تأكد من وجود `.env` في جذر المستودع                            |
-| `password authentication failed for user "app_user"` | كلمة المرور في `DATABASE_URL` لا تطابق الدور | أعد تشغيل `pnpm db:bootstrap` بعد تصحيح `.env`                 |
-| `permission denied for table ...`                    | الاتصال بـ`app_user` خارج `withTenant`       | استخدم `withTenant` أو `withUser` دائمًا                       |
-| `0 rows` غير متوقع                                   | سياق المستأجر غير مضبوط                      | تحقق من `set_config('app.tenant_id', ..., true)` داخل المعاملة |
-| `MFA_REQUIRED`                                       | دور يتطلب MFA والحساب لم يسجل TOTP           | سجل TOTP عبر `/api/auth/two-factor/enable` ثم `/verify-totp`   |
-| فشل اختبارات API بعد تعديل `packages/db`             | `dist` قديم                                  | `pnpm build:packages` ثم أعد الاختبار                          |
+| العرض                                                          | السبب المرجح                                  | الحل                                                                                   |
+| -------------------------------------------------------------- | --------------------------------------------- | -------------------------------------------------------------------------------------- |
+| `Missing required environment variable`                        | `.env` ناقص أو غير محمّل                      | تأكد من وجود `.env` في جذر المستودع                                                    |
+| `password authentication failed for user "app_user"`           | كلمة المرور في `DATABASE_URL` لا تطابق الدور  | أعد تشغيل `pnpm db:bootstrap` بعد تصحيح `.env`                                         |
+| `permission denied for table ...`                              | الاتصال بـ`app_user` خارج `withTenant`        | استخدم `withTenant` أو `withUser` دائمًا                                               |
+| `0 rows` غير متوقع                                             | سياق المستأجر غير مضبوط                       | تحقق من `set_config('app.tenant_id', ..., true)` داخل المعاملة                         |
+| `MFA_REQUIRED`                                                 | دور يتطلب MFA والحساب لم يسجل TOTP            | سجل TOTP عبر `/api/auth/two-factor/enable` ثم `/verify-totp`                           |
+| فشل اختبارات API بعد تعديل `packages/db`                       | `dist` قديم                                   | `pnpm build:packages` ثم أعد الاختبار                                                  |
+| `Cannot find module '@vercel/turbopack/postcss'` في `next dev` | `.next/dev` قديم بعد إعادة ربط `node_modules` | احذف `apps/web/.next` وأعد تشغيل `next dev`؛ لا حاجة لتغيير التبعيات                   |
+| خمسة اختبارات PDF/DOE تعيد 503 مع `Chromium launch failed`     | متصفح Playwright غير مثبت محليًا              | `pnpm exec playwright install chromium` ثم أعد `pnpm test`                             |
+| Expo CLI يعدّل `apps/mobile/tsconfig.json` تلقائيًا            | إعداد TypeScript الجذري في CLI                | شغّل Metro مع `EXPO_NO_TYPESCRIPT_SETUP=1` وأعد الملفات المعدّلة عبر Git إذا لزم الأمر |
+| `pnpm: command not found` في هذه البيئة                        | pnpm غير موجود على PATH                       | استخدم الرابط المحلي `~/.local/bin/pnpm` (أو أضفه إلى PATH)                            |
+| `adb devices` فارغ أو شاشة القفل تظهر في لقطة الجهاز           | الجهاز غير موصول أو مقفل بنمط                 | اطلب من المستخدم توصيله وفتحه؛ لا تحاول تجاوز قفل الشاشة                               |
 
 ## 7. الهجرات
 
@@ -165,3 +170,22 @@ git diff --exit-code docs/api/openapi.json
 3. اختر النموذج «Full Building — 3 storeys»؛ يجب أن يظهر `canvas` و48 عنصرًا و3 طوابق، مع إمكانية اختيار العناصر وعرض معلوماتها.
 
 إذا أُعيدت تهيئة قاعدة البيانات، يُرفع النموذج من الواجهة: تبويب «النماذج» → «استيراد نموذج IFC» → اختر الملف `packages/bim/test/fixtures/full-building.ifc` ← انتظر حتى تصبح الحالة `ready`. تُنشأ данные الاختبار هذه داخل `p01_dev` فقط؛ لا تُحمّل في الإنتاج.
+
+## 10. التحقق على جهاز أندرويد حقيقي (USB)
+
+```bash
+adb devices                                # يجب أن يظهر الجهاز بحالة device ومفتوحًا
+adb reverse tcp:8081 tcp:8081
+adb reverse tcp:4000 tcp:4000
+cd apps/mobile
+EXPO_NO_TYPESCRIPT_SETUP=1 EXPO_NO_TELEMETRY=1 expo start --port 8081
+adb shell am start -a android.intent.action.VIEW -d exp://localhost:8081 -p host.exp.exponent
+adb exec-out screencap -p > /tmp/opencode/device-expo.png
+adb shell uiautomator dump /sdcard/window.xml && adb shell cat /sdcard/window.xml
+```
+
+الشروط والمحدودات:
+
+- لا تُجرَّب تجاوز قفل الشاشة؛ إذا ظهر `keyguard_pattern_view` في تفريغ الواجهة، اطلب من المستخدم فتح الجهاز ثم أعد المحاولة.
+- Expo Go لا يوفّر `expo-speech-recognition`؛ الإملاء الصوتي يتطلب development build. الاستيراد الكسول في `apps/mobile/src/speech.ts` يمنع انهيار التطبيق ويظهر رسالة «الإملاء غير متاح».
+- عند إعادة تشغيل Metro بعد تعديل ملفات الحزم، تحقق من سطر `Android Bundled ... modules` خلوّه من تحذيرات routes وأخطاء JS قبل الحكم على الواجهة.
