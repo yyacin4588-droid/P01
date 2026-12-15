@@ -93,6 +93,9 @@ jobs:
       - name: Typecheck
         run: pnpm typecheck
 
+      - name: Install Playwright Chromium
+        run: pnpm --filter @p01/api exec playwright install --with-deps chromium
+
       - name: Tests with coverage
         run: pnpm test:coverage
 
@@ -218,6 +221,12 @@ jobs:
             --build-arg NEXT_PUBLIC_API_URL=https://p01.example.com \
             -t "p01-${{ matrix.name }}:${{ github.sha }}" \
             .
+
+      - name: Free Docker build cache before scanning
+        run: |
+          docker builder prune -af
+          docker image prune -f
+          df -h
 
       - name: Scan image
         uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0

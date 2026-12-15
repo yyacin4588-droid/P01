@@ -99,9 +99,13 @@ describe('encryption', () => {
     const payload = encryptString('value', encryptionKey);
     const parts = payload.split('.');
     const tampered = `${parts[0]}.${parts[1]}.${parts[2]}.${Buffer.from('tampered').toString('base64url')}`;
+    const truncatedTag = `${parts[0]}.${parts[1]}.${Buffer.alloc(8).toString('base64url')}.${parts[3]}`;
+    const truncatedIv = `${parts[0]}.${Buffer.alloc(8).toString('base64url')}.${parts[2]}.${parts[3]}`;
 
     expect(() => decryptString('not-encrypted', encryptionKey)).toThrow(/unsupported format/);
     expect(() => decryptString(tampered, encryptionKey)).toThrow();
+    expect(() => decryptString(truncatedTag, encryptionKey)).toThrow(/malformed/);
+    expect(() => decryptString(truncatedIv, encryptionKey)).toThrow(/malformed/);
     expect(() => decryptString(payload, Buffer.alloc(32, 8).toString('base64'))).toThrow();
   });
 

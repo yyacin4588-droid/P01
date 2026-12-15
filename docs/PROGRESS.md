@@ -693,3 +693,12 @@ pnpm format:check ✅ 95 ملفًا نُسّقت (2026-11-26)، والبوابة
 6. ✅ **المرحلة 4**: السلسلة الكاملة `lint && typecheck && test && build` خضراء (17/17، 17/17، 15/15، 10/10؛ 936 ناجحًا + 4 متخطاة PgBouncer)؛ E2E ‏11/11 على بناء الإنتاج؛ عقد OpenAPI دون diff؛ `format:check` PASS.
 7. ✅ **استعادة جزئية حقيقية**: pg_dump/pg_restore استعاد 220/220 مستأجرًا و293/293 مشروعًا و72 جدولًا (دليل مسار، لا بديل عن pgBackRest).
 8. ⛔ **BLOCKED خارجيًا**: PgBouncer/Docker/MinIO/ClamAV/Redis فعليًا، CI على GitHub (لا remote)، pgBackRest على staging، حمل ≥100K صف، مفاتيح LLM/Meta، جهاز Android (`SM_J400F` مقفل/منقطع)، و46 قرار عميل `PENDING` في `docs/acceptance/CLIENT_DECISION_REGISTER.md`.
+
+## إصلاحات CI بعد أول دفع إلى GitHub (2026-12-15)
+
+1. ✅ **Semgrep/GCM**: `createDecipheriv` في `@p01/shared` يمرّر الآن `authTagLength: 16` صراحةً (ومثله `createCipheriv`)، وتُرفض الحمولات ذات IV/tag مقطوع الطول قبل فكّ التشفير؛ أُضيفت تأكيدات اختبار للحالتين.
+2. ✅ **P6 في CI**: أظهر سجل GitHub أنّ `PdfRenderer` كان يفشل لأنّ متصفح Playwright غير مثبّت في وظيفة الجودة (503 في الأرشيف/DOE ثم فشل متسلسل في تأكيدات التدقيق). أُضيفت خطوة `playwright install --with-deps chromium` قبل `test:coverage` في `.github/workflows/ci.yml`.
+3. ✅ **Trivy لصورة الويب**: نقاط HIGH كانت حزم Debian قديمة قابلة للترقية + حزمة `tar` الضعيفة المدمجة مع npm المرفق بـNode. صور runtime الآن تُجري `apt-get upgrade` وتزيل npm/corepack غير المستخدمَين وقت التشغيل.
+4. ✅ **Trivy لصورة API**: فشل المسح كان نفاد مساحة runner أثناء تنزيل Java DB. أُضيفت خطوة `docker builder prune -af` قبل مسح الصورة لتحرير ذاكرة البناء مع إبقاء الصورة المُبنية.
+5. ✅ **Trivy للإعدادات (infra)**: تنبيه DS-0002 (HIGH) في `infra/docker/postgres/Dockerfile` — أُضيف `USER postgres` مع إنشاء مجلدات pgBackRest (`/var/spool/pgbackrest`، `/var/log/pgbackrest`) بملكية `postgres`؛ فحص `trivy config infra --severity HIGH,CRITICAL` نظيف محليًا.
+6. ✅ **التحقق المحلي بعد الإصلاحات**: `format:check` + `lint` ‏17/17 + `typecheck` ‏17/17 + `test` ‏936 ناجحًا (+4 متخطاة PgBouncer) + `build` ‏10/10. يبقى إعادة تشغيل CI على GitHub بعد الالتزام والدفع بموافقة صريحة.

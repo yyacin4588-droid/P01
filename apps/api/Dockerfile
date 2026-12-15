@@ -43,8 +43,13 @@ RUN pnpm install --prod --frozen-lockfile --filter @p01/api...
 RUN pnpm --filter @p01/api exec playwright install --with-deps chromium \
  && apt-get update \
  && apt-get install -y --no-install-recommends fonts-noto-core fonts-noto-color-emoji fonts-liberation \
+ && apt-get upgrade -y \
  && rm -rf /var/lib/apt/lists/* /root/.cache \
  && chmod -R a+rX /ms-playwright
+RUN rm -rf /usr/local/lib/node_modules/npm /usr/local/lib/node_modules/corepack \
+    /root/.cache/node/corepack \
+ && rm -f /usr/local/bin/npm /usr/local/bin/npx /usr/local/bin/corepack \
+    /usr/local/bin/pnpm /usr/local/bin/yarn /usr/local/bin/yarnpkg
 COPY --from=build /app/apps/api/dist apps/api/dist
 COPY --from=build /app/packages/ai/dist packages/ai/dist
 COPY --from=build /app/packages/bim/dist packages/bim/dist
