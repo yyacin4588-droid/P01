@@ -201,7 +201,7 @@ test.describe('P2 GED and site operations journey', () => {
     await page.getByRole('tab', { name: 'المحاضر' }).click();
     await expect(page.getByText(documentTitle, { exact: true })).toHaveCount(0);
 
-    await page.getByRole('tab', { name: 'التقارير' }).click();
+    await page.getByRole('tab', { name: 'التقارير', exact: true }).click();
     const reportDownloadPromise = page.waitForEvent('download');
     await page.getByRole('button', { name: 'تصدير' }).click();
     await page.getByRole('menuitem', { name: 'مصنف Excel' }).click();

@@ -36,7 +36,19 @@ export function totp(secret: string, at: number = Date.now()): string {
   return (binary % 1_000_000).toString().padStart(6, '0');
 }
 
+const API_URL = (process.env.E2E_API_URL ?? 'http://localhost:4000').replace(/\/$/, '');
+
 export async function signIn(page: Page): Promise<void> {
+  // Reuse the authenticated browser state created by the Playwright setup
+  // project so repeated journeys do not all hit the sign-in rate limit.
+  const session = await page.request.get(`${API_URL}/api/v1/me`);
+  if (session.ok()) {
+    await page.goto('/ar');
+    await page.waitForURL(/\/t\/[^/]+\/projects/, { timeout: 30_000 });
+    await expect(page.getByRole('heading', { level: 1, name: 'المشاريع' })).toBeVisible();
+    return;
+  }
+
   await page.goto('/ar/sign-in');
   await page.getByLabel('البريد الإلكتروني').fill(EMAIL);
   await page.getByLabel('كلمة المرور').fill(PASSWORD);
