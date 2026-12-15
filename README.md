@@ -1,7 +1,7 @@
 # P01 — منصة إدارة مشاريع البناء والهندسة
 
 منصة SaaS متعددة الشركات لإدارة مشاريع البناء والهندسة: دراسات، تنفيذ، مراقبة تقنية، جودة، مالية، توثيق، واستغلال.
-المرحلة الحالية: **P1 — هيكل المشاريع** (PostgreSQL/RLS + مصادقة + مشاريع وهرميتها + عضويات المشروع + API؛ واجهة الويب قيد التنفيذ).
+المرحلة الحالية: **P6 مكتملة محليًا مع بوابات خارجية متبقية** (كل المراحل P0–P6 منفذة ومختبرة محليًا: PostgreSQL/RLS + مصادقة MFA + مشاريع وهرميتها + GED وجودة وتخطيط ومالية + BIM/4D + ذكاء اصطناعي ومحمول + استلام واستغلال). حكم الجاهزية الحالي: **READY WITH EXTERNAL BLOCKERS** — انظر `docs/FINAL_PRODUCTION_READINESS_REPORT.md`.
 
 > المرجع الأعلى للمشروع هو [`AGENTS.md`](./AGENTS.md). هذا الملف يشرح التشغيل فقط، ولا يعدّل أي قرار معماري.
 
@@ -70,17 +70,28 @@ curl http://localhost:4000/health
 
 ## الأوامر
 
-| الأمر                                   | الوظيفة                                           |
-| --------------------------------------- | ------------------------------------------------- |
-| `pnpm dev`                              | تهيئة قاعدة البيانات ثم تشغيل API                 |
-| `pnpm build`                            | بناء كل الحزم والتطبيقات                          |
-| `pnpm lint`                             | ESLint على كل المشروع                             |
-| `pnpm typecheck`                        | TypeScript strict + اختبارات الأنواع              |
-| `pnpm test`                             | بناء الحزم + تجهيز قاعدة الاختبار + كل الاختبارات |
-| `pnpm test:coverage`                    | نفس السابق مع حدود التغطية الإلزامية              |
-| `pnpm db:setup`                         | bootstrap + migrate + permissions + seed          |
-| `pnpm db:test:prepare`                  | إعادة إنشاء مخططات قاعدة الاختبار                 |
-| `pnpm --filter @p01/api openapi:export` | توليد `docs/api/openapi.json`                     |
+| الأمر                                   | الوظيفة                                                                             |
+| --------------------------------------- | ----------------------------------------------------------------------------------- |
+| `pnpm dev`                              | تهيئة قاعدة البيانات ثم تشغيل API                                                   |
+| `pnpm build`                            | بناء كل الحزم والتطبيقات                                                            |
+| `pnpm lint`                             | ESLint على كل المشروع                                                               |
+| `pnpm typecheck`                        | TypeScript strict + اختبارات الأنواع                                                |
+| `pnpm test`                             | بناء الحزم + تجهيز قاعدة الاختبار + كل الاختبارات (936 ناجحًا + 4 متخطاة PgBouncer) |
+| `pnpm test:coverage`                    | نفس السابق مع حدود التغطية الإلزامية (الحزم ≥80%، التطبيقات ≥60%)                   |
+| `pnpm format:check`                     | فحص تنسيق Prettier                                                                  |
+| `pnpm test:e2e`                         | Playwright شامل (11/11) — يتطلب API على 4000 وWeb على 3000 و`E2E_TOTP_SECRET`       |
+| `pnpm db:setup`                         | bootstrap + migrate + permissions + seed                                            |
+| `pnpm db:test:prepare`                  | إعادة إنشاء مخططات قاعدة الاختبار (الهجرات 0000–0014 من الصفر)                      |
+| `pnpm audit --audit-level=high`         | تدقيق الاعتماديات (حاليًا: No known vulnerabilities found)                          |
+| `pnpm --filter @p01/api openapi:export` | توليد `docs/api/openapi.json` (يُتحقق بغياب diff)                                   |
+
+## حالة التحقق (2026-12-15)
+
+- السلسلة الكاملة خضراء: `pnpm lint && pnpm typecheck && pnpm test && pnpm build` (17/17، 17/17، 15/15، 10/10 مهام Turbo).
+- التغطية 8/8 PASS دون تخفيض أي حد — التفاصيل في `docs/testing/COVERAGE_REPORT.md`.
+- E2E: ‏11/11 PASS على بناء الإنتاج (رحلات P1–P6 + وصولية + لقطات).
+- التدقيق: `pnpm audit --audit-level=high` نظيف — `docs/security/DEPENDENCY_AUDIT.md`.
+- المتبقي BLOCKED خارجيًا فقط: PgBouncer/Docker/MinIO/ClamAV فعليًا، CI على GitHub، pgBackRest واستعادة staging، اختبار حمل ≥100K صف، مفاتيح LLM/Meta، جهاز Android، و46 قرار عميل — انظر `docs/REMAINING_WORK.md`.
 
 ## العزل بين الشركات
 
@@ -92,6 +103,9 @@ curl http://localhost:4000/health
 
 ## الوثائق
 
+- [التقرير النهائي للجاهزية](./docs/FINAL_PRODUCTION_READINESS_REPORT.md)
+- [مصفوفة جاهزية الإنتاج](./docs/PRODUCTION_READINESS_MATRIX.md)
+- [الأعمال المتبقية](./docs/REMAINING_WORK.md)
 - [سجل التقدم](./docs/PROGRESS.md)
 - [مصفوفة الأدوار](./docs/roles-matrix.md)
 - [دليل التطوير المحلي](./docs/runbooks/local-development.md)

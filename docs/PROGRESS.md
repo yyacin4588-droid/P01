@@ -680,3 +680,16 @@ pnpm format:check ✅ 95 ملفًا نُسّقت (2026-11-26)، والبوابة
 7. مراجعة العميل لتعريفات G02 والمؤشر 45 وقرارات 41–46 قبل تثبيتها نهائيًا في مصفوفة الأدوار.
 8. تحديد أولوية تحسينات P4 المتبقية (prévu/réalisé، MP4، BVH، WebXR، Potree) وإضافات P5 الإنتاجية في جلسة المصادقة نفسها؛ أُعلنت رسميًا نطاقًا تاليًا لا نواةً غير مكتملة (القراران 45 و46).
 9. استخدام `docs/client-approval-session.md` كوثيقة عمل واحدة للجلسة: تعبئة حالات القرارات الـ46، مصادقة تعريفات المؤشرات، وتسليم البيانات الناقصة قبل أي نشر.
+
+## خطة التنفيذ الرئيسية — التحقق الشامل (2026-12-15)
+
+نُفّذت خطة المراحل 0–4 و12–13 كاملة على الفرع `main` (HEAD `2c5951f` + تغييرات غير مُلتزمة بعد). الحكم: **READY WITH EXTERNAL BLOCKERS** (`docs/FINAL_PRODUCTION_READINESS_REPORT.md`).
+
+1. ✅ **المرحلة 1**: BUG-001 (CSP ‏`'wasm-unsafe-eval'`) وBUG-002 (جلسة E2E محفوظة دون إضعاف الإنتاج) وBUG-003 (تبويب دقيق) وBUG-004 (لقطات P5 ديناميكية) — كلها FIXED.
+2. ✅ **BUG-005**: اقتطاع `date_trunc('milliseconds', …)` في خاتم `dashboard-stream.ts` يمنع إعادة صفوف بين الصفحات.
+3. ✅ **BUG-006**: هجرة `0014_schedule-dependencies-delete.sql` — كان `deleteScheduleDependency` يفشل بـ42501 لغياب GRANT/سياسة DELETE.
+4. ✅ **المرحلة 2**: `overrides` في `pnpm-workspace.yaml`؛ `pnpm audit --audit-level=high` → `No known vulnerabilities found`.
+5. ✅ **المرحلة 3**: اختبارات فروع حقيقية في الحزم السبع؛ التغطية 8/8 PASS دون تغيير أي threshold (db فروع 87.44%، api ‏64.31% عند عتبة التطبيقات 60%).
+6. ✅ **المرحلة 4**: السلسلة الكاملة `lint && typecheck && test && build` خضراء (17/17، 17/17، 15/15، 10/10؛ 936 ناجحًا + 4 متخطاة PgBouncer)؛ E2E ‏11/11 على بناء الإنتاج؛ عقد OpenAPI دون diff؛ `format:check` PASS.
+7. ✅ **استعادة جزئية حقيقية**: pg_dump/pg_restore استعاد 220/220 مستأجرًا و293/293 مشروعًا و72 جدولًا (دليل مسار، لا بديل عن pgBackRest).
+8. ⛔ **BLOCKED خارجيًا**: PgBouncer/Docker/MinIO/ClamAV/Redis فعليًا، CI على GitHub (لا remote)، pgBackRest على staging، حمل ≥100K صف، مفاتيح LLM/Meta، جهاز Android (`SM_J400F` مقفل/منقطع)، و46 قرار عميل `PENDING` في `docs/acceptance/CLIENT_DECISION_REGISTER.md`.
