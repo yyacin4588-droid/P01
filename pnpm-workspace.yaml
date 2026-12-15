@@ -53,3 +53,17 @@ allowBuilds:
   '@swc/core': true
   '@parcel/watcher': true
   esbuild: true
+
+overrides:
+  cross-spawn: 7.1.2
+  unzipper: 0.12.5
+  'ws@>=8.0.0 <8.23.0': 8.23.2
+  'ws@>=7.0.0 <7.5.14': 7.5.15
+  'minimatch@>=7.0.0 <=11.0.7': 11.0.13
+  'esbuild@>=0.18.0 <=0.24.2': 0.28.2
+  'esbuild@>=0.27.3 <0.28.1': 0.28.2
+  'uuid@<11.1.1': 11.1.1
+  'glob@>=13.0.5 <=14.0.5': 14.0.9
+  'archiver-utils>glob': 14.0.9
+  'terser@<5.51.3': 5.51.4
+  'node-forge@<=1.4.3': 1.4.5
