@@ -201,6 +201,10 @@ services:
     environment:
       NODE_ENV: production
       PORT: '3000'
+      # Informational only: NEXT_PUBLIC_API_URL is inlined into the bundles at
+      # image build time (see the build arg above); changing this runtime
+      # value has no effect on an already-built image. Rebuild/repull to
+      # change the public origin.
       NEXT_PUBLIC_API_URL: ${P01_PUBLIC_URL}
     healthcheck:
       test:

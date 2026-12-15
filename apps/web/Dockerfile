@@ -1,7 +1,7 @@
 # syntax=docker/dockerfile:1
 # Production image for the Next.js web application. Build from the repository root:
 #   docker build -f apps/web/Dockerfile \
-#     --build-arg NEXT_PUBLIC_API_URL=https://p01.example.com -t p01-web .
+#     --build-arg NEXT_PUBLIC_API_URL=https://<public-origin> -t p01-web .
 FROM node:24-bookworm-slim AS base
 ENV PNPM_HOME=/pnpm
 ENV PATH=$PNPM_HOME:$PATH
@@ -11,6 +11,13 @@ WORKDIR /app
 FROM base AS build
 ARG NEXT_PUBLIC_API_URL
 ENV NEXT_PUBLIC_API_URL=$NEXT_PUBLIC_API_URL
+# NEXT_PUBLIC_* values are inlined into the client and server bundles at build
+# time; an empty build-arg would silently bake a broken relative/localhost
+# fallback, so fail the build instead.
+RUN if [ -z "$NEXT_PUBLIC_API_URL" ]; then \
+      echo "ERROR: --build-arg NEXT_PUBLIC_API_URL is required (for example https://<public-origin>)" >&2; \
+      exit 1; \
+    fi
 ENV NEXT_TELEMETRY_DISABLED=1
 COPY package.json pnpm-lock.yaml pnpm-workspace.yaml turbo.json tsconfig.base.json ./
 COPY apps/api/package.json apps/api/package.json
