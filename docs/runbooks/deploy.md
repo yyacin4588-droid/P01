@@ -41,7 +41,7 @@ docker login ghcr.io -u <user> --password-stdin
 docker compose -f infra/docker/docker-compose.prod.yml pull
 ```
 
-> صور CI تُبنى بعنوان placeholder لأغراض الفحص فقط. للإنتاج الفعلي استخدم البناء المحلي أو مرّر `P01_PUBLIC_URL` الصحيح في CI.
+> صور CI تُبنى بعنوان placeholder ما لم يُضبط متغير المستودع `P01_PUBLIC_URL` ‏(GitHub → Settings → Secrets and variables → Actions → Variables) قبل الدفع؛ عند ضبطه تُبنى صورة web بعنوان API الحقيقي لأنّ `NEXT_PUBLIC_API_URL` يُدمج وقت البناء. صورة PostgreSQL المخصصة (pgBackRest) لا تُنشر إلى GHCR وتُبنى من المصدر على الخادم دائمًا، وتُسحب فقط صورتا api وweb عبر `pull`.
 
 ---
 

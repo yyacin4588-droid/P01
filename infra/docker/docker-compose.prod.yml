@@ -111,6 +111,7 @@ services:
     logging: *default-logging
 
   api:
+    image: ghcr.io/yyacin4588-droid/p01-api:${P01_IMAGE_TAG:-latest}
     build:
       context: ../..
       dockerfile: apps/api/Dockerfile
@@ -187,6 +188,7 @@ services:
     logging: *default-logging
 
   web:
+    image: ghcr.io/yyacin4588-droid/p01-web:${P01_IMAGE_TAG:-latest}
     build:
       context: ../..
       dockerfile: apps/web/Dockerfile

@@ -222,7 +222,7 @@ jobs:
           docker build \
             -f "${{ matrix.dockerfile }}" \
             --label "org.opencontainers.image.source=https://github.com/${{ github.repository }}" \
-            --build-arg NEXT_PUBLIC_API_URL=https://p01.example.com \
+            --build-arg NEXT_PUBLIC_API_URL=${{ vars.P01_PUBLIC_URL || 'https://p01.example.com' }} \
             -t "p01-${{ matrix.name }}:${{ github.sha }}" \
             .
 
