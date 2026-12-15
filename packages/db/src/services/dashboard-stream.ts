@@ -104,10 +104,14 @@ export function resolveDashboardSections(
   return PROJECT_SECTIONS.filter((section) => sections.has(section));
 }
 
+// Clients carry cursors as JavaScript Dates (millisecond precision) while
+// timestamptz stores microseconds, so comparisons must truncate to
+// milliseconds or the boundary row is returned again on the next page.
 function cursorCondition(cursor: DashboardChangeCursor) {
+  const createdAtMs = sql`date_trunc('milliseconds', ${auditLog.createdAt})`;
   return or(
-    gt(auditLog.createdAt, cursor.createdAt),
-    and(eq(auditLog.createdAt, cursor.createdAt), gt(auditLog.id, cursor.id)),
+    gt(createdAtMs, cursor.createdAt),
+    and(eq(createdAtMs, cursor.createdAt), gt(auditLog.id, cursor.id)),
   );
 }
 
@@ -171,7 +175,7 @@ export async function listDashboardChanges(
       })
       .from(auditLog)
       .where(and(...conditions))
-      .orderBy(asc(auditLog.createdAt), asc(auditLog.id))
+      .orderBy(asc(sql`date_trunc('milliseconds', ${auditLog.createdAt})`), asc(auditLog.id))
       .limit(limit);
 
     return rows;
