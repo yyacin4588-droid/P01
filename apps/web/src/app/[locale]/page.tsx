@@ -1,60 +1,101 @@
-'use client';
+import type { Metadata } from 'next';
+import { cookies } from 'next/headers';
+import { notFound } from 'next/navigation';
+import { hasLocale } from 'next-intl';
+import { getTranslations, setRequestLocale } from 'next-intl/server';
+import { AuthenticatedRedirect } from '@/components/landing/authenticated-redirect';
+import { LandingCapabilities } from '@/components/landing/landing-capabilities';
+import { LandingCta } from '@/components/landing/landing-cta';
+import { LandingFooter } from '@/components/landing/landing-footer';
+import { LandingHeader } from '@/components/landing/landing-header';
+import { LandingHero } from '@/components/landing/landing-hero';
+import { LandingLifecycle } from '@/components/landing/landing-lifecycle';
+import { LandingSecurity } from '@/components/landing/landing-security';
+import { LandingShowcase } from '@/components/landing/landing-showcase';
+import { routing } from '@/i18n/routing';
+import { SESSION_COOKIE_PREFIX, SITE_URL } from '@/lib/config';
 
-import { useTranslations } from 'next-intl';
-import { useEffect } from 'react';
-import { ErrorState, Skeleton } from '@p01/ui';
-import { useRouter } from '@/i18n/navigation';
-import { isAuthError } from '@/lib/api';
-import { useMe } from '@/lib/queries';
+function isSessionCookie(name: string): boolean {
+  return (
+    name === SESSION_COOKIE_PREFIX ||
+    name.startsWith(`${SESSION_COOKIE_PREFIX}.`) ||
+    name === `__Secure-${SESSION_COOKIE_PREFIX}` ||
+    name.startsWith(`__Secure-${SESSION_COOKIE_PREFIX}.`)
+  );
+}
 
-export default function HomePage() {
-  const t = useTranslations('common');
-  const me = useMe();
-  const router = useRouter();
+export async function generateMetadata({
+  params,
+}: {
+  readonly params: Promise<{ locale: string }>;
+}): Promise<Metadata> {
+  const { locale } = await params;
+  if (!hasLocale(routing.locales, locale)) {
+    return {};
+  }
+  const t = await getTranslations({ locale, namespace: 'landing.meta' });
+  const title = t('title');
+  const description = t('description');
+  const canonical = `/${locale}`;
+  return {
+    metadataBase: new URL(SITE_URL),
+    title,
+    description,
+    alternates: {
+      canonical,
+      languages: {
+        ar: '/ar',
+        fr: '/fr',
+        en: '/en',
+        'x-default': '/ar',
+      },
+    },
+    openGraph: {
+      type: 'website',
+      siteName: 'P01 Platform',
+      title,
+      description,
+      url: canonical,
+    },
+    twitter: {
+      card: 'summary_large_image',
+      title,
+      description,
+    },
+    robots: { index: true, follow: true },
+  };
+}
 
-  useEffect(() => {
-    if (me.isPending) {
-      return;
-    }
-    if (me.isError) {
-      if (isAuthError(me.error)) {
-        router.replace('/sign-in');
-      }
-      return;
-    }
-    const first = me.data.memberships[0];
-    if (!first) {
-      router.replace('/onboarding');
-      return;
-    }
-    router.replace(`/t/${first.tenantSlug}/projects`);
-  }, [me.data, me.error, me.isError, me.isPending, router]);
+export default async function LandingPage({
+  params,
+}: {
+  readonly params: Promise<{ locale: string }>;
+}) {
+  const { locale } = await params;
+  if (!hasLocale(routing.locales, locale)) {
+    notFound();
+  }
+  setRequestLocale(locale);
 
-  if (me.isError && !isAuthError(me.error)) {
-    return (
-      <main className="mx-auto flex min-h-dvh max-w-lg items-center justify-center p-6">
-        <ErrorState
-          title={t('errorTitle')}
-          description={t('errorBody')}
-          retryLabel={t('retry')}
-          onRetry={() => {
-            void me.refetch();
-          }}
-        />
-      </main>
-    );
+  const hasSession = (await cookies()).getAll().some((cookie) => isSessionCookie(cookie.name));
+  if (hasSession) {
+    return <AuthenticatedRedirect />;
   }
 
   return (
-    <main className="mx-auto flex min-h-dvh w-full max-w-5xl flex-col gap-6 p-8">
-      <Skeleton className="h-10 w-64" />
-      <Skeleton className="h-4 w-full max-w-md" />
-      <div className="grid gap-4 sm:grid-cols-3">
-        <Skeleton className="h-32" />
-        <Skeleton className="h-32" />
-        <Skeleton className="h-32" />
-      </div>
-      <span className="sr-only">{t('loading')}</span>
-    </main>
+    <div className="min-h-dvh bg-canvas">
+      <LandingHeader />
+      <main id="main-content">
+        <LandingHero />
+        <LandingCapabilities />
+        <LandingLifecycle />
+        <LandingShowcase />
+        <LandingSecurity />
+        <LandingCta />
+      </main>
+      <LandingFooter />
+    </div>
   );
 }
+
+export const dynamic = 'force-dynamic';

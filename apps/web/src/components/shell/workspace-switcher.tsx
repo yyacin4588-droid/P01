@@ -26,11 +26,12 @@ export function WorkspaceSwitcher() {
         <Button
           variant="ghost"
           size="sm"
-          className="max-w-44 gap-1.5"
+          className="max-w-44 gap-1.5 xl:max-w-56"
+          title={tenant.name}
           aria-label={`${t('switchTenant')}: ${tenant.name}`}
         >
           <Building2 aria-hidden="true" className="text-muted-foreground" />
-          <span className="truncate">{tenant.name}</span>
+          <span className="hidden max-w-36 truncate xl:inline 2xl:max-w-44">{tenant.name}</span>
           <ChevronsUpDown aria-hidden="true" className="text-muted-foreground" />
         </Button>
       </DropdownMenuTrigger>

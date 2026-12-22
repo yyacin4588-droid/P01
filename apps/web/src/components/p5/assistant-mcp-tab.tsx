@@ -142,7 +142,9 @@ export function AssistantMcpTab({
                         <Badge variant="warning">{t('mcp.write')}</Badge>
                       )}
                     </div>
-                    <p className="mt-1.5 text-sm text-muted-foreground">{tool.description}</p>
+                    <p dir="auto" className="mt-1.5 text-start text-sm text-muted-foreground">
+                      {tool.description}
+                    </p>
                     <div className="mt-2 flex flex-wrap items-center gap-1">
                       <span className="text-xs text-muted-foreground">{t('mcp.parameters')}:</span>
                       {properties.length === 0 ? (

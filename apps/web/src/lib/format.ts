@@ -1,9 +1,31 @@
+const BIDI_CONTROL_PATTERN = /[\u061C\u200E\u200F\u202A-\u202E\u2066-\u2069]/g;
+const LRI = '\u2066';
+const PDI = '\u2069';
+
 function toDate(value: string | Date | null | undefined): Date | null {
   if (!value) {
     return null;
   }
   const date = value instanceof Date ? value : new Date(value);
   return Number.isNaN(date.getTime()) ? null : date;
+}
+
+/**
+ * Removes invisible bidi control characters that `Intl` inserts in some
+ * locales (notably `ar-MA`) so formatted values remain stable, copyable and
+ * searchable while surrounding layout controls direction.
+ */
+export function stripBidiControls(value: string): string {
+  return value.replace(BIDI_CONTROL_PATTERN, '');
+}
+
+/**
+ * Strips embedded bidi controls and isolates a mixed-direction value as a
+ * left-to-right run so dates, amounts and quantities stay readable inside RTL
+ * prose.
+ */
+export function isolateLtr(value: string): string {
+  return `${LRI}${stripBidiControls(value)}${PDI}`;
 }
 
 export function formatDate(
@@ -15,10 +37,12 @@ export function formatDate(
   if (!date) {
     return fallback;
   }
-  return new Intl.DateTimeFormat(locale, {
-    dateStyle: 'medium',
-    calendar: 'gregory',
-  }).format(date);
+  return stripBidiControls(
+    new Intl.DateTimeFormat(locale, {
+      dateStyle: 'medium',
+      calendar: 'gregory',
+    }).format(date),
+  );
 }
 
 export function formatDateTime(
@@ -30,11 +54,13 @@ export function formatDateTime(
   if (!date) {
     return fallback;
   }
-  return new Intl.DateTimeFormat(locale, {
-    dateStyle: 'medium',
-    timeStyle: 'short',
-    calendar: 'gregory',
-  }).format(date);
+  return stripBidiControls(
+    new Intl.DateTimeFormat(locale, {
+      dateStyle: 'medium',
+      timeStyle: 'short',
+      calendar: 'gregory',
+    }).format(date),
+  );
 }
 
 export function formatNumber(
@@ -49,7 +75,7 @@ export function formatNumber(
   if (!Number.isFinite(numeric)) {
     return '—';
   }
-  return new Intl.NumberFormat(locale, options).format(numeric);
+  return stripBidiControls(new Intl.NumberFormat(locale, options).format(numeric));
 }
 
 export function formatCurrency(
@@ -64,19 +90,27 @@ export function formatCurrency(
   if (!Number.isFinite(numeric)) {
     return '—';
   }
-  return new Intl.NumberFormat(locale, {
-    style: 'currency',
-    currency,
-    maximumFractionDigits: 2,
-    minimumFractionDigits: 0,
-  }).format(numeric);
+  return stripBidiControls(
+    new Intl.NumberFormat(locale, {
+      style: 'currency',
+      currency,
+      maximumFractionDigits: 2,
+      minimumFractionDigits: 0,
+    }).format(numeric),
+  );
 }
 
 export function formatArea(value: string | number | null | undefined, locale: string): string {
   if (value === null || value === undefined || value === '') {
     return '—';
   }
-  return `${formatNumber(value, locale, { maximumFractionDigits: 2 })} m²`;
+  const numeric = typeof value === 'number' ? value : Number(value);
+  if (!Number.isFinite(numeric)) {
+    return '—';
+  }
+  return stripBidiControls(
+    `${new Intl.NumberFormat(locale, { maximumFractionDigits: 2 }).format(numeric)} m²`,
+  );
 }
 
 export function formatRelativeTime(
@@ -108,8 +142,13 @@ export function formatRelativeTime(
 }
 
 export function formatPercent(value: number, locale: string): string {
-  return new Intl.NumberFormat(locale, {
-    style: 'percent',
-    maximumFractionDigits: 0,
-  }).format(value);
+  if (!Number.isFinite(value)) {
+    return '—';
+  }
+  return stripBidiControls(
+    new Intl.NumberFormat(locale, {
+      style: 'percent',
+      maximumFractionDigits: 0,
+    }).format(value),
+  );
 }

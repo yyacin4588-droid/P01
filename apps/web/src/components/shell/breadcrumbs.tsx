@@ -29,7 +29,7 @@ export function Breadcrumbs() {
   const projectQuery = useProject(tenant.id, projectId);
   const project = projectQuery.data?.project;
 
-  const crumbs: Crumb[] = [{ label: t('home'), href: '/' }];
+  const crumbs: Crumb[] = [{ label: t('home'), href: `${base}/projects` }];
 
   if (segments[0] === 'account') {
     crumbs.push({ label: t('account') });
@@ -57,28 +57,38 @@ export function Breadcrumbs() {
   }
 
   return (
-    <nav aria-label={t('breadcrumb')} className="min-w-0">
+    <nav aria-label={t('breadcrumb')} className="min-w-0 flex-1">
       <ol className="flex items-center gap-1 text-sm">
         {crumbs.map((crumb, index) => {
           const last = index === crumbs.length - 1;
           return (
             <Fragment key={`${crumb.label}-${index}`}>
               {index > 0 ? (
-                <li aria-hidden="true" className="text-muted-foreground/60">
+                <li aria-hidden="true" className="shrink-0 text-muted-foreground/60">
                   <ChevronRight className="size-3.5 rtl:-scale-x-100" />
                 </li>
               ) : null}
-              <li className={last ? 'min-w-0' : 'hidden min-w-0 sm:block'}>
+              <li
+                className={
+                  last
+                    ? 'min-w-0'
+                    : index === 0
+                      ? 'hidden min-w-0 shrink-0 sm:block'
+                      : 'hidden min-w-0 md:block'
+                }
+              >
                 {crumb.href && !last ? (
                   <Link
                     href={crumb.href}
-                    className="block truncate text-muted-foreground transition-colors hover:text-foreground"
+                    title={crumb.label}
+                    className="block max-w-40 truncate text-muted-foreground transition-colors hover:text-foreground"
                   >
                     {crumb.label}
                   </Link>
                 ) : (
                   <span
                     aria-current={last ? 'page' : undefined}
+                    title={crumb.label}
                     className="block truncate font-medium text-foreground"
                   >
                     {crumb.label}

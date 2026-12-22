@@ -352,7 +352,7 @@ export default function ReportsPage() {
         <p className="max-w-3xl text-sm text-muted-foreground">{t('subtitle')}</p>
       </div>
 
-      <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
         <KpiCard
           label={t('kpi.reportsProduced')}
           value={formatNumber(kpi?.reportsProduced ?? 0, locale)}

@@ -202,10 +202,15 @@ function ProjectsContent() {
                 {t('g01.performance')}
               </div>
               <p className="mt-2 text-2xl font-semibold tabular-nums">
-                {formatNumber(generalDashboard.performanceIndex, locale, {
-                  maximumFractionDigits: 1,
-                })}
+                {generalDashboard.projectsTotal === 0
+                  ? '—'
+                  : formatNumber(generalDashboard.performanceIndex, locale, {
+                      maximumFractionDigits: 1,
+                    })}
               </p>
+              {generalDashboard.projectsTotal === 0 ? (
+                <p className="mt-1 text-xs text-muted-foreground">{t('g01.noProjectsYet')}</p>
+              ) : null}
             </Card>
           </div>
           <Card className="p-4">

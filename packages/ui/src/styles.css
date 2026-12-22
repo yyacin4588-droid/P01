@@ -1,6 +1,9 @@
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
+  --color-canvas: var(--canvas);
+  --color-surface: var(--surface);
+  --color-surface-elevated: var(--surface-elevated);
   --color-card: var(--card);
   --color-card-foreground: var(--card-foreground);
   --color-popover: var(--popover);
@@ -27,6 +30,15 @@
   --color-sidebar: var(--sidebar);
   --color-sidebar-foreground: var(--sidebar-foreground);
   --color-sidebar-border: var(--sidebar-border);
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
+  --color-chart-6: var(--chart-6);
+  --color-chart-7: var(--chart-7);
+  --color-chart-8: var(--chart-8);
+  --color-overlay: var(--overlay);
   --radius-sm: calc(var(--radius) - 0.25rem);
   --radius-md: calc(var(--radius) - 0.125rem);
   --radius-lg: var(--radius);
@@ -37,44 +49,88 @@
 
 :root {
   --radius: 0.625rem;
-  --background: oklch(0.985 0.003 240);
-  --foreground: oklch(0.22 0.02 250);
+
+  /* Surfaces */
+  --canvas: oklch(0.978 0.003 240);
+  --background: oklch(0.978 0.003 240);
+  --surface: oklch(1 0 0);
+  --surface-elevated: oklch(1 0 0);
   --card: oklch(1 0 0);
   --card-foreground: oklch(0.22 0.02 250);
   --popover: oklch(1 0 0);
   --popover-foreground: oklch(0.22 0.02 250);
-  --primary: oklch(0.46 0.085 218);
+  --foreground: oklch(0.22 0.02 250);
+
+  /* Brand: refined engineering teal */
+  --primary: oklch(0.45 0.088 215);
   --primary-foreground: oklch(0.985 0.003 240);
   --secondary: oklch(0.955 0.008 240);
   --secondary-foreground: oklch(0.3 0.03 250);
-  --muted: oklch(0.958 0.006 240);
-  --muted-foreground: oklch(0.52 0.02 250);
-  --accent: oklch(0.94 0.02 210);
+  --muted: oklch(0.955 0.007 240);
+  --muted-foreground: oklch(0.5 0.02 250);
+  --accent: oklch(0.94 0.018 210);
   --accent-foreground: oklch(0.3 0.04 220);
+
+  /* Semantic */
   --destructive: oklch(0.53 0.19 27);
   --destructive-foreground: oklch(0.985 0.003 240);
-  --success: oklch(0.5 0.13 155);
+  --success: oklch(0.49 0.125 155);
   --success-foreground: oklch(0.985 0.003 240);
-  --warning: oklch(0.7 0.15 75);
-  --warning-foreground: oklch(0.25 0.03 75);
-  --info: oklch(0.51 0.12 245);
+  --warning: oklch(0.72 0.15 75);
+  --warning-foreground: oklch(0.26 0.04 75);
+  --info: oklch(0.5 0.12 245);
   --info-foreground: oklch(0.985 0.003 240);
+
+  /* Lines and focus */
   --border: oklch(0.9 0.008 245);
-  --input: oklch(0.9 0.008 245);
-  --ring: oklch(0.46 0.085 218);
+  --input: oklch(0.88 0.009 245);
+  --ring: oklch(0.45 0.088 215);
+
+  /* Navigation */
   --sidebar: oklch(0.965 0.006 240);
   --sidebar-foreground: oklch(0.26 0.02 250);
   --sidebar-border: oklch(0.9 0.008 245);
+
+  /* Data visualisation (categorical, AA on light surfaces) */
+  --chart-1: oklch(0.48 0.09 215);
+  --chart-2: oklch(0.58 0.12 175);
+  --chart-3: oklch(0.68 0.14 75);
+  --chart-4: oklch(0.52 0.14 285);
+  --chart-5: oklch(0.55 0.17 25);
+  --chart-6: oklch(0.56 0.1 245);
+  --chart-7: oklch(0.6 0.1 140);
+  --chart-8: oklch(0.5 0.03 250);
+
+  /* Overlay */
+  --overlay: oklch(0.22 0.02 250 / 0.5);
+
+  /* QR codes keep a light surface in both themes for scanner reliability */
+  --qr-surface: oklch(1 0 0);
+  --qr-ink: oklch(0.2 0 0);
+
+  /* Elevation */
+  --shadow-card: 0 1px 2px oklch(0.22 0.02 250 / 0.05), 0 1px 1px oklch(0.22 0.02 250 / 0.03);
+  --shadow-float:
+    0 8px 24px -8px oklch(0.22 0.02 250 / 0.16), 0 2px 6px oklch(0.22 0.02 250 / 0.06);
+
+  /* Motion */
+  --motion-fast: 150ms;
+  --motion-base: 200ms;
+  --motion-slow: 250ms;
+  --ease-standard: cubic-bezier(0.2, 0, 0, 1);
 }
 
 .dark {
-  --background: oklch(0.19 0.015 250);
-  --foreground: oklch(0.94 0.005 240);
+  --canvas: oklch(0.185 0.014 250);
+  --background: oklch(0.185 0.014 250);
+  --surface: oklch(0.225 0.018 250);
+  --surface-elevated: oklch(0.25 0.019 250);
   --card: oklch(0.225 0.018 250);
   --card-foreground: oklch(0.94 0.005 240);
-  --popover: oklch(0.225 0.018 250);
+  --popover: oklch(0.235 0.018 250);
   --popover-foreground: oklch(0.94 0.005 240);
-  --primary: oklch(0.66 0.1 210);
+  --foreground: oklch(0.94 0.005 240);
+  --primary: oklch(0.68 0.1 210);
   --primary-foreground: oklch(0.16 0.02 250);
   --secondary: oklch(0.27 0.02 250);
   --secondary-foreground: oklch(0.92 0.006 240);
@@ -86,16 +142,27 @@
   --destructive-foreground: oklch(0.16 0.02 250);
   --success: oklch(0.65 0.13 155);
   --success-foreground: oklch(0.16 0.02 250);
-  --warning: oklch(0.76 0.14 75);
+  --warning: oklch(0.77 0.14 75);
   --warning-foreground: oklch(0.2 0.03 75);
   --info: oklch(0.66 0.12 245);
   --info-foreground: oklch(0.16 0.02 250);
   --border: oklch(0.32 0.02 250);
-  --input: oklch(0.32 0.02 250);
-  --ring: oklch(0.66 0.1 210);
-  --sidebar: oklch(0.205 0.016 250);
+  --input: oklch(0.34 0.02 250);
+  --ring: oklch(0.68 0.1 210);
+  --sidebar: oklch(0.2 0.016 250);
   --sidebar-foreground: oklch(0.9 0.006 240);
   --sidebar-border: oklch(0.3 0.02 250);
+  --chart-1: oklch(0.68 0.1 210);
+  --chart-2: oklch(0.68 0.12 175);
+  --chart-3: oklch(0.78 0.14 75);
+  --chart-4: oklch(0.68 0.14 285);
+  --chart-5: oklch(0.7 0.17 25);
+  --chart-6: oklch(0.68 0.1 245);
+  --chart-7: oklch(0.7 0.1 140);
+  --chart-8: oklch(0.72 0.03 250);
+  --overlay: oklch(0 0 0 / 0.68);
+  --shadow-card: 0 1px 2px oklch(0 0 0 / 0.3), 0 1px 1px oklch(0 0 0 / 0.2);
+  --shadow-float: 0 10px 28px -8px oklch(0 0 0 / 0.5), 0 2px 8px oklch(0 0 0 / 0.3);
 }
 
 html {
@@ -120,6 +187,7 @@ body {
   color: var(--foreground);
   font-feature-settings: 'cv02', 'cv03', 'cv04', 'cv11';
   text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
 }
 
 * {
@@ -139,9 +207,72 @@ body {
   font-variant-numeric: tabular-nums;
 }
 
+.bidi-isolate {
+  unicode-bidi: isolate;
+}
+
+.ltr-numeric {
+  direction: ltr;
+  unicode-bidi: isolate;
+  font-variant-numeric: tabular-nums;
+}
+
+.text-balance {
+  text-wrap: balance;
+}
+
+.text-pretty {
+  text-wrap: pretty;
+}
+
 .scrollbar-thin {
   scrollbar-width: thin;
   scrollbar-color: var(--border) transparent;
+}
+
+/* Subtle engineering grid used on public surfaces */
+.bg-engineering-grid {
+  background-image:
+    linear-gradient(
+      to right,
+      color-mix(in oklch, var(--border) 55%, transparent) 1px,
+      transparent 1px
+    ),
+    linear-gradient(
+      to bottom,
+      color-mix(in oklch, var(--border) 55%, transparent) 1px,
+      transparent 1px
+    );
+  background-size: 2.5rem 2.5rem;
+}
+
+.bg-engineering-grid-fine {
+  background-image:
+    linear-gradient(
+      to right,
+      color-mix(in oklch, var(--border) 35%, transparent) 1px,
+      transparent 1px
+    ),
+    linear-gradient(
+      to bottom,
+      color-mix(in oklch, var(--border) 35%, transparent) 1px,
+      transparent 1px
+    );
+  background-size: 1rem 1rem;
+}
+
+.surface-card {
+  background-color: var(--card);
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow-card);
+}
+
+.elevation-card {
+  box-shadow: var(--shadow-card);
+}
+
+.elevation-float {
+  box-shadow: var(--shadow-float);
 }
 
 @keyframes p01-fade-in {
@@ -164,12 +295,26 @@ body {
   }
 }
 
+@keyframes p01-pulse-soft {
+  0%,
+  100% {
+    opacity: 0.55;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
 .animate-fade-in {
-  animation: p01-fade-in 160ms ease-out;
+  animation: p01-fade-in var(--motion-base) var(--ease-standard);
 }
 
 .animate-slide-up {
-  animation: p01-slide-up 180ms ease-out;
+  animation: p01-slide-up var(--motion-slow) var(--ease-standard);
+}
+
+.animate-pulse-soft {
+  animation: p01-pulse-soft 2.4s ease-in-out infinite;
 }
 
 @media (prefers-reduced-motion: reduce) {

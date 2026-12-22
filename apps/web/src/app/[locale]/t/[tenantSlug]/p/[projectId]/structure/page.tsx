@@ -25,7 +25,7 @@ import {
   Skeleton,
 } from '@p01/ui';
 import { hasPermission } from '@/lib/permissions';
-import { formatCurrency } from '@/lib/format';
+import { formatCurrency, isolateLtr } from '@/lib/format';
 import { useStructure } from '@/lib/queries';
 import { useProjectContext } from '@/components/projects/project-context';
 import { useWorkspace } from '@/components/workspace/workspace-context';
@@ -80,7 +80,9 @@ function formatArea(value: string | null, suffix: string, locale: string): strin
   if (!Number.isFinite(numeric)) {
     return value;
   }
-  return `${new Intl.NumberFormat(locale, { maximumFractionDigits: 2 }).format(numeric)} ${suffix}`;
+  return isolateLtr(
+    `${new Intl.NumberFormat(locale, { maximumFractionDigits: 2 }).format(numeric)} ${suffix}`,
+  );
 }
 
 export default function StructurePage() {

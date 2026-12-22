@@ -27,9 +27,9 @@ export function EmptyState({
         {icon ?? <Inbox className="size-5" aria-hidden="true" />}
       </div>
       <div className="space-y-1">
-        <p className="text-sm font-semibold">{title}</p>
+        <p className="text-balance text-sm font-semibold">{title}</p>
         {description ? (
-          <p className="max-w-md text-sm text-muted-foreground">{description}</p>
+          <p className="max-w-md text-pretty text-sm text-muted-foreground">{description}</p>
         ) : null}
       </div>
       {action}
@@ -62,9 +62,9 @@ export function ErrorState({
         <AlertTriangle className="size-5" aria-hidden="true" />
       </div>
       <div className="space-y-1">
-        <p className="text-sm font-semibold">{title}</p>
+        <p className="text-balance text-sm font-semibold">{title}</p>
         {description ? (
-          <p className="max-w-md text-sm text-muted-foreground">{description}</p>
+          <p className="max-w-md text-pretty text-sm text-muted-foreground">{description}</p>
         ) : null}
       </div>
       {onRetry ? (

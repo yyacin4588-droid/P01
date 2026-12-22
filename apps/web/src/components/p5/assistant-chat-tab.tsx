@@ -46,8 +46,12 @@ function CitationCard({
           </span>
         ) : null}
       </div>
-      <p className="mt-1.5 text-xs font-medium">{citation.label}</p>
-      <p className="mt-0.5 line-clamp-3 text-xs text-muted-foreground">{citation.snippet}</p>
+      <p dir="auto" className="mt-1.5 text-start text-xs font-medium">
+        {citation.label}
+      </p>
+      <p dir="auto" className="mt-0.5 line-clamp-3 text-start text-xs text-muted-foreground">
+        {citation.snippet}
+      </p>
     </div>
   );
 }
@@ -64,6 +68,7 @@ export function AssistantChatTab({
   const locale = useLocale();
   const errorMessage = useErrorMessage();
   const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [manualSelection, setManualSelection] = useState(false);
   const [question, setQuestion] = useState('');
   const threadEnd = useRef<HTMLDivElement | null>(null);
 
@@ -75,8 +80,27 @@ export function AssistantChatTab({
   const toolCalls = conversation.data?.conversation.toolCalls ?? [];
 
   useEffect(() => {
+    if (manualSelection || selectedId) {
+      return;
+    }
+    const latest = conversations.data?.conversations[0];
+    if (latest) {
+      setSelectedId(latest.id);
+    }
+  }, [conversations.data, manualSelection, selectedId]);
+
+  useEffect(() => {
     threadEnd.current?.scrollIntoView({ block: 'end' });
   }, [messages.length, ask.isPending]);
+
+  function selectConversation(id: string | null) {
+    setManualSelection(true);
+    setSelectedId(id);
+  }
+
+  function translateEngine(value: string): string {
+    return value === 'extractive' || value === 'deterministic' ? t(`providers.${value}`) : value;
+  }
 
   async function submit() {
     const trimmed = question.trim();
@@ -107,7 +131,7 @@ export function AssistantChatTab({
               variant="ghost"
               size="icon"
               aria-label={t('chat.newConversation')}
-              onClick={() => setSelectedId(null)}
+              onClick={() => selectConversation(null)}
             >
               <MessageSquarePlus aria-hidden />
             </Button>
@@ -129,12 +153,14 @@ export function AssistantChatTab({
                 <button
                   key={item.id}
                   type="button"
-                  onClick={() => setSelectedId(item.id)}
-                  className={`w-full rounded-md px-2 py-2 text-start text-sm transition-colors hover:bg-muted ${
+                  onClick={() => selectConversation(item.id)}
+                  className={`w-full rounded-md px-2 py-2 text-start text-sm transition-colors hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
                     selectedId === item.id ? 'bg-muted font-medium' : ''
                   }`}
                 >
-                  <span className="line-clamp-1">{item.title}</span>
+                  <span dir="auto" className="line-clamp-1 text-start">
+                    {item.title}
+                  </span>
                   <span className="mt-0.5 block text-xs font-normal text-muted-foreground">
                     {formatRelativeTime(item.updatedAt, locale)}
                   </span>
@@ -149,7 +175,7 @@ export function AssistantChatTab({
         <CardContent className="flex min-h-[540px] flex-col p-0">
           <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border p-3">
             <div className="min-w-0">
-              <h3 className="line-clamp-1 text-sm font-semibold">
+              <h3 dir="auto" className="line-clamp-1 text-start text-sm font-semibold">
                 {conversation.data?.conversation.title ?? t('chat.title')}
               </h3>
               <p className="text-xs text-muted-foreground">{t('chat.subtitle')}</p>
@@ -157,7 +183,7 @@ export function AssistantChatTab({
             <div className="flex items-center gap-2 lg:hidden">
               <Select
                 value={selectedId ?? 'new'}
-                onValueChange={(value) => setSelectedId(value === 'new' ? null : value)}
+                onValueChange={(value) => selectConversation(value === 'new' ? null : value)}
               >
                 <SelectTrigger className="w-44" aria-label={t('chat.conversations')}>
                   <SelectValue />
@@ -175,7 +201,7 @@ export function AssistantChatTab({
                 variant="outline"
                 size="icon"
                 aria-label={t('chat.newConversation')}
-                onClick={() => setSelectedId(null)}
+                onClick={() => selectConversation(null)}
               >
                 <MessageSquarePlus aria-hidden />
               </Button>
@@ -244,13 +270,16 @@ export function AssistantChatTab({
                             : 'border border-border bg-muted/40'
                         }`}
                       >
-                        <p className="whitespace-pre-wrap">{message.content}</p>
+                        <p dir="auto" className="whitespace-pre-wrap text-start">
+                          {message.content}
+                        </p>
                       </div>
                       <div className="flex flex-wrap items-center gap-1.5 text-xs text-muted-foreground">
                         <span>{formatDateTime(message.createdAt, locale)}</span>
                         {!isUser && message.provider ? (
-                          <Badge variant="outline">
-                            {message.provider} / {message.model ?? '—'}
+                          <Badge variant="outline" className="bidi-isolate">
+                            {translateEngine(message.provider)} /{' '}
+                            {message.model ? translateEngine(message.model) : '—'}
                           </Badge>
                         ) : null}
                       </div>

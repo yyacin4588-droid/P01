@@ -28,7 +28,7 @@ export function Topbar({
       <Button
         variant="ghost"
         size="icon"
-        className="lg:hidden"
+        className="shrink-0 lg:hidden"
         onClick={onOpenMenu}
         aria-label={common('openMenu')}
       >
@@ -41,7 +41,7 @@ export function Topbar({
         <Button
           variant="outline"
           size="sm"
-          className="hidden w-52 justify-start gap-2 text-muted-foreground lg:inline-flex xl:w-64"
+          className="hidden w-44 justify-start gap-2 text-muted-foreground xl:inline-flex 2xl:w-64"
           onClick={onOpenSearch}
         >
           <Search aria-hidden="true" />
@@ -53,7 +53,7 @@ export function Topbar({
         <Button
           variant="ghost"
           size="icon"
-          className="lg:hidden"
+          className="xl:hidden"
           onClick={onOpenSearch}
           aria-label={t('searchLabel')}
         >

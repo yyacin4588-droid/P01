@@ -29,19 +29,20 @@ export function SidebarNav({
   const itemsT = useTranslations('nav.items');
 
   return (
-    <div className="flex h-full flex-col">
+    <div className="flex h-full min-h-0 flex-col bg-sidebar text-sidebar-foreground">
       <div
         className={cn(
-          'flex h-14 items-center gap-2 border-b border-border px-3',
+          'flex h-14 shrink-0 items-center gap-2 border-b border-sidebar-border px-3',
           collapsed && 'justify-center px-2',
         )}
       >
         <Link
           href={`/t/${tenant.slug}/projects`}
-          className="flex items-center gap-2 rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          title={collapsed ? tenant.name : undefined}
+          className="flex min-w-0 items-center gap-2.5 rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
           onClick={onNavigate}
         >
-          <span className="flex size-8 shrink-0 items-center justify-center rounded-md bg-primary text-xs font-bold text-primary-foreground">
+          <span className="flex size-8 shrink-0 items-center justify-center rounded-md bg-primary text-[11px] font-bold tracking-tight text-primary-foreground shadow-xs">
             P01
           </span>
           {collapsed ? null : (
@@ -49,7 +50,7 @@ export function SidebarNav({
               <span className="block truncate text-sm font-semibold leading-tight">
                 {tenant.name}
               </span>
-              <span className="block truncate text-[11px] text-muted-foreground">
+              <span className="block truncate text-[11px] leading-tight text-muted-foreground">
                 {common('appName')}
               </span>
             </span>
@@ -57,7 +58,10 @@ export function SidebarNav({
         </Link>
       </div>
 
-      <nav aria-label={t('menuTitle')} className="flex-1 overflow-y-auto px-2 py-3">
+      <nav
+        aria-label={t('menuTitle')}
+        className="scrollbar-thin min-h-0 flex-1 overflow-y-auto overscroll-contain px-2 py-2.5"
+      >
         {NAV_GROUPS.map((group) => {
           const items = NAV_ITEMS.filter(
             (item) => item.group === group && hasAnyPermission(permissions, item.permissions),
@@ -66,11 +70,11 @@ export function SidebarNav({
             return null;
           }
           return (
-            <div key={group} className="mb-4">
+            <div key={group} className="mb-2.5 last:mb-0">
               {collapsed ? (
-                <div className="mx-2 mb-2 h-px bg-border" aria-hidden="true" />
+                <div className="mx-2 my-2 h-px bg-sidebar-border" aria-hidden="true" />
               ) : (
-                <p className="mb-1 px-2 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
+                <p className="mb-1 px-2 text-[10px] font-semibold uppercase tracking-[0.12em] text-muted-foreground">
                   {t(`groups.${group}`)}
                 </p>
               )}
@@ -95,9 +99,11 @@ export function SidebarNav({
 
                   const content = (
                     <>
-                      <Icon className="size-4 shrink-0" aria-hidden="true" />
-                      {collapsed ? null : <span className="flex-1 truncate">{label}</span>}
-                      {collapsed || !enabled ? null : null}
+                      <Icon
+                        className={cn('size-4 shrink-0', active ? 'text-primary' : 'opacity-80')}
+                        aria-hidden="true"
+                      />
+                      {collapsed ? null : <span className="min-w-0 flex-1 truncate">{label}</span>}
                       {!collapsed && !item.implemented ? (
                         <Badge variant="outline" className="px-1.5 py-0 text-[10px] font-semibold">
                           {item.phase}
@@ -111,14 +117,14 @@ export function SidebarNav({
                       {enabled && href ? (
                         <Link
                           href={href}
-                          title={collapsed ? title : undefined}
+                          title={title}
                           aria-current={active ? 'page' : undefined}
                           onClick={onNavigate}
                           className={cn(
-                            'flex items-center gap-2.5 rounded-md px-2 py-2 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
+                            'relative flex min-h-9 items-center gap-2.5 rounded-md px-2 py-1.5 text-[13px] font-medium transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
                             collapsed && 'justify-center px-0',
                             active
-                              ? 'bg-primary/10 text-primary'
+                              ? 'bg-primary/10 text-primary before:absolute before:inset-y-1.5 before:start-0 before:w-0.5 before:rounded-full before:bg-primary'
                               : 'text-muted-foreground hover:bg-accent hover:text-accent-foreground',
                           )}
                         >
@@ -129,7 +135,7 @@ export function SidebarNav({
                           title={title}
                           aria-disabled="true"
                           className={cn(
-                            'flex cursor-not-allowed items-center gap-2.5 rounded-md px-2 py-2 text-sm font-medium text-muted-foreground/55',
+                            'flex min-h-9 cursor-not-allowed items-center gap-2.5 rounded-md px-2 py-1.5 text-[13px] font-medium text-muted-foreground',
                             collapsed && 'justify-center px-0',
                           )}
                         >
@@ -146,7 +152,7 @@ export function SidebarNav({
       </nav>
 
       {showToggle ? (
-        <div className="border-t border-border p-2">
+        <div className="shrink-0 border-t border-sidebar-border bg-sidebar p-2">
           <Button
             variant="ghost"
             size={collapsed ? 'icon' : 'sm'}

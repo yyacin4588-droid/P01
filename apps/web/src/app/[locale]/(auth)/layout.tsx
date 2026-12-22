@@ -1,7 +1,9 @@
+import { ArrowLeft, Boxes, ShieldCheck, Workflow } from 'lucide-react';
 import { getTranslations } from 'next-intl/server';
-import { Boxes, ShieldCheck, Workflow } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { LanguageSwitcher } from '@/components/language-switcher';
+import { ThemeToggle } from '@/components/theme-toggle';
+import { Link } from '@/i18n/navigation';
 
 export default async function AuthLayout({ children }: { readonly children: ReactNode }) {
   const t = await getTranslations('auth');
@@ -14,55 +16,84 @@ export default async function AuthLayout({ children }: { readonly children: Reac
   ];
 
   return (
-    <div className="grid min-h-dvh lg:grid-cols-[1.1fr_1fr]">
-      <section className="relative hidden flex-col justify-between overflow-hidden bg-primary p-12 text-primary-foreground lg:flex">
+    <div className="grid min-h-dvh bg-canvas lg:grid-cols-[1.05fr_1fr]">
+      <section className="relative hidden flex-col justify-between overflow-hidden border-e border-border bg-surface p-12 lg:flex xl:p-16">
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute -end-24 -top-24 size-96 rounded-full border border-primary-foreground/15"
+          className="bg-engineering-grid pointer-events-none absolute inset-0 opacity-60 [mask-image:linear-gradient(to_bottom,black,transparent_85%)]"
         />
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute -bottom-32 -start-16 size-80 rounded-full border border-primary-foreground/10"
+          className="pointer-events-none absolute -end-28 top-1/3 size-80 rounded-full border border-primary/10"
         />
-        <div className="relative flex items-center gap-3">
-          <span className="flex size-10 items-center justify-center rounded-lg bg-primary-foreground/15 text-sm font-bold tracking-tight">
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute -start-24 -bottom-28 size-72 rounded-full border border-primary/10"
+        />
+
+        <Link
+          href="/"
+          className="relative flex w-fit items-center gap-3 rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-surface"
+        >
+          <span className="flex size-10 items-center justify-center rounded-lg bg-primary text-xs font-bold tracking-tight text-primary-foreground shadow-xs">
             P01
           </span>
-          <div className="leading-tight">
-            <p className="text-sm font-semibold">{common('appName')}</p>
-            <p className="text-xs text-primary-foreground/70">{common('tagline')}</p>
-          </div>
-        </div>
+          <span className="leading-tight">
+            <span className="block text-sm font-semibold">{common('appName')}</span>
+            <span className="block text-xs text-muted-foreground">{common('tagline')}</span>
+          </span>
+        </Link>
 
-        <div className="relative max-w-lg space-y-6">
-          <h1 className="text-3xl font-semibold leading-tight tracking-tight">{t('brandTitle')}</h1>
-          <p className="text-sm leading-relaxed text-primary-foreground/80">{t('brandBody')}</p>
-          <ul className="space-y-3">
+        <div className="relative max-w-md">
+          <p className="font-mono text-[11px] font-medium uppercase tracking-[0.18em] text-primary">
+            P01 Platform
+          </p>
+          <h2 className="mt-3 text-balance text-3xl font-semibold leading-tight tracking-tight xl:text-4xl">
+            {t('brandTitle')}
+          </h2>
+          <p className="mt-4 text-pretty text-sm leading-6 text-muted-foreground xl:text-base">
+            {t('brandBody')}
+          </p>
+
+          <ul className="mt-8 space-y-3 border-t border-border pt-6">
             {points.map((point) => (
               <li key={point.text} className="flex items-start gap-3 text-sm">
-                <span className="mt-0.5 flex size-7 shrink-0 items-center justify-center rounded-md bg-primary-foreground/15">
-                  <point.icon className="size-4" aria-hidden="true" />
+                <span className="mt-0.5 flex size-7 shrink-0 items-center justify-center rounded-md border border-border bg-card text-primary">
+                  <point.icon className="size-3.5" aria-hidden="true" />
                 </span>
-                <span className="text-primary-foreground/85">{point.text}</span>
+                <span className="pt-1 text-foreground/85">{point.text}</span>
               </li>
             ))}
           </ul>
         </div>
 
-        <p className="relative text-xs text-primary-foreground/60">{common('tagline')}</p>
+        <p className="relative font-mono text-[11px] uppercase tracking-[0.14em] text-muted-foreground">
+          {common('tagline')}
+        </p>
       </section>
 
-      <section className="flex flex-col">
-        <header className="flex items-center justify-between p-4 lg:justify-end">
-          <div className="flex items-center gap-2 lg:hidden">
-            <span className="flex size-8 items-center justify-center rounded-md bg-primary text-xs font-bold text-primary-foreground">
-              P01
+      <section className="flex min-h-dvh flex-col">
+        <header className="flex items-center justify-between gap-3 p-4 sm:px-6">
+          <Link
+            href="/"
+            aria-label={t('backToHome')}
+            className="inline-flex items-center gap-2 rounded-md px-2 py-1.5 text-sm font-medium text-muted-foreground transition-colors duration-150 hover:bg-accent hover:text-accent-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          >
+            <ArrowLeft className="size-4 rtl:-scale-x-100" aria-hidden="true" />
+            <span className="hidden sm:inline">{t('backToHome')}</span>
+            <span className="flex items-center gap-2 sm:hidden">
+              <span className="flex size-7 items-center justify-center rounded-md bg-primary text-[10px] font-bold text-primary-foreground">
+                P01
+              </span>
             </span>
-            <span className="text-sm font-semibold">{common('appName')}</span>
+          </Link>
+          <div className="flex items-center gap-1">
+            <LanguageSwitcher compact />
+            <ThemeToggle />
           </div>
-          <LanguageSwitcher compact />
         </header>
-        <main id="main-content" className="flex flex-1 items-center justify-center px-4 pb-16 pt-4">
+
+        <main id="main-content" className="flex flex-1 items-center justify-center px-4 pb-16 pt-2">
           <div className="w-full max-w-sm">{children}</div>
         </main>
       </section>

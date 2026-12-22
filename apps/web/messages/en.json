@@ -3,6 +3,137 @@
     "title": "P01 Platform — Construction project management",
     "description": "Multi-tenant platform for construction and engineering project management."
   },
+  "landing": {
+    "meta": {
+      "title": "P01 — Construction and engineering project management platform",
+      "description": "Multi-tenant platform to run construction projects: dashboards, document management, planning, finance, BIM, AI assistant and an offline field app."
+    },
+    "nav": {
+      "features": "Capabilities",
+      "lifecycle": "Lifecycle",
+      "security": "Security",
+      "signIn": "Sign in",
+      "getStarted": "Get started",
+      "menu": "Menu",
+      "closeMenu": "Close menu",
+      "home": "Home"
+    },
+    "hero": {
+      "badge": "Multi-tenant platform for design offices, contractors and site supervision",
+      "title": "Run construction projects",
+      "titleAccent": "from design to handover with engineering precision.",
+      "subtitle": "P01 brings projects, documents, quality, planning, finance, BIM and an AI assistant into one workspace, with strict data isolation and permissions by role and project.",
+      "primaryCta": "Sign in",
+      "secondaryCta": "Create an account",
+      "trustOne": "Strict data isolation (RLS)",
+      "trustTwo": "Multi-factor authentication",
+      "trustThree": "Tamper-evident audit trail",
+      "visualLabel": "Structural drawing",
+      "visualCaption": "From concept to operations: one traced workflow."
+    },
+    "capabilities": {
+      "eyebrow": "Capabilities",
+      "title": "Everything a project needs in one system",
+      "subtitle": "Connected modules covering the whole project lifecycle, built on a single source of truth.",
+      "items": {
+        "tenancy": {
+          "title": "Strict tenant isolation",
+          "body": "A shared database with RLS policies and double permission checks on every request — company and project data never mix."
+        },
+        "dashboards": {
+          "title": "10 dashboards, 100 indicators",
+          "body": "Real indicators computed from your data: general steering, architecture, technical, site, quality, documents, finance, resources, AI and 3D/4D."
+        },
+        "ged": {
+          "title": "Document control, versions and visas",
+          "body": "Immutable versions, SHA-256 checksums, documented visa workflows and antivirus scanning before release."
+        },
+        "bim": {
+          "title": "BIM, 3D and 4D",
+          "body": "IFC import, quantity take-off, clash detection, linking activities to elements and time-based progress simulation."
+        },
+        "ai": {
+          "title": "AI assistant with mandatory sources",
+          "body": "Ask in Arabic, French or English over your project data only, with clickable citations and extensible MCP tools."
+        },
+        "field": {
+          "title": "Offline field work",
+          "body": "Visits, observations, snags and checks from the phone, saved locally and synced with conflict resolution and change history."
+        }
+      }
+    },
+    "lifecycle": {
+      "eyebrow": "Project lifecycle",
+      "title": "One flow from studies to operations",
+      "subtitle": "Each stage builds on the previous one with linked data: the same building, floor and lot follow design, execution and handover.",
+      "stepLabel": "Step {number}",
+      "steps": {
+        "design": {
+          "title": "Studies and planning",
+          "body": "Architectural and technical drawings, versions and visas, initial quantities and schedule."
+        },
+        "execution": {
+          "title": "Execution and follow-up",
+          "body": "Site visits, photos, observations and snags, daily reports and 4D model links."
+        },
+        "control": {
+          "title": "Quality and finance",
+          "body": "Quality checks and non-conformities, attachements, situations, invoices, payments and retentions."
+        },
+        "handover": {
+          "title": "Handover and operations",
+          "body": "Partial, provisional and final acceptance, snag clearance, DOE, warranties, building passport and maintenance."
+        }
+      }
+    },
+    "showcase": {
+      "eyebrow": "Platform preview",
+      "title": "Dense but calm, Arabic first",
+      "subtitle": "Dashboards, filterable tables and Gantt charts — full RTL, light and dark themes.",
+      "imageAlt": "Screenshot of the P01 projects dashboard in Arabic",
+      "caption": "A real screenshot from the development environment with demo data.",
+      "points": {
+        "dashboards": "Live indicators over SSE",
+        "planning": "Gantt chart and critical path",
+        "bim": "In-browser 3D/4D viewer",
+        "assistant": "Assistant answering with clickable sources"
+      }
+    },
+    "security": {
+      "eyebrow": "Security and trust",
+      "title": "Built for sensitive data from the first line",
+      "subtitle": "Isolation at database level, deny by default, and every sensitive action logged.",
+      "items": {
+        "rls": {
+          "title": "Row-level isolation",
+          "body": "RLS policies with FORCE ROW LEVEL SECURITY and a non-owner app role, automatically verified on every table."
+        },
+        "mfa": {
+          "title": "Strong authentication",
+          "body": "Argon2id, mandatory TOTP for admin and finance roles, secure sessions and device management."
+        },
+        "audit": {
+          "title": "Hash-chained audit trail",
+          "body": "Append-only log of every create, update, visa and download, chained in SHA-256 and exported periodically."
+        },
+        "backup": {
+          "title": "Tested backup and restore",
+          "body": "Full and differential backups with continuous WAL, plus documented restore drills."
+        }
+      }
+    },
+    "cta": {
+      "title": "Ready to bring your projects together?",
+      "body": "Sign in to your workspace or create your account and first company in minutes.",
+      "primary": "Create an account",
+      "secondary": "Sign in"
+    },
+    "footer": {
+      "tagline": "Multi-tenant platform for construction and engineering project management.",
+      "rights": "© {year} P01. All rights reserved.",
+      "note": "Overview page — demo data is available after signing in."
+    }
+  },
   "common": {
     "appName": "P01 Platform",
     "tagline": "Construction and engineering project management",
@@ -99,7 +230,8 @@
     "invalidCredentials": "Incorrect email address or password.",
     "mfaInvalid": "Incorrect or expired code.",
     "signUpDisabledHint": "If registration is closed, ask your company administrator to create your account.",
-    "signedInAs": "Signed in as {name}"
+    "signedInAs": "Signed in as {name}",
+    "backToHome": "Back to home"
   },
   "nav": {
     "groups": {
@@ -286,6 +418,7 @@
       "averageProgress": "Average progress",
       "openSnags": "Open snags",
       "performance": "Performance index",
+      "noProjectsYet": "The index is calculated once the first project is created.",
       "financialPosition": "Financial position by currency",
       "noFinancials": "No financial data yet.",
       "unavailable": "Company KPIs are unavailable.",
@@ -1844,6 +1977,7 @@
       "models": "Models",
       "viewer": "3D viewer",
       "fourD": "4D planning",
+      "comparison": "Comparison",
       "clashes": "Clashes",
       "pointClouds": "Point clouds",
       "quantities": "Quantities"
@@ -1852,7 +1986,7 @@
       "uploadModel": "Import IFC model",
       "uploadPointCloud": "Import point cloud",
       "detectClashes": "Detect clashes",
-      "generateRender": "Generate animation",
+      "generateRender": "Generate video",
       "createSnag": "Create snag",
       "download": "Download",
       "delete": "Delete",
@@ -1894,10 +2028,12 @@
       "description": "Live indicators from models, 4D links, clashes and quantities.",
       "g03Title": "G03 — Technical coordination",
       "g03Hint": "Progress by technical discipline and coordination alerts.",
+      "bucketsTitle": "Progress by discipline",
       "g10Title": "G10 — 3D/4D and digital twin",
       "g10Hint": "Model readiness, 4D coverage and clash resolution.",
       "quickTitle": "Quick access",
       "modelsHint": "Import and process IFC models",
+      "viewerHint": "Display the 3D model and colour elements by their 4D state",
       "clashesHint": "Review detected clashes and create snags",
       "pointCloudsHint": "Review topographic point clouds",
       "quantitiesHint": "Extract quantities from the models"
@@ -1970,7 +2106,7 @@
     },
     "fourD": {
       "title": "4D planning",
-      "description": "Link model elements to schedule activities and render progress animations.",
+      "description": "Link model elements to schedule activities and render MP4 progress videos.",
       "timelineEmpty": "No linked elements",
       "timelineEmptyBody": "Link model elements to schedule activities from the 3D viewer.",
       "linksTitle": "4D links",
@@ -1980,10 +2116,10 @@
       "activity": "Activity",
       "dates": "Dates",
       "progress": "Progress",
-      "renderTitle": "Progress animations",
-      "renderDescription": "Generate GIF animations from the current timeline.",
-      "renderEmpty": "No animations yet",
-      "renderEmptyBody": "Generate the first animation of the project evolution.",
+      "renderTitle": "Progress videos",
+      "renderDescription": "Generate an MP4 video of the project evolution from the current timeline.",
+      "renderEmpty": "No videos yet",
+      "renderEmptyBody": "Generate the first video of the project evolution.",
       "renderForm": {
         "name": "Name",
         "startDate": "Start date",
@@ -1996,6 +2132,44 @@
         "ready": "Ready",
         "failed": "Failed"
       }
+    },
+    "comparison": {
+      "title": "Planned vs actual comparison",
+      "description": "Compare time-based planned progress with the actual progress recorded for model elements.",
+      "date": "Reference date",
+      "tolerance": "Tolerance (%)",
+      "colorMode": "Model colouring",
+      "verdictFilter": "Filter by verdict",
+      "allVerdicts": "All verdicts",
+      "modes": {
+        "planned": "Planned",
+        "actual": "Actual",
+        "variance": "Variance"
+      },
+      "verdicts": {
+        "ahead": "Ahead",
+        "on_track": "On track",
+        "behind": "Behind",
+        "unlinked": "Unlinked"
+      },
+      "plannedProgress": "Planned progress",
+      "actualProgress": "Actual progress",
+      "variance": "Variance",
+      "lateElements": "Late elements",
+      "late": "Late",
+      "elementInfo": "Element information",
+      "selectElement": "Select an element from the table or the model",
+      "noSelection": "No element selected",
+      "elementsTitle": "Elements",
+      "elementsCount": "Showing {shown} of {total} elements",
+      "emptyTitle": "No elements",
+      "emptyBody": "Link model elements to schedule activities to display the comparison.",
+      "element": "Element",
+      "verdict": "Verdict",
+      "activities": "Activities",
+      "plannedShort": "Planned",
+      "actualShort": "Actual",
+      "loadError": "The comparison could not be loaded"
     },
     "clashes": {
       "title": "Clashes",
@@ -2078,8 +2252,8 @@
       "clashDescription": "Choose two ready models.",
       "snagTitle": "Create a snag from a clash",
       "snagDescription": "A snag linked to this clash will be created.",
-      "renderTitle": "Generate a 4D animation",
-      "renderDescription": "Choose the period and the number of frames."
+      "renderTitle": "Generate a 4D video",
+      "renderDescription": "Choose the period and the number of frames to create an MP4 video."
     },
     "fields": {
       "name": "Name",
@@ -2107,7 +2281,7 @@
     "errors": {
       "modelUploadFailed": "The model upload failed",
       "pointCloudUploadFailed": "The point cloud upload failed",
-      "renderFailed": "The animation could not be generated",
+      "renderFailed": "The video could not be generated",
       "clashFailed": "Clash detection failed",
       "linkFailed": "The element could not be linked",
       "unlinkFailed": "The link could not be removed",
@@ -2124,8 +2298,8 @@
       "pointCloudImportFailed": "Point cloud import failed",
       "clashDetectionDone": "Clash detection completed",
       "clashDetectionEmpty": "No clashes were found",
-      "renderGenerated": "Animation generated",
-      "renderFailed": "Animation generation failed",
+      "renderGenerated": "Video generated",
+      "renderFailed": "Video generation failed",
       "linkCreated": "Link created",
       "linkRemoved": "Link removed",
       "snagCreated": "Snag created",
@@ -2249,6 +2423,10 @@
       "photo": "Photo",
       "recommendation": "Recommendation",
       "tool": "Tool"
+    },
+    "providers": {
+      "extractive": "Extractive engine",
+      "deterministic": "Deterministic rules"
     },
     "documents": {
       "title": "Knowledge base",

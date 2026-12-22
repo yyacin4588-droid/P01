@@ -269,7 +269,9 @@ export function AssistantOverviewTab({
                       <Badge variant={statusTone(recommendation.status)}>
                         {t(`statuses.recommendation.${recommendation.status}`)}
                       </Badge>
-                      <span className="text-xs text-muted-foreground">{recommendation.source}</span>
+                      <span dir="auto" className="text-xs text-muted-foreground">
+                        {recommendation.source}
+                      </span>
                       {recommendation.dueDate ? (
                         <span className="text-xs text-muted-foreground">
                           {t('overview.due', {
@@ -278,8 +280,12 @@ export function AssistantOverviewTab({
                         </span>
                       ) : null}
                     </div>
-                    <p className="mt-2 text-sm font-medium">{recommendation.title}</p>
-                    <p className="mt-1 text-sm text-muted-foreground">{recommendation.body}</p>
+                    <p dir="auto" className="mt-2 text-start text-sm font-medium">
+                      {recommendation.title}
+                    </p>
+                    <p dir="auto" className="mt-1 text-start text-sm text-muted-foreground">
+                      {recommendation.body}
+                    </p>
                     {canManage && recommendation.status !== 'actioned' ? (
                       <div className="mt-2 flex flex-wrap gap-2">
                         {recommendation.status === 'new' ? (

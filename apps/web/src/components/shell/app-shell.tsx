@@ -53,7 +53,7 @@ export function AppShell({ children }: { readonly children: ReactNode }) {
     <div className="min-h-dvh bg-background">
       <aside
         className={cn(
-          'fixed inset-y-0 start-0 z-40 hidden border-e border-border bg-card transition-[width] duration-200 lg:block',
+          'fixed inset-y-0 start-0 z-40 hidden border-e border-sidebar-border bg-sidebar transition-[width] duration-200 ease-[var(--ease-standard)] lg:block',
           collapsed ? 'w-16' : 'w-64',
         )}
       >
@@ -68,7 +68,7 @@ export function AppShell({ children }: { readonly children: ReactNode }) {
       >
         <Topbar onOpenMenu={() => setMobileOpen(true)} onOpenSearch={() => setSearchOpen(true)} />
         <main id="main-content" className="mx-auto w-full max-w-[1600px] flex-1 p-4 lg:p-6">
-          {children}
+          <div className="animate-fade-in">{children}</div>
         </main>
       </div>
 

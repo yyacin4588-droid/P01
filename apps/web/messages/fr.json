@@ -3,6 +3,137 @@
     "title": "P01 Platform — Gestion de projets de construction",
     "description": "Plateforme multi-entreprises de gestion de projets de construction et d’ingénierie."
   },
+  "landing": {
+    "meta": {
+      "title": "P01 — Plateforme de gestion de projets de construction et d’ingénierie",
+      "description": "Plateforme multi-entreprises pour piloter les projets de construction : tableaux de bord, GED, planning, finance, BIM, assistant IA et application terrain hors ligne."
+    },
+    "nav": {
+      "features": "Capacités",
+      "lifecycle": "Cycle de vie",
+      "security": "Sécurité",
+      "signIn": "Connexion",
+      "getStarted": "Commencer",
+      "menu": "Menu",
+      "closeMenu": "Fermer le menu",
+      "home": "Accueil"
+    },
+    "hero": {
+      "badge": "Plateforme multi-entreprises pour bureaux d’études, entreprises et maîtrise d’œuvre",
+      "title": "Pilotez vos projets de construction",
+      "titleAccent": "de la conception à la réception, avec précision.",
+      "subtitle": "P01 réunit projets, documents, qualité, planning, finance, BIM et assistant intelligent dans un espace unique, avec un cloisonnement strict des données et des droits par rôle et par projet.",
+      "primaryCta": "Se connecter",
+      "secondaryCta": "Créer un compte",
+      "trustOne": "Cloisonnement des données (RLS)",
+      "trustTwo": "Authentification multifacteur",
+      "trustThree": "Journal d’audit inaltérable",
+      "visualLabel": "Plan structurel",
+      "visualCaption": "De l’idée à l’exploitation : un seul flux tracé."
+    },
+    "capabilities": {
+      "eyebrow": "Capacités",
+      "title": "Tout le projet dans un seul système",
+      "subtitle": "Des modules reliés qui couvrent tout le cycle de vie du projet, sur une base de données unique.",
+      "items": {
+        "tenancy": {
+          "title": "Cloisonnement strict",
+          "body": "Base partagée avec politiques RLS et double contrôle des droits à chaque requête : aucune donnée ne franchit les frontières d’une entreprise ou d’un projet."
+        },
+        "dashboards": {
+          "title": "10 tableaux de bord, 100 indicateurs",
+          "body": "Indicateurs réels calculés depuis vos données : pilotage général, architecture, technique, chantier, qualité, documentaire, finance, ressources, IA et 3D/4D."
+        },
+        "ged": {
+          "title": "GED, versions et visas",
+          "body": "Versions immuables, empreinte SHA-256, circuit de visa documenté et analyse antivirus avant diffusion."
+        },
+        "bim": {
+          "title": "BIM, 3D et 4D",
+          "body": "Import IFC, extraction des quantités, détection des collisions, liaison des activités aux éléments et simulation temporelle."
+        },
+        "ai": {
+          "title": "Assistant IA sourcé",
+          "body": "Questions en arabe, français et anglais sur les seules données de votre projet, avec citations cliquables et outils MCP extensibles."
+        },
+        "field": {
+          "title": "Terrain hors ligne",
+          "body": "Visites, observations, réserves et contrôles depuis le mobile, enregistrés localement puis synchronisés avec gestion des conflits et historique."
+        }
+      }
+    },
+    "lifecycle": {
+      "eyebrow": "Cycle de vie du projet",
+      "title": "Un parcours unique de l’étude à l’exploitation",
+      "subtitle": "Chaque étape s’appuie sur la précédente avec des données liées : le même bâtiment, niveau et lot suivent la conception, l’exécution et la réception.",
+      "stepLabel": "Étape {number}",
+      "steps": {
+        "design": {
+          "title": "Études et planification",
+          "body": "Plans architecturaux et techniques, versions et visas, quantités initiales et planning."
+        },
+        "execution": {
+          "title": "Exécution et suivi",
+          "body": "Visites de chantier, photos, observations et réserves, rapports journaliers et liaison 4D au modèle."
+        },
+        "control": {
+          "title": "Qualité et finance",
+          "body": "Contrôles qualité et non-conformités, attachements, situations, factures, paiements et retenues."
+        },
+        "handover": {
+          "title": "Réception et exploitation",
+          "body": "Réceptions partielles, provisoires et définitives, levées de réserves, DOE, garanties, passeport bâtiment et maintenance."
+        }
+      }
+    },
+    "showcase": {
+      "eyebrow": "Aperçu de la plateforme",
+      "title": "Une interface dense mais lisible, pensée pour l’arabe",
+      "subtitle": "Tableaux de bord, tables filtrables et diagrammes de Gantt — en RTL complet, thèmes clair et sombre.",
+      "imageAlt": "Capture du tableau de bord des projets de la plateforme P01 en arabe",
+      "caption": "Capture réelle de l’environnement de développement avec données de démonstration.",
+      "points": {
+        "dashboards": "Indicateurs en direct via SSE",
+        "planning": "Diagramme de Gantt et chemin critique",
+        "bim": "Visionneuse 3D/4D dans le navigateur",
+        "assistant": "Assistant répondant avec sources cliquables"
+      }
+    },
+    "security": {
+      "eyebrow": "Sécurité et confiance",
+      "title": "Conçue pour les données sensibles dès la première ligne",
+      "subtitle": "Cloisonnement au niveau de la base, refus par défaut et traçabilité de chaque opération sensible.",
+      "items": {
+        "rls": {
+          "title": "Cloisonnement au niveau des lignes",
+          "body": "Politiques RLS avec FORCE ROW LEVEL SECURITY et rôle applicatif non propriétaire, vérifiées automatiquement sur toutes les tables."
+        },
+        "mfa": {
+          "title": "Authentification forte",
+          "body": "Argon2id, TOTP obligatoire pour les rôles d’administration et de finance, sessions sécurisées et gestion des appareils."
+        },
+        "audit": {
+          "title": "Journal d’audit chaîné",
+          "body": "Journal append-only de chaque création, modification, visa et téléchargement, chaîné en SHA-256 et exporté périodiquement."
+        },
+        "backup": {
+          "title": "Sauvegardes et restauration testées",
+          "body": "Sauvegardes complètes, différentielles et WAL continu, avec exercices de restauration documentés."
+        }
+      }
+    },
+    "cta": {
+      "title": "Prêt à réunir vos projets au même endroit ?",
+      "body": "Connectez-vous à votre espace de travail ou créez votre compte et votre première entreprise en quelques minutes.",
+      "primary": "Créer un compte",
+      "secondary": "Se connecter"
+    },
+    "footer": {
+      "tagline": "Plateforme multi-entreprises de gestion de projets de construction et d’ingénierie.",
+      "rights": "© {year} P01. Tous droits réservés.",
+      "note": "Page de présentation — les données de démonstration sont accessibles après connexion."
+    }
+  },
   "common": {
     "appName": "P01 Platform",
     "tagline": "Gestion de projets de construction et d’ingénierie",
@@ -99,7 +230,8 @@
     "invalidCredentials": "Adresse e-mail ou mot de passe incorrect.",
     "mfaInvalid": "Code incorrect ou expiré.",
     "signUpDisabledHint": "Si l’inscription est fermée, demandez à votre administrateur de créer votre compte.",
-    "signedInAs": "Connecté en tant que {name}"
+    "signedInAs": "Connecté en tant que {name}",
+    "backToHome": "Retour à l’accueil"
   },
   "nav": {
     "groups": {
@@ -286,6 +418,7 @@
       "averageProgress": "Avancement moyen",
       "openSnags": "Réserves ouvertes",
       "performance": "Indice de performance",
+      "noProjectsYet": "L’indice sera calculé après la création du premier projet.",
       "financialPosition": "Position financière par devise",
       "noFinancials": "Aucune donnée financière pour le moment.",
       "unavailable": "Les indicateurs de l’entreprise sont indisponibles.",
@@ -1844,6 +1977,7 @@
       "models": "Modèles",
       "viewer": "Visionneuse 3D",
       "fourD": "Planning 4D",
+      "comparison": "Comparaison",
       "clashes": "Collisions",
       "pointClouds": "Nuages de points",
       "quantities": "Quantités"
@@ -1852,7 +1986,7 @@
       "uploadModel": "Importer un modèle IFC",
       "uploadPointCloud": "Importer un nuage de points",
       "detectClashes": "Détecter les collisions",
-      "generateRender": "Générer l’animation",
+      "generateRender": "Générer la vidéo",
       "createSnag": "Créer une réserve",
       "download": "Télécharger",
       "delete": "Supprimer",
@@ -1894,10 +2028,12 @@
       "description": "Indicateurs en direct des modèles, liaisons 4D, collisions et quantités.",
       "g03Title": "G03 — Coordination technique",
       "g03Hint": "Avancement par discipline technique et alertes de coordination.",
+      "bucketsTitle": "Avancement par discipline",
       "g10Title": "G10 — 3D/4D et jumeau numérique",
       "g10Hint": "Maturité des modèles, couverture 4D et résolution des collisions.",
       "quickTitle": "Accès rapide",
       "modelsHint": "Importer et traiter les modèles IFC",
+      "viewerHint": "Afficher le modèle 3D et colorer les éléments selon leur état 4D",
       "clashesHint": "Examiner les collisions et créer des réserves",
       "pointCloudsHint": "Consulter les nuages de points topographiques",
       "quantitiesHint": "Extraire les quantités des modèles"
@@ -1970,7 +2106,7 @@
     },
     "fourD": {
       "title": "Planning 4D",
-      "description": "Liez les éléments du modèle aux activités du planning et générez des animations d’avancement.",
+      "description": "Liez les éléments du modèle aux activités du planning et générez des vidéos d’avancement.",
       "timelineEmpty": "Aucun élément lié",
       "timelineEmptyBody": "Liez les éléments du modèle aux activités du planning depuis la visionneuse 3D.",
       "linksTitle": "Liaisons 4D",
@@ -1980,10 +2116,10 @@
       "activity": "Activité",
       "dates": "Dates",
       "progress": "Avancement",
-      "renderTitle": "Animations d’avancement",
-      "renderDescription": "Générez des animations GIF à partir du planning actuel.",
-      "renderEmpty": "Aucune animation",
-      "renderEmptyBody": "Générez la première animation de l’évolution du projet.",
+      "renderTitle": "Vidéos d’avancement",
+      "renderDescription": "Générez une vidéo MP4 de l’évolution du projet à partir du planning actuel.",
+      "renderEmpty": "Aucune vidéo",
+      "renderEmptyBody": "Générez la première vidéo de l’évolution du projet.",
       "renderForm": {
         "name": "Nom",
         "startDate": "Date de début",
@@ -1996,6 +2132,44 @@
         "ready": "Prêt",
         "failed": "Échec"
       }
+    },
+    "comparison": {
+      "title": "Comparaison prévu / réalisé",
+      "description": "Comparez l’avancement planifié dans le temps à l’avancement réel des éléments du modèle.",
+      "date": "Date de référence",
+      "tolerance": "Tolérance (%)",
+      "colorMode": "Coloration du modèle",
+      "verdictFilter": "Filtrer par verdict",
+      "allVerdicts": "Tous les verdicts",
+      "modes": {
+        "planned": "Prévu",
+        "actual": "Réalisé",
+        "variance": "Écart"
+      },
+      "verdicts": {
+        "ahead": "En avance",
+        "on_track": "Dans les délais",
+        "behind": "En retard",
+        "unlinked": "Non lié"
+      },
+      "plannedProgress": "Avancement prévu",
+      "actualProgress": "Avancement réalisé",
+      "variance": "Écart",
+      "lateElements": "Éléments en retard",
+      "late": "En retard",
+      "elementInfo": "Informations de l’élément",
+      "selectElement": "Sélectionnez un élément dans le tableau ou le modèle",
+      "noSelection": "Aucun élément sélectionné",
+      "elementsTitle": "Éléments",
+      "elementsCount": "{shown} sur {total} éléments affichés",
+      "emptyTitle": "Aucun élément",
+      "emptyBody": "Liez les éléments du modèle au planning pour afficher la comparaison.",
+      "element": "Élément",
+      "verdict": "Verdict",
+      "activities": "Activités",
+      "plannedShort": "Prévu",
+      "actualShort": "Réalisé",
+      "loadError": "La comparaison n’a pas pu être chargée"
     },
     "clashes": {
       "title": "Collisions",
@@ -2078,8 +2252,8 @@
       "clashDescription": "Choisissez deux modèles prêts.",
       "snagTitle": "Créer une réserve depuis une collision",
       "snagDescription": "Une réserve liée à cette collision sera créée.",
-      "renderTitle": "Générer une animation 4D",
-      "renderDescription": "Choisissez la période et le nombre d’images."
+      "renderTitle": "Générer une vidéo 4D",
+      "renderDescription": "Choisissez la période et le nombre d’images pour créer une vidéo MP4."
     },
     "fields": {
       "name": "Nom",
@@ -2107,7 +2281,7 @@
     "errors": {
       "modelUploadFailed": "Le téléversement du modèle a échoué",
       "pointCloudUploadFailed": "Le téléversement du nuage de points a échoué",
-      "renderFailed": "L’animation n’a pas pu être générée",
+      "renderFailed": "La vidéo n’a pas pu être générée",
       "clashFailed": "La détection des collisions a échoué",
       "linkFailed": "L’élément n’a pas pu être lié",
       "unlinkFailed": "La liaison n’a pas pu être supprimée",
@@ -2124,8 +2298,8 @@
       "pointCloudImportFailed": "L’importation du nuage de points a échoué",
       "clashDetectionDone": "Détection des collisions terminée",
       "clashDetectionEmpty": "Aucune collision trouvée",
-      "renderGenerated": "Animation générée",
-      "renderFailed": "La génération de l’animation a échoué",
+      "renderGenerated": "Vidéo générée",
+      "renderFailed": "La génération de la vidéo a échoué",
       "linkCreated": "Liaison créée",
       "linkRemoved": "Liaison supprimée",
       "snagCreated": "Réserve créée",
@@ -2249,6 +2423,10 @@
       "photo": "Photo",
       "recommendation": "Recommandation",
       "tool": "Outil"
+    },
+    "providers": {
+      "extractive": "Moteur extractif",
+      "deterministic": "Règles déterministes"
     },
     "documents": {
       "title": "Base de connaissances",

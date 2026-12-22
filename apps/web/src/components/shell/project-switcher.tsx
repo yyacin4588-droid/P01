@@ -35,11 +35,12 @@ export function ProjectSwitcher() {
         <Button
           variant="ghost"
           size="sm"
-          className="hidden max-w-52 gap-1.5 md:inline-flex"
+          className="hidden max-w-44 gap-1.5 md:inline-flex xl:max-w-56 2xl:max-w-64"
+          title={current?.name ?? t('projects')}
           aria-label={`${t('switchProject')}: ${current?.name ?? t('projects')}`}
         >
           <FolderKanban aria-hidden="true" className="text-muted-foreground" />
-          <span className="truncate">{current?.name ?? t('projects')}</span>
+          <span className="max-w-32 truncate xl:max-w-44">{current?.name ?? t('projects')}</span>
           <ChevronsUpDown aria-hidden="true" className="text-muted-foreground" />
         </Button>
       </DropdownMenuTrigger>

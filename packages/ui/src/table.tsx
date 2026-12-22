@@ -10,7 +10,12 @@ export function Table({ className, ...props }: React.ComponentProps<'table'>) {
 }
 
 export function TableHeader({ className, ...props }: React.ComponentProps<'thead'>) {
-  return <thead className={cn('[&_tr]:border-b', className)} {...props} />;
+  return (
+    <thead
+      className={cn('bg-muted/30 [&_tr]:border-b [&_tr]:hover:bg-transparent', className)}
+      {...props}
+    />
+  );
 }
 
 export function TableBody({ className, ...props }: React.ComponentProps<'tbody'>) {
@@ -30,7 +35,7 @@ export function TableRow({ className, ...props }: React.ComponentProps<'tr'>) {
   return (
     <tr
       className={cn(
-        'border-b border-border transition-colors hover:bg-muted/40 data-[state=selected]:bg-muted',
+        'border-b border-border transition-colors duration-150 hover:bg-muted/40 data-[state=selected]:bg-muted',
         className,
       )}
       {...props}

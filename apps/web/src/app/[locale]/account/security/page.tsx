@@ -294,8 +294,14 @@ export default function AccountSecurityPage() {
             <div className="space-y-4">
               <p className="text-sm text-muted-foreground">{t('scanHint')}</p>
               <div className="flex flex-col gap-4 sm:flex-row sm:items-start">
-                <div className="rounded-lg border border-border bg-white p-3">
-                  <QRCodeSVG value={totpUri} size={176} aria-label={t('totpUri')} />
+                <div className="rounded-lg border border-border bg-[var(--qr-surface)] p-3 text-[var(--qr-ink)]">
+                  <QRCodeSVG
+                    value={totpUri}
+                    size={176}
+                    bgColor="transparent"
+                    fgColor="currentColor"
+                    aria-label={t('totpUri')}
+                  />
                 </div>
                 <div className="min-w-0 flex-1 space-y-3">
                   {secret ? (
