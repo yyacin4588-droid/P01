@@ -196,6 +196,12 @@ export interface BimClashFilters {
   readonly page?: number;
 }
 
+export interface BimComparisonFilters {
+  readonly date?: string;
+  readonly tolerance?: number;
+  readonly modelId?: string;
+}
+
 export interface AcceptanceFilters {
   readonly search?: string;
   readonly status?: string;
@@ -543,6 +549,15 @@ export const queryKeys = {
     ['bim-element-links', tenantId, projectId, elementId ?? ''] as const,
   bimTimeline: (tenantId: string, projectId: string) =>
     ['bim-timeline', tenantId, projectId] as const,
+  bimComparison: (tenantId: string, projectId: string, filters: BimComparisonFilters = {}) =>
+    [
+      'bim-comparison',
+      tenantId,
+      projectId,
+      filters.date ?? '',
+      filters.tolerance ?? 5,
+      filters.modelId ?? '',
+    ] as const,
   bimClashes: (tenantId: string, projectId: string, filters: BimClashFilters = {}) =>
     [
       'bim-clashes',

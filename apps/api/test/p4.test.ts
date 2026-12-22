@@ -1,4 +1,5 @@
 import type { INestApplication } from '@nestjs/common';
+import { spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
@@ -17,6 +18,7 @@ const currentDirectory = dirname(fileURLToPath(import.meta.url));
 const ifcFixture = readFileSync(
   resolve(currentDirectory, '../../../packages/bim/test/fixtures/minimal.ifc'),
 );
+const ffmpegAvailable = spawnSync('ffmpeg', ['-version'], { stdio: 'ignore' }).status === 0;
 
 interface TenantFixture {
   readonly agent: TestAgent;
@@ -334,6 +336,111 @@ describe('P4 BIM HTTP workflow', () => {
     expect(unlinked).toHaveLength(1);
   });
 
+  it('compares planned and actual 4D progress by date, model and tolerance', async () => {
+    const onTrack = await alpha.agent
+      .get(`/api/v1/tenants/${alpha.tenantId}/projects/${alphaProjectId}/bim/4d/planned-actual`)
+      .query({ date: '2026-01-07' })
+      .expect(200);
+    expect(onTrack.body).toMatchObject({
+      date: '2026-01-07',
+      tolerance: 5,
+      modelId: null,
+      summary: {
+        total: 2,
+        linked: 1,
+        unlinked: 1,
+        ahead: 0,
+        onTrack: 1,
+        behind: 0,
+        late: 0,
+        plannedProgress: 50,
+        actualProgress: 50,
+        variance: 0,
+      },
+    });
+    interface ComparisonElement {
+      readonly id: string;
+      readonly plannedStartDate: string | null;
+      readonly plannedEndDate: string | null;
+      readonly plannedProgress: number;
+      readonly actualProgress: number;
+      readonly variance: number;
+      readonly verdict: string;
+      readonly late: boolean;
+      readonly status: string;
+      readonly activities: readonly unknown[];
+    }
+    const linked = (onTrack.body as { elements: ComparisonElement[] }).elements.find(
+      (element) => element.id === elementAId,
+    );
+    expect(linked).toMatchObject({
+      plannedStartDate: '2026-01-05T00:00:00.000Z',
+      plannedEndDate: '2026-01-09T00:00:00.000Z',
+      plannedProgress: 50,
+      actualProgress: 50,
+      variance: 0,
+      verdict: 'on_track',
+      late: false,
+      status: 'in_progress',
+    });
+    expect(linked?.activities).toHaveLength(1);
+
+    const behind = await alpha.agent
+      .get(`/api/v1/tenants/${alpha.tenantId}/projects/${alphaProjectId}/bim/4d/planned-actual`)
+      .query({ date: '2026-01-09' })
+      .expect(200);
+    const behindElement = (behind.body as { elements: ComparisonElement[] }).elements.find(
+      (element) => element.id === elementAId,
+    );
+    expect(behindElement).toMatchObject({
+      plannedProgress: 100,
+      actualProgress: 50,
+      verdict: 'behind',
+      late: false,
+    });
+    expect(behind.body.summary.behind).toBe(1);
+    expect(behind.body.summary.variance).toBe(-50);
+
+    const late = await alpha.agent
+      .get(`/api/v1/tenants/${alpha.tenantId}/projects/${alphaProjectId}/bim/4d/planned-actual`)
+      .query({ date: '2026-01-10' })
+      .expect(200);
+    const lateElement = (late.body as { elements: ComparisonElement[] }).elements.find(
+      (element) => element.id === elementAId,
+    );
+    expect(lateElement).toMatchObject({ late: true, verdict: 'behind' });
+    expect(late.body.summary.late).toBe(1);
+
+    const tolerant = await alpha.agent
+      .get(`/api/v1/tenants/${alpha.tenantId}/projects/${alphaProjectId}/bim/4d/planned-actual`)
+      .query({ date: '2026-01-09', tolerance: 50 })
+      .expect(200);
+    const tolerantElement = (tolerant.body as { elements: ComparisonElement[] }).elements.find(
+      (element) => element.id === elementAId,
+    );
+    expect(tolerant.body.tolerance).toBe(50);
+    expect(tolerantElement?.verdict).toBe('on_track');
+
+    const byModel = await alpha.agent
+      .get(`/api/v1/tenants/${alpha.tenantId}/projects/${alphaProjectId}/bim/4d/planned-actual`)
+      .query({ date: '2026-01-07', modelId: structureModelId })
+      .expect(200);
+    expect(byModel.body.modelId).toBe(structureModelId);
+    expect(byModel.body.summary.total).toBe(1);
+    expect(byModel.body.summary.unlinked).toBe(1);
+    expect(byModel.body.elements[0].id).toBe(elementBId);
+    expect(byModel.body.elements[0].verdict).toBe('unlinked');
+
+    await alpha.agent
+      .get(`/api/v1/tenants/${alpha.tenantId}/projects/${alphaProjectId}/bim/4d/planned-actual`)
+      .query({ tolerance: 51 })
+      .expect(400);
+    await alpha.agent
+      .get(`/api/v1/tenants/${alpha.tenantId}/projects/${alphaProjectId}/bim/4d/planned-actual`)
+      .query({ date: 'not-a-date' })
+      .expect(400);
+  });
+
   it('detects clashes, updates their status and creates a snag', async () => {
     const detection = await alpha.agent
       .post(`/api/v1/tenants/${alpha.tenantId}/projects/${alphaProjectId}/bim/clashes/detect`)
@@ -447,10 +554,14 @@ describe('P4 BIM HTTP workflow', () => {
         `/api/v1/tenants/${alpha.tenantId}/projects/${alphaProjectId}/bim/progress-renders/${renderId}/download`,
       )
       .expect(200);
-    const gifResponse = await fetch(renderDownload.body.download.url as string);
-    expect(gifResponse.status).toBe(200);
-    const gif = Buffer.from(await gifResponse.arrayBuffer());
-    expect(gif.subarray(0, 6).toString('ascii')).toBe('GIF89a');
+    const renderFile = await fetch(renderDownload.body.download.url as string);
+    expect(renderFile.status).toBe(200);
+    const bytes = Buffer.from(await renderFile.arrayBuffer());
+    if (ffmpegAvailable) {
+      expect(bytes.subarray(4, 8).toString('ascii')).toBe('ftyp');
+    } else {
+      expect(bytes.subarray(0, 6).toString('ascii')).toBe('GIF89a');
+    }
   });
 
   it('computes the G03 and G10 dashboards', async () => {

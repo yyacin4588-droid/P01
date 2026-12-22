@@ -58,6 +58,7 @@ const environmentSchema = z.object({
   WHATSAPP_GRAPH_BASE_URL: z.url().default('https://graph.facebook.com'),
   WHATSAPP_VERIFY_TOKEN: z.string().min(8).optional(),
   WHATSAPP_APP_SECRET: z.string().min(16).optional(),
+  FFMPEG_PATH: z.string().min(1).optional(),
 });
 
 const schema = environmentSchema.superRefine((value, context) => {
@@ -196,5 +197,8 @@ export const env = {
     graphBaseUrl: values.WHATSAPP_GRAPH_BASE_URL.replace(/\/+$/, ''),
     verifyToken: values.WHATSAPP_VERIFY_TOKEN ?? '',
     appSecret: values.WHATSAPP_APP_SECRET ?? '',
+  },
+  bim: {
+    ffmpegPath: values.FFMPEG_PATH ?? 'ffmpeg',
   },
 } as const;

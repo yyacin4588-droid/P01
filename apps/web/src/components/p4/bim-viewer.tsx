@@ -4,9 +4,23 @@ import { useTranslations } from 'next-intl';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import * as THREE from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
-import type { FourDElement, FourDTimeline } from '@/lib/types';
+import type {
+  BimComparisonMode,
+  FourDElement,
+  FourDTimeline,
+  PlannedActualComparison,
+  PlannedActualElementResult,
+} from '@/lib/types';
 
-type ElementState = 'upcoming' | 'in_progress' | 'completed' | 'delayed' | 'unlinked';
+type ElementState =
+  | 'upcoming'
+  | 'in_progress'
+  | 'completed'
+  | 'delayed'
+  | 'unlinked'
+  | 'ahead'
+  | 'on_track'
+  | 'behind';
 
 const STATE_COLORS: Readonly<Record<ElementState, string>> = {
   upcoming: '#cbd5e1',
@@ -14,6 +28,9 @@ const STATE_COLORS: Readonly<Record<ElementState, string>> = {
   completed: '#16a34a',
   delayed: '#dc2626',
   unlinked: '#94a3b8',
+  ahead: '#16a34a',
+  on_track: '#2563eb',
+  behind: '#dc2626',
 };
 
 const MAX_MESHES = 25_000;
@@ -36,9 +53,40 @@ function elementState(element: FourDElement | undefined, dateMs: number): Elemen
   return element.progress >= 99.999 ? 'completed' : 'delayed';
 }
 
+function comparisonState(
+  element: PlannedActualElementResult | undefined,
+  mode: BimComparisonMode,
+): ElementState {
+  if (!element || element.verdict === 'unlinked') {
+    return 'unlinked';
+  }
+  if (mode === 'planned') {
+    if (element.plannedProgress >= 99.999) {
+      return 'completed';
+    }
+    if (element.plannedProgress <= 0) {
+      return 'upcoming';
+    }
+    return 'in_progress';
+  }
+  if (mode === 'actual') {
+    if (element.actualProgress >= 99.999) {
+      return 'completed';
+    }
+    if (element.late || element.verdict === 'behind') {
+      return 'delayed';
+    }
+    return 'in_progress';
+  }
+  return element.verdict;
+}
+
 interface BimViewerProps {
   readonly fileUrl: string | null;
   readonly timeline: FourDTimeline | undefined;
+  readonly comparison?: PlannedActualComparison | undefined;
+  readonly comparisonMode?: BimComparisonMode;
+  readonly modelId?: string | undefined;
   readonly date: string;
   readonly selectedExpressId: number | null;
   readonly onSelect: (expressId: number | null) => void;
@@ -48,6 +96,9 @@ interface BimViewerProps {
 export function BimViewer({
   fileUrl,
   timeline,
+  comparison,
+  comparisonMode = 'variance',
+  modelId,
   date,
   selectedExpressId,
   onSelect,
@@ -72,11 +123,32 @@ export function BimViewer({
   const [meshCount, setMeshCount] = useState(0);
 
   const timelineByExpressId = useMemo(
-    () => new Map((timeline?.elements ?? []).map((element) => [element.expressId, element])),
-    [timeline],
+    () =>
+      new Map(
+        (timeline?.elements ?? [])
+          .filter((element) => !modelId || element.modelId === modelId)
+          .map((element) => [element.expressId, element]),
+      ),
+    [timeline, modelId],
   );
   const timelineByExpressIdRef = useRef(timelineByExpressId);
   timelineByExpressIdRef.current = timelineByExpressId;
+
+  const comparisonByExpressId = useMemo(
+    () =>
+      new Map(
+        (comparison?.elements ?? [])
+          .filter((element) => !modelId || element.modelId === modelId)
+          .map((element) => [element.expressId, element]),
+      ),
+    [comparison, modelId],
+  );
+  const comparisonByExpressIdRef = useRef(comparisonByExpressId);
+  comparisonByExpressIdRef.current = comparisonByExpressId;
+  const comparisonRef = useRef(comparison);
+  comparisonRef.current = comparison;
+  const comparisonModeRef = useRef(comparisonMode);
+  comparisonModeRef.current = comparisonMode;
 
   useEffect(() => {
     timelineRef.current = timeline;
@@ -130,6 +202,9 @@ export function BimViewer({
         transparent: true,
         opacity: 0.65,
       }),
+      ahead: new THREE.MeshStandardMaterial({ color: STATE_COLORS.ahead, roughness: 0.75 }),
+      on_track: new THREE.MeshStandardMaterial({ color: STATE_COLORS.on_track, roughness: 0.75 }),
+      behind: new THREE.MeshStandardMaterial({ color: STATE_COLORS.behind, roughness: 0.75 }),
     };
     const helper = new THREE.BoxHelper(new THREE.Object3D(), new THREE.Color('#f59e0b'));
     helper.visible = false;
@@ -217,6 +292,9 @@ export function BimViewer({
         const modelID = ifcApi.OpenModel(buffer, { COORDINATE_TO_ORIGIN: true });
         const meshes = meshesRef.current;
         const map = timelineByExpressIdRef.current;
+        const comparisonMap = comparisonByExpressIdRef.current;
+        const hasComparison = comparisonRef.current !== undefined;
+        const mode = comparisonModeRef.current;
         const dateMs = Date.parse(`${dateRef.current}T12:00:00Z`);
         let count = 0;
         ifcApi.StreamAllMeshes(modelID, (flatMesh) => {
@@ -227,8 +305,9 @@ export function BimViewer({
           if (meshes.has(expressId)) {
             return;
           }
-          const element = map.get(expressId);
-          const state = elementState(element, dateMs);
+          const state = hasComparison
+            ? comparisonState(comparisonMap.get(expressId), mode)
+            : elementState(map.get(expressId), dateMs);
           for (let index = 0; index < flatMesh.geometries.size(); index += 1) {
             const placed = flatMesh.geometries.get(index);
             const ifcGeometry = ifcApi.GetGeometry(modelID, placed.geometryExpressID);
@@ -338,10 +417,12 @@ export function BimViewer({
     }
     const dateMs = Date.parse(`${date}T12:00:00Z`);
     for (const [expressId, mesh] of meshesRef.current) {
-      const state = elementState(timelineByExpressId.get(expressId), dateMs);
+      const state = comparison
+        ? comparisonState(comparisonByExpressId.get(expressId), comparisonMode)
+        : elementState(timelineByExpressId.get(expressId), dateMs);
       mesh.material = materials[state];
     }
-  }, [date, timelineByExpressId]);
+  }, [date, timelineByExpressId, comparison, comparisonByExpressId, comparisonMode]);
 
   useEffect(() => {
     const helper = helperRef.current;

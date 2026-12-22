@@ -5,6 +5,7 @@ import {
   aiRecommendationIdParamSchema,
   askAiSchema,
   attendeeSchema,
+  bimPlannedActualQuerySchema,
   certificationLineSchema,
   checklistItemSchema,
   createAcceptanceSchema,
@@ -529,6 +530,14 @@ describe('bim schemas', () => {
       createBimProgressRenderSchema.safeParse({ name: 'Vidéo', startDate: d2, endDate: d1 })
         .success,
     ).toBe(false);
+
+    expect(bimPlannedActualQuerySchema.parse({})).toMatchObject({ tolerance: 5 });
+    expect(bimPlannedActualQuerySchema.parse({ date: '', tolerance: '12' })).toMatchObject({
+      date: null,
+      tolerance: 12,
+    });
+    expect(bimPlannedActualQuerySchema.safeParse({ tolerance: 51 }).success).toBe(false);
+    expect(bimPlannedActualQuerySchema.safeParse({ modelId: 'not-a-uuid' }).success).toBe(false);
   });
 });
 

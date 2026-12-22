@@ -39,6 +39,7 @@ import {
   bimElementIdParamSchema,
   bimElementLinkParamSchema,
   bimModelIdParamSchema,
+  bimPlannedActualQuerySchema,
   bimPointCloudIdParamSchema,
   bimProgressRenderIdParamSchema,
   bimQuantitiesQuerySchema,
@@ -58,6 +59,7 @@ import {
   type BimElementIdParam,
   type BimElementLinkParam,
   type BimModelIdParam,
+  type BimPlannedActualQuery,
   type BimPointCloudIdParam,
   type BimProgressRenderIdParam,
   type BimQuantitiesQuery,
@@ -274,6 +276,18 @@ export class BimController {
     params: Pick<BimModelIdParam, 'tenantId' | 'projectId'>,
   ) {
     return getFourDTimeline(this.db, params.tenantId, user.id, params.projectId);
+  }
+
+  @Get('4d/planned-actual')
+  @RequirePermission('bim:read')
+  @ApiOperation({ summary: 'Compare planned and actual 4D progress of BIM elements' })
+  async plannedActualComparison(
+    @CurrentUser() user: AuthUser,
+    @Param(new ZodValidationPipe(projectParamsSchema))
+    params: Pick<BimModelIdParam, 'tenantId' | 'projectId'>,
+    @Query(new ZodValidationPipe(bimPlannedActualQuerySchema)) query: BimPlannedActualQuery,
+  ) {
+    return this.bim.getPlannedActualComparison(params.tenantId, user.id, params.projectId, query);
   }
 
   @Get('quantities')

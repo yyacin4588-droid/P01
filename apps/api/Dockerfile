@@ -39,10 +39,11 @@ COPY packages/shared/package.json packages/shared/package.json
 RUN pnpm install --prod --frozen-lockfile --filter @p01/api...
 # PDF exports, DOE and project archives are rendered by Chromium, so the
 # runtime image must ship the matching browser build plus Arabic fonts
-# (Noto Sans/Naskh Arabic) for ar/fr/en documents.
+# (Noto Sans/Naskh Arabic) for ar/fr/en documents. ffmpeg with libx264
+# encodes the 4D progress videos (GIF is only a fallback when it is absent).
 RUN pnpm --filter @p01/api exec playwright install --with-deps chromium \
  && apt-get update \
- && apt-get install -y --no-install-recommends fonts-noto-core fonts-noto-color-emoji fonts-liberation \
+ && apt-get install -y --no-install-recommends ffmpeg fonts-noto-core fonts-noto-color-emoji fonts-liberation \
  && apt-get upgrade -y \
  && rm -rf /var/lib/apt/lists/* /root/.cache \
  && chmod -R a+rX /ms-playwright

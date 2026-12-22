@@ -417,7 +417,7 @@ pnpm format:check ✅ 95 ملفًا نُسّقت (2026-11-26)، والبوابة
 - **تحميل Playwright يحتاج تعطيل تحقق TLS مؤقتًا** → `NODE_TLS_REJECT_UNAUTHORIZED=0` بسبب شهادة وسيطة موقعة ذاتيًا في بيئة التطوير؛ لا يُستخدم في CI.
 - **لا مستودع Git بعيد ولا `gh` CLI** → CI لم يعمل بعد، وكل التحقق محلي.
 - **لا محاكي Android/iOS ولا جهاز حقيقي** → التحقق من المحمول يقتصر على الاختبارات وبناء Expo Web.
-- **لا `ffmpeg` ولا Redis محليًا** → فيديو 4D يبقى GIF (ADR-0011)، وطابور IFC غير قابل للتشغيل محليًا.
+- **لا Redis محليًا** → طابور IFC غير قابل للتشغيل محليًا (حُدّث 2026-12-22: `ffmpeg` 9.1 متاح محليًا وأُنجز فيديو MP4 — انظر القسم الأخير).
 - **بيئة الجلسة الحالية (Linux) تحمل `node_modules` مثبّتة لـWindows** → لا يوجد ربط `@rolldown/binding-linux-x64-gnu` ولا PostgreSQL محلي، لذا تعذّر تشغيل `pnpm test` الكامل؛ أُضيف ربط Linux يدويًا داخل `node_modules` (خارج Git) لتشغيل اختبارات الوحدة، وتبقى اختبارات التكامل/الـSSE على CI.
 
 ## ما أُنجز في P4 (BIM و3D/4D)
@@ -437,9 +437,9 @@ pnpm format:check ✅ 95 ملفًا نُسّقت (2026-11-26)، والبوابة
 
 1. ⏳ تشغيل CI فعليًا (Postgres 18 + PgBouncer + بوابات الأمان) — لا مستودع بعيد بعد.
 2. ⏳ قياس أداء نموذج IFC أكبر من 100MB، ونقل التحليل إلى BullMQ عند الحاجة (ADR-0011).
-3. ⏳ استبدال GIF بـMP4 عند توفر `ffmpeg` في صورة العمال.
+3. ✅ استبدال GIF بـMP4 — أُنجز 2026-12-22 (ffmpeg/H.264 مع بديل GIF؛ انظر القسم الأخير).
 4. ⏳ ترقية كشف التصادمات إلى تقاطع مثلثات/BVH أو IfcOpenShell خلف نفس العقد (ADR-0012).
-5. ⏳ مقارنة prévu/réalisé، جولة WebXR، وPotree للمسح النقطي — **أُعلن رسميًا نطاقًا تاليًا صريحًا بعد P6** (لم يُنفذ، ولا يُعد جزءًا من نواة P4 المكتملة؛ ينتظر تثبيت أولوية العميل بعد CI).
+5. ✅ مقارنة prévu/réalisé (المستوى الزمني/التخطيطي) — أُنجزت 2026-12-22 (انظر القسم الأخير)؛ يبقى **المقارنة البصرية المعتمدة على مسح Potree/الموقع**، وجولة WebXR، وPotree للمسح النقطي ضمن نطاق تالٍ ينتظر بيانات المسح وقرار العميل (القرار 45).
 6. ✅ بث SSE للوحات (مؤجل من P2/P3) — نُفذ في 2026-11-18.
 
 ## ما أُنجز في P5 (الذكاء الاصطناعي وWhatsApp)
@@ -711,3 +711,25 @@ pnpm format:check ✅ 95 ملفًا نُسّقت (2026-11-26)، والبوابة
 13. ✅ **CI أخضر بالكامل**: تشغيل GitHub Actions ‏`49600251447` على `a226145` ناجح في كل الوظائف — الجودة (format/lint/typecheck/`test:coverage` ‏936+4 متخطاة/build/OpenAPI/PgBouncer isolation)، بوابات الأمان (gitleaks/audit/Semgrep/Trivy config)، ومسح صورتي API وWeb ثم دفعهما إلى GHCR.
 14. ✅ **Production Readiness Assessment** ‏(`docs/PRODUCTION_READINESS_ASSESSMENT.md`): سؤالا التشغيل البارد والاستعادة بأدلة فعلية — صور GHCR موثقة بـdigest، وتمرين pg_dump/pg_restore محلي مطابق تمامًا (أعداد، هاش تدقيق، RLS ‏209 سياسة/72 جدولًا)، وفحص ملفات 40/40 بـSHA-256. أُصلح: عنوان API في صورة web عبر متغير مستودع `P01_PUBLIC_URL`، ووسوم `image:` لصورتي api/web في compose الإنتاجي. يبقى `BLOCKED` خارجيًا: تشغيل بارد فعلي وتمرين pgBackRest/PITR على staging (لا Docker على جهاز التطوير).
 15. ✅ **Web Image Configuration Verification** ‏(`docs/WEB_IMAGE_CONFIG_VERIFICATION.md`): أُثبت تجريبيًا تضمين `NEXT_PUBLIC_API_URL` وقت البناء (sentinel في الحزم، وغياب اسم المتغير من standalone). أُغلق السقوط الصامت: حارس CI يفشل في مسار نشر web إن غاب `P01_PUBLIC_URL` (غير مضبوط حاليًا: `total_count=0`) أو كان placeholder/محليًا/غير https، وحارس Dockerfile ضد القيمة الفارغة. أي دفع قادم إلى `main` سيفشل عمدًا في وظيفة web حتى يُضبط المتغير.
+
+## إنجاز فيديو 4D ‏MP4 عبر ffmpeg مع بديل GIF (2026-12-22)
+
+1. ✅ `packages/bim/src/progress-render.ts`: فُصلت خطة الإطارات (`createProgressFramePlan`) ورسم الإطار (`drawProgressFrame`) عن الترميز؛ `renderProgressGif` يعيد استخدامهما حرفيًا فلا يختلف GIF عن MP4 بصريًا.
+2. ✅ `packages/bim/src/progress-video.ts`: `renderProgressMp4` يدفع إطارات RGBA الخام إلى `ffmpeg` (`libx264`، `yuv420p`، `+faststart`، 10fps، padding للأبعاد الفردية) عبر ملف مؤقت يُنظّف دائمًا؛ `ProgressVideoUnavailableError` تُرفع فقط عند `ENOENT` (غياب ffmpeg).
+3. ✅ `apps/api/src/bim/bim.service.ts`: `createAndRenderProgress` يحاول MP4 أولًا ويحفظ `video/mp4` بامتداد `.mp4`، ولا يرجع إلى GIF إلا عند `ProgressVideoUnavailableError`؛ متغير `FFMPEG_PATH` اختياري في `env.ts` موثق في `.env.example`.
+4. ✅ الواجهة والترجمات ar/fr/en حُدّثت من «رسوم GIF» إلى فيديوهات MP4؛ Dockerfile ‏API يثبت `ffmpeg` (مع Chromium والخطوط)، وCI يثبت `ffmpeg` قبل الاختبارات.
+5. ✅ الاختبارات: 43 اختبار حزمة BIM (منها MP4 حقيقي، أبعاد فردية، ffmpeg مفقود، فشل المرمّز، خرج فارغ) واختبار P4 التكاملي يتحقق من `ftyp` لـMP4 (و`GIF89a` عند غياب ffmpeg)؛ تم التحقق من الملف بـ`ffprobe`: h264 ‏320×180 ‏yuv420p بمدة 0.4s.
+6. ✅ تحديث ADR-0011 والوثائق (`REMAINING_WORK` ومصفوفة الجاهزية والتقرير النهائي)؛ المرحلة 8 تبقى محجوبة للبنود غير المكتملة (BVH/IfcOpenShell، WebXR، Potree، >100MB، والمقارنة البصرية بالسحابة النقطية).
+7. ✅ التحقق الكامل (2026-12-22): `pnpm lint` 17/17، `pnpm typecheck` 17/17، `pnpm test` 15/15 (BIM 43)، `pnpm test:coverage` 15/15 (بوابات التغطية الثماني PASS)، `pnpm build` 10/10، E2E ‏11/11 على بناء الإنتاج؛ `format:check` نظيف لكل ملفات المشروع (يبقى ملف جلسة غير متتبع خارج نطاق المستودع).
+8. ✅ اختبار على بيانات حقيقية في `p01_dev` (مشروع `P4-MXYXXE7L`، 2 نموذج IFC و2 عنصر): أُنشئت نشاطان جدوليان (`A1-REAL-MXYY5CDZ` مكتمل 100% و`A2-REAL-MXYY5CDZ` قيد التنفيذ 60%) ورُبط العنصران بهما عبر API؛ ثم توليد `Rendu réel MP4 REAL-MXYY5CDZ` (`01a29eaf-88f4-7542-84c9-55b3b2b7271c`): الحالة `ready`، ملف `video/mp4` ‏7028 بايت، `ffprobe`: ‏h264 ‏640×360 ‏yuv420p ‏30 إطارًا/3.0s، 30 بصمة إطار مختلفة، checksum يطابق `files.checksum_sha256`، وسلسلة التدقيق تحتوي `bim_progress_render.created/completed` و`file.upload_initialized/scanned`. الواجهة على بناء الإنتاج أظهرت الصف والأنشطة وزر التنزيل أعاد الملف دون أخطاء console. اختبار البديل على نسخة API ثانية بـ`FFMPEG_PATH=/nonexistent/p01-ffmpeg` أنتج `image/gif` ‏(GIF89a، 12 إطارًا، 640×360، 1.2s) بحالة `ready` وسجل `Generated by the P01 4D progress renderer (gif)`.
+
+## إنجاز مقارنة prévu/réalisé الزمنية (2026-12-22)
+
+1. ✅ `packages/bim/src/comparison.ts`: منطق مقارنة نقي (بلا قاعدة بيانات) يحسب التقدم المخطط لكل نشاط بدقة اليوم بتوقيت UTC (0 قبل البداية، خطي حتى 100 عند النهاية، 100 بعده)، ويقرأ التقدم الفعلي مقصوصًا ضمن 0..100، ويزن تقدم العنصر والملخص بمدة الأنشطة؛ التسامح افتراضي 5% ويُقصّ ضمن 0..50، والحكم `ahead`/`behind`/`on_track`/`unlinked`، و`late` عندما يكون الفعلي < 100 والتاريخ بعد نهاية النشاط المخططة. 10 اختبارات وحدة جديدة (إجمالي حزمة BIM 53).
+2. ✅ `packages/schemas/src/bim.ts`: مخطط استعلام `bimPlannedActualQuerySchema` (`date?`، `tolerance?` 0..50 افتراضي 5، `modelId?`) مع اختبارات المخطط (إجمالي schemas 66).
+3. ✅ `apps/api/src/bim/bim.service.ts` + `bim.controller.ts`: نقطة `GET /api/v1/tenants/:tenantId/projects/:projectId/bim/4d/planned-actual` بصلاحية `bim:read`، تُرجع الملخص والعناصر مع الأنشطة المخططة/المنفذة؛ اختبار تكامل HTTP جديد في `apps/api/test/p4.test.ts` (إجمالي API 217) وتحقق حقيقي على `p01_dev` للمشروع `P4-MXYXXE7L` عبر تواريخ وتَسامح وتصفية نموذج (قيم متقدمة/متأخرة/في المسار صحيحة).
+4. ✅ الواجهة: تبويب جديد «المقارنة» في صفحة BIM (`apps/web/src/components/p4/bim-comparison-tab.tsx`) يعرض 8 بطاقات KPI، منتقي نموذج/تاريخ/تسامح/نمط تلوين/حكم، عارض three مع تلوين planned/actual/variance، مفتاح ألوان، تفاصيل العنصر وأنشطته، وجدول العناصر المصفّى مع حالات loading/empty/error؛ `BimViewer` يدعم أوضاع المقارنة وتصفية `modelId` لمنع تصادم `expressId` بين النماذج؛ ترجمات ar/fr/en كاملة.
+5. ✅ E2E: أُضيف تبويب المقارنة إلى `e2e/p4-journey.spec.ts` مع لقطة `docs/screenshots/13-bim-comparison.png`؛ تشغيل `p4-journey.spec.ts` نجح 2/2 (setup + الرحلة) على بناء الإنتاج، وفحص متصفح حي على بيانات `P4-MXYXXE7L` أكد تغيير التاريخ/التسامح/نمط التلوين/النموذج/الحكم وتفاصيل العنصر دون أخطاء console.
+6. ✅ عُدّل عقد `docs/api/openapi.json` بالنقطة الجديدة، وحُدّثت ADR-0011 والوثائق (`REMAINING_WORK`، مصفوفة الجاهزية، التقرير النهائي، سجل قرارات العميل 45).
+7. ✅ التحقق الكامل (2026-12-22): `pnpm lint` 17/17، `pnpm typecheck` 17/17، `pnpm test` 15/15 (BIM 53، API 217)، `pnpm build` 10/10.
+8. ⏳ يبقى خارج نطاق هذه الدفعة: المقارنة البصرية «مخطط/منفذ» عبر مسح Potree/صور الموقع (تحتاج بيانات مسح حقيقية)، وBVH/IfcOpenShell، وWebXR، وPotree، وقياس >100MB — محجوبة خارجيًا أو بانتظار قرار النطاق 45.

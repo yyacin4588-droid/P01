@@ -6,6 +6,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@p01/ui';
 import { useProjectContext } from '@/components/projects/project-context';
 import { useWorkspace } from '@/components/workspace/workspace-context';
 import { BimClashesTab } from '@/components/p4/bim-clashes-tab';
+import { BimComparisonTab } from '@/components/p4/bim-comparison-tab';
 import { BimFourDTab } from '@/components/p4/bim-fourd-tab';
 import { BimModelsTab } from '@/components/p4/bim-models-tab';
 import { BimOverviewTab, type BimTabKey } from '@/components/p4/bim-overview-tab';
@@ -18,6 +19,7 @@ const TABS: readonly BimTabKey[] = [
   'models',
   'viewer',
   'fourD',
+  'comparison',
   'clashes',
   'pointClouds',
   'quantities',
@@ -58,6 +60,9 @@ export default function BimPage() {
         </TabsContent>
         <TabsContent value="fourD" className="mt-4">
           <BimFourDTab tenantId={tenant.id} projectId={project.id} />
+        </TabsContent>
+        <TabsContent value="comparison" className="mt-4">
+          <BimComparisonTab tenantId={tenant.id} projectId={project.id} />
         </TabsContent>
         <TabsContent value="clashes" className="mt-4">
           <BimClashesTab tenantId={tenant.id} projectId={project.id} />

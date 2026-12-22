@@ -137,6 +137,25 @@ test.describe('P4 BIM, 4D and digital twin journey', () => {
       fullPage: true,
     });
 
+    // ── Planned vs actual comparison ─────────────────────────────────────────
+    await page.getByRole('tab', { name: 'المقارنة' }).click();
+    await expect(page.getByRole('heading', { name: 'مقارنة المخطط بالمنفذ' })).toBeVisible();
+    await expect(page.getByText('التقدم المخطط', { exact: true }).first()).toBeVisible();
+    await expect(page.getByText('التقدم المنفذ', { exact: true }).first()).toBeVisible();
+    await expect(page.locator('#bim-comparison-date')).toBeVisible();
+    await expect(page.locator('#bim-comparison-tolerance')).toHaveValue('5');
+    await expect(page.getByText('دليل الألوان', { exact: true })).toBeVisible();
+    const comparisonCanvas = page.locator('canvas').last();
+    await expect(comparisonCanvas).toBeVisible({ timeout: 60_000 });
+    await expect(page.getByText('جارٍ تحميل النموذج…', { exact: true })).toBeHidden({
+      timeout: 60_000,
+    });
+    await expect(page.getByText('تعذر تحميل النموذج', { exact: true })).toBeHidden();
+    await page.screenshot({
+      path: 'docs/screenshots/13-bim-comparison.png',
+      fullPage: true,
+    });
+
     // ── QTO summary ──────────────────────────────────────────────────────────
     await page.getByRole('tab', { name: 'الكميات' }).click();
     await expect(page.getByText('إجمالي العناصر', { exact: true })).toBeVisible();

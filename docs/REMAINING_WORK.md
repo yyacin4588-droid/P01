@@ -1,6 +1,6 @@
 # الأعمال المتبقية — P01 Platform
 
-> **آخر تحديث**: 2026-12-15 (بعد تنفيذ المراحل 0–4 و12–13 من خطة التنفيذ الرئيسية).
+> **آخر تحديث**: 2026-12-22 (بعد إنجاز فيديو 4D ‏MP4 مع بديل GIF).
 > كل بند له حالة (`PENDING` / `IN_PROGRESS` / `DONE` / `BLOCKED`)، دليل التحقق، وسبب الحجب إن وجد.
 > الحكم العام: **READY WITH EXTERNAL BLOCKERS** — انظر `docs/PRODUCTION_READINESS_MATRIX.md` و`docs/FINAL_PRODUCTION_READINESS_REPORT.md`.
 
@@ -52,12 +52,14 @@
 - [ ] اختبار حمل على staging ببيانات ≥100k صف وp95 ≤500ms — **BLOCKED**؛ الأحجام المحلية: audit_log 6049، documents 182، snags 194، projects 293، tenants 220.
 - [ ] تحديث `docs/runbooks/load-test.md` بنتائج staging فعلية (يُنتظر البيئة).
 
-## المرحلة 8 — تحسينات P4 المؤجلة (BLOCKED / SCOPE)
+## المرحلة 8 — تحسينات P4 المؤجلة (MP4 + مقارنة زمنية مكتملان / الباقي BLOCKED / SCOPE)
 
 البنود المؤجلة صراحة بالقرار 45:
 
-- [ ] مقارنة prévu/réalisé، فيديو MP4، BVH، IfcOpenShell، WebXR، Potree، أداء نموذج >100MB.
-- **الحالة**: **BLOCKED** لنقص البنية (IfcOpenShell/Python، ffmpeg، بيانات مسح Potree حقيقية) و/أو قرار العميل 45؛ نواة BIM (استيراد IFC، عارض، clash AABB، point-cloud، تقدم 4D) منفذة ومختبرة وE2E ‏P4 خضراء.
+- [x] فيديو MP4 لتطور المشروع: `renderProgressMp4` عبر `ffmpeg` (H.264/yuv420p/faststart) مع بديل GIF تلقائي عند غياب `ffmpeg`؛ مثبت في صورة API وCI ومختبر بوحدة وتكامل (2026-12-22).
+- [x] مقارنة prévu/réalisé الزمنية: حاسبة نقية في `packages/bim/src/comparison.ts` + مخطط استعلام + نقطة `GET .../bim/4d/planned-actual` + تبويب «المقارنة» في BIM مع تلوين planned/actual/variance وتفاصيل العنصر؛ 10 اختبارات وحدة واختبار تكامل HTTP وE2E ‏P4 (2/2) وتحقق حي على `P4-MXYXXE7L` (2026-12-22).
+- [ ] المقارنة البصرية «مخطط/منفذ» عبر مسح Potree/صور الموقع (تحتاج بيانات مسح حقيقية)، BVH/IfcOpenShell، WebXR، Potree، أداء نموذج >100MB.
+- **الحالة**: **BLOCKED** للبنود المتبقية لنقص البنية (IfcOpenShell/Python، بيانات مسح Potree حقيقية) و/أو قرار العميل 45؛ نواة BIM (استيراد IFC، عارض، clash AABB، point-cloud، تقدم 4D، فيديو MP4، مقارنة زمنية) منفذة ومختبرة وE2E ‏P4 خضراء.
 
 ## المرحلة 9 — إضافات P5 الإنتاجية (BLOCKED / SCOPE)
 

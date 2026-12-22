@@ -7,6 +7,7 @@ import {
   type AcceptanceFilters,
   type ApiKeyFilters,
   type BimClashFilters,
+  type BimComparisonFilters,
   type BimElementFilters,
   type BimModelFilters,
   type CertificationFilters,
@@ -71,6 +72,7 @@ import type {
   FieldDashboard,
   FinanceDashboard,
   FourDTimeline,
+  PlannedActualComparison,
   GeneralDashboard,
   InvoiceRecord,
   LabTestRecord,
@@ -1211,6 +1213,27 @@ export function useBimTimeline(
       apiFetch<FourDTimeline>(`/api/v1/tenants/${tenantId}/projects/${projectId}/bim/4d/timeline`),
     enabled: Boolean(tenantId && projectId),
     staleTime: 30_000,
+    retry: shouldRetry,
+  });
+}
+
+export function useBimComparison(
+  tenantId: string | undefined,
+  projectId: string | undefined,
+  filters: BimComparisonFilters,
+): UseQueryResult<PlannedActualComparison> {
+  return useQuery({
+    queryKey: queryKeys.bimComparison(tenantId ?? 'none', projectId ?? 'none', filters),
+    queryFn: () =>
+      apiFetch<PlannedActualComparison>(
+        `/api/v1/tenants/${tenantId}/projects/${projectId}/bim/4d/planned-actual${buildQuery({
+          date: filters.date,
+          tolerance: filters.tolerance,
+          modelId: filters.modelId,
+        })}`,
+      ),
+    enabled: Boolean(tenantId && projectId),
+    placeholderData: (previous) => previous,
     retry: shouldRetry,
   });
 }

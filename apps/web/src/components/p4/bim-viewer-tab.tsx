@@ -244,6 +244,7 @@ export function BimViewerTab({
         <BimViewer
           fileUrl={fileUrl}
           timeline={timeline.data}
+          modelId={modelId}
           date={date}
           selectedExpressId={selectedExpressId}
           onSelect={setSelectedExpressId}

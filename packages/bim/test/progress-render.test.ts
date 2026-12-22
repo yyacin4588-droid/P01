@@ -1,6 +1,17 @@
-import { describe, expect, it } from 'vitest';
-import { renderProgressGif } from '../src/index.js';
-import type { ProgressRenderElement, RenderProgressGifOptions } from '../src/index.js';
+import { chmodSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { afterAll, describe, expect, it } from 'vitest';
+import {
+  ProgressVideoUnavailableError,
+  renderProgressGif,
+  renderProgressMp4,
+} from '../src/index.js';
+import type {
+  ProgressRenderElement,
+  ProgressRenderOptions,
+  RenderProgressGifOptions,
+} from '../src/index.js';
 
 const start = new Date('2026-01-01T00:00:00.000Z');
 const end = new Date('2026-02-01T00:00:00.000Z');
@@ -34,6 +45,88 @@ function expectGif(bytes: Uint8Array): void {
   // GIF89a magic header written by gifenc.
   expect(new TextDecoder().decode(bytes.slice(0, 6))).toBe('GIF89a');
 }
+
+const renderOptions: ProgressRenderOptions = {
+  startDate: start,
+  endDate: end,
+  frameCount: 3,
+  width: 96,
+  height: 64,
+  elements: [element()],
+};
+
+function expectMp4(bytes: Uint8Array): void {
+  expect(bytes.length).toBeGreaterThan(100);
+  const buffer = Buffer.from(bytes);
+  // ISO base media file: size-prefixed `ftyp` box followed by a `moov` atom.
+  expect(buffer.subarray(4, 8).toString('ascii')).toBe('ftyp');
+  expect(buffer.includes(Buffer.from('moov'))).toBe(true);
+}
+
+const scriptDirectory = mkdtempSync(join(tmpdir(), 'p01-ffmpeg-test-'));
+
+function writeScript(name: string, body: string): string {
+  const path = join(scriptDirectory, name);
+  writeFileSync(path, `#!/bin/sh\n${body}\n`, 'utf8');
+  chmodSync(path, 0o755);
+  return path;
+}
+
+afterAll(() => {
+  rmSync(scriptDirectory, { recursive: true, force: true });
+});
+
+describe('renderProgressMp4', () => {
+  it('renders an H.264 MP4 from the shared frame plan', async () => {
+    const bytes = await renderProgressMp4(renderOptions);
+    expectMp4(bytes);
+  });
+
+  it('accepts an explicit frame rate and pads odd dimensions for yuv420p', async () => {
+    const bytes = await renderProgressMp4(
+      { ...renderOptions, width: 95, height: 63, frameCount: 2 },
+      { fps: 5 },
+    );
+    expectMp4(bytes);
+  });
+
+  it('raises ProgressVideoUnavailableError when the ffmpeg binary is missing', async () => {
+    await expect(
+      renderProgressMp4(renderOptions, { ffmpegPath: '/nonexistent/p01-ffmpeg' }),
+    ).rejects.toBeInstanceOf(ProgressVideoUnavailableError);
+  });
+
+  it('surfaces non-ENOENT startup errors without marking ffmpeg unavailable', async () => {
+    const nonExecutable = join(process.cwd(), 'package.json');
+    const rejection = renderProgressMp4(renderOptions, { ffmpegPath: nonExecutable });
+    await expect(rejection).rejects.toBeInstanceOf(Error);
+    await expect(rejection).rejects.not.toBeInstanceOf(ProgressVideoUnavailableError);
+  });
+
+  it('reports encoder failures with exit code and bounded stderr', async () => {
+    const failing = writeScript(
+      'failing-ffmpeg',
+      'i=0\nwhile [ $i -lt 200 ]; do echo "encoder failure line $i" >&2; i=$((i+1)); done\nexit 3',
+    );
+    await expect(renderProgressMp4(renderOptions, { ffmpegPath: failing })).rejects.toThrow(
+      /ffmpeg exited with code 3/,
+    );
+  });
+
+  it('rejects an empty encoder output when no file is produced', async () => {
+    const empty = writeScript('empty-ffmpeg', 'exit 0');
+    await expect(renderProgressMp4(renderOptions, { ffmpegPath: empty })).rejects.toThrow(
+      /empty MP4 output/,
+    );
+  });
+
+  it('rejects a zero-byte encoder output file', async () => {
+    const emptyFile = writeScript('zero-byte-ffmpeg', 'for last; do :; done\n: > "$last"\nexit 0');
+    await expect(renderProgressMp4(renderOptions, { ffmpegPath: emptyFile })).rejects.toThrow(
+      /empty MP4 output/,
+    );
+  });
+});
 
 describe('renderProgressGif', () => {
   it('renders an animated GIF for a normal element spanning the window', () => {

@@ -208,3 +208,13 @@ export const bimQuantitiesQuerySchema = z
   .strict();
 
 export type BimQuantitiesQuery = z.infer<typeof bimQuantitiesQuerySchema>;
+
+export const bimPlannedActualQuerySchema = z
+  .object({
+    date: optionalDateSchema,
+    tolerance: z.coerce.number().min(0).max(50).default(5),
+    modelId: uuidSchema.optional(),
+  })
+  .strict();
+
+export type BimPlannedActualQuery = z.infer<typeof bimPlannedActualQuerySchema>;

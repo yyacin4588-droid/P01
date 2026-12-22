@@ -15,19 +15,25 @@ import {
   Button,
   Card,
   CardContent,
-  CardDescription,
   CardHeader,
   CardTitle,
   ErrorState,
   Progress,
   Skeleton,
 } from '@p01/ui';
-import { formatNumber } from '@/lib/format';
+import { formatNumber, isolateLtr } from '@/lib/format';
 import { useBimDashboard, useTechnicalDashboard } from '@/lib/queries';
 import { KpiCard } from '@/components/p2/kpi';
 
 export type BimTabKey =
-  'overview' | 'models' | 'viewer' | 'fourD' | 'clashes' | 'pointClouds' | 'quantities';
+  | 'overview'
+  | 'models'
+  | 'viewer'
+  | 'fourD'
+  | 'comparison'
+  | 'clashes'
+  | 'pointClouds'
+  | 'quantities';
 
 export function BimOverviewTab({
   tenantId,
@@ -44,7 +50,7 @@ export function BimOverviewTab({
   const technical = useTechnicalDashboard(tenantId, projectId);
 
   const percent = (value: number) =>
-    `${formatNumber(value, locale, { maximumFractionDigits: 1 })}%`;
+    isolateLtr(`${new Intl.NumberFormat(locale, { maximumFractionDigits: 1 }).format(value)}%`);
 
   if (bim.isLoading || technical.isLoading) {
     return (
@@ -173,9 +179,8 @@ export function BimOverviewTab({
           />
         </div>
         <Card>
-          <CardHeader>
-            <CardTitle>{t('overview.g03Title')}</CardTitle>
-            <CardDescription>{t('overview.g03Hint')}</CardDescription>
+          <CardHeader className="pb-2">
+            <CardTitle className="text-sm">{t('overview.bucketsTitle')}</CardTitle>
           </CardHeader>
           <CardContent className="space-y-3">
             {g03.progressByBucket.map((bucket) => (
@@ -183,7 +188,7 @@ export function BimOverviewTab({
                 <div className="flex items-center justify-between gap-3 text-sm">
                   <span className="font-medium">{t(`kpi.buckets.${bucket.key}`)}</span>
                   <span className="tabular-nums text-muted-foreground">
-                    {percent(bucket.progress)} · {bucket.activities}
+                    {percent(bucket.progress)} · {formatNumber(bucket.activities, locale)}
                   </span>
                 </div>
                 <Progress value={bucket.progress} label={t(`kpi.buckets.${bucket.key}`)} />
@@ -199,7 +204,7 @@ export function BimOverviewTab({
           {(
             [
               ['models', Boxes, t('overview.modelsHint')],
-              ['viewer', Layers3, t('overview.quantitiesHint')],
+              ['viewer', Layers3, t('overview.viewerHint')],
               ['clashes', CircleAlert, t('overview.clashesHint')],
               ['pointClouds', ScanLine, t('overview.pointCloudsHint')],
             ] as const

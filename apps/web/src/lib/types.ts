@@ -1187,6 +1187,69 @@ export interface FourDTimeline {
   readonly elements: readonly FourDElement[];
 }
 
+export type PlannedActualVerdict = 'ahead' | 'on_track' | 'behind' | 'unlinked';
+export type PlannedActualStatus =
+  'not_started' | 'in_progress' | 'completed' | 'delayed' | 'cancelled' | 'unlinked';
+export type BimComparisonMode = 'planned' | 'actual' | 'variance';
+
+export interface PlannedActualActivityResult {
+  readonly id: string;
+  readonly code: string;
+  readonly name: string;
+  readonly startDate: string;
+  readonly endDate: string;
+  readonly progress: number;
+  readonly status: ScheduleActivityStatus;
+  readonly plannedProgress: number;
+  readonly actualProgress: number;
+  readonly variance: number;
+  readonly verdict: Exclude<PlannedActualVerdict, 'unlinked'>;
+  readonly late: boolean;
+}
+
+export interface PlannedActualElementResult {
+  readonly id: string;
+  readonly modelId: string;
+  readonly expressId: number;
+  readonly globalId: string | null;
+  readonly ifcType: string;
+  readonly name: string | null;
+  readonly storeyName: string | null;
+  readonly buildingId: string | null;
+  readonly activities: readonly PlannedActualActivityResult[];
+  readonly plannedStartDate: string | null;
+  readonly plannedEndDate: string | null;
+  readonly durationDays: number;
+  readonly plannedProgress: number;
+  readonly actualProgress: number;
+  readonly variance: number;
+  readonly verdict: PlannedActualVerdict;
+  readonly late: boolean;
+  readonly status: PlannedActualStatus;
+}
+
+export interface PlannedActualSummary {
+  readonly total: number;
+  readonly linked: number;
+  readonly unlinked: number;
+  readonly ahead: number;
+  readonly onTrack: number;
+  readonly behind: number;
+  readonly late: number;
+  readonly plannedProgress: number;
+  readonly actualProgress: number;
+  readonly variance: number;
+}
+
+export interface PlannedActualComparison {
+  readonly generatedAt: string;
+  readonly date: string;
+  readonly tolerance: number;
+  readonly modelId: string | null;
+  readonly summary: PlannedActualSummary;
+  readonly elements: readonly PlannedActualElementResult[];
+}
+
 export interface BimQuantitiesSummary {
   readonly modelCount: number;
   readonly elementCount: number;

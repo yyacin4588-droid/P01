@@ -218,7 +218,7 @@ export function BimFourDTab({
           <EmptyState
             title={t('fourD.renderEmpty')}
             description={t('fourD.renderEmptyBody')}
-            icon={<span aria-hidden="true">GIF</span>}
+            icon={<span aria-hidden="true">MP4</span>}
           />
         ) : (
           <Card>

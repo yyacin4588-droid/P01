@@ -3456,6 +3456,26 @@
         ]
       }
     },
+    "/api/v1/tenants/{tenantId}/projects/{projectId}/bim/4d/planned-actual": {
+      "get": {
+        "operationId": "BimController_plannedActualComparison",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Compare planned and actual 4D progress of BIM elements",
+        "tags": [
+          "bim"
+        ]
+      }
+    },
     "/api/v1/tenants/{tenantId}/projects/{projectId}/bim/quantities": {
       "get": {
         "operationId": "BimController_quantities",
