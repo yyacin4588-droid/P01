@@ -125,8 +125,7 @@ export function BimViewerTab({
     [allModels],
   );
   const pendingModels = useMemo(
-    () =>
-      allModels.filter((model) => model.status === 'uploaded' || model.status === 'processing'),
+    () => allModels.filter((model) => model.status === 'uploaded' || model.status === 'processing'),
     [allModels],
   );
   const failedModels = useMemo(
@@ -181,8 +180,7 @@ export function BimViewerTab({
   }, [activeModelId, tenantId, projectId, errorMessage, fileAttempt]);
 
   const modelElements = useMemo(
-    () =>
-      (timeline.data?.elements ?? []).filter((element) => element.modelId === activeModelId),
+    () => (timeline.data?.elements ?? []).filter((element) => element.modelId === activeModelId),
     [timeline.data, activeModelId],
   );
   const storeys = useMemo(
@@ -200,8 +198,7 @@ export function BimViewerTab({
     () =>
       state.selectedExpressId === null
         ? null
-        : (modelElements.find((element) => element.expressId === state.selectedExpressId) ??
-          null),
+        : (modelElements.find((element) => element.expressId === state.selectedExpressId) ?? null),
     [modelElements, state.selectedExpressId],
   );
   const links = useBimElementLinks(tenantId, projectId, selectedElement?.id);
@@ -282,11 +279,7 @@ export function BimViewerTab({
         title={t('viewer.importTitle')}
         description={t('viewer.importBody')}
         icon={<span aria-hidden="true">3D</span>}
-        action={
-          <Button onClick={() => onNavigate('models')}>
-            {t('viewer.importAction')}
-          </Button>
-        }
+        action={<Button onClick={() => onNavigate('models')}>{t('viewer.importAction')}</Button>}
       />
     );
   }
@@ -311,7 +304,10 @@ export function BimViewerTab({
                 className="flex flex-wrap items-center justify-between gap-2 rounded-md border border-border bg-muted/30 px-3 py-2 text-sm"
               >
                 <span className="flex min-w-0 items-center gap-2">
-                  <Loader2 className="size-4 shrink-0 animate-spin text-primary" aria-hidden="true" />
+                  <Loader2
+                    className="size-4 shrink-0 animate-spin text-primary"
+                    aria-hidden="true"
+                  />
                   <span className="truncate font-medium">{model.name}</span>
                 </span>
                 <Badge variant="info">{t(`models.statuses.${model.status}`)}</Badge>
@@ -423,9 +419,7 @@ export function BimViewerTab({
                 id="bim-viewer-date"
                 type="date"
                 value={state.date}
-                onChange={(event) =>
-                  onPatch({ date: event.target.value || todayIso() })
-                }
+                onChange={(event) => onPatch({ date: event.target.value || todayIso() })}
               />
             </div>
             <div className="min-w-56 flex-1 space-y-1">

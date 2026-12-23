@@ -123,7 +123,10 @@ function GroupCounts({
 function QualityPageContent() {
   const searchParams = useSearchParams();
   const resultParam = searchParams.get('result') ?? '';
-  const initialResult = resultParam === 'fail' || resultParam === 'pass' || resultParam === 'pending' ? resultParam : '';
+  const initialResult =
+    resultParam === 'fail' || resultParam === 'pass' || resultParam === 'pending'
+      ? resultParam
+      : '';
   const t = useTranslations('quality');
   const common = useTranslations('common');
   const locale = useLocale();
@@ -287,140 +290,144 @@ function QualityPageContent() {
             />
           ) : (
             <>
-            <Card className="hidden md:block">
-              <Table>
-                <TableHeader>
-                  <TableRow>
-                    <TableHead>{t('table.reference')}</TableHead>
-                    <TableHead>{t('table.title')}</TableHead>
-                    <TableHead>{t('table.result')}</TableHead>
-                    <TableHead>{t('table.status')}</TableHead>
-                    <TableHead>{t('table.checkedAt')}</TableHead>
-                    <TableHead className="text-end">{common('actions')}</TableHead>
-                  </TableRow>
-                </TableHeader>
-                <TableBody>
-                  {items.map((check) => {
-                    const canClose = canUpdate && check.result === 'fail' && !check.closedAt;
-                    return (
-                      <TableRow key={check.id}>
-                        <TableCell className="font-mono text-xs">{check.reference}</TableCell>
-                        <TableCell>
-                          <p className="font-medium">{check.title}</p>
-                          {check.checklist.length > 0 ? (
-                            <p className="text-xs text-muted-foreground">
-                              {t('checklistCount', { count: check.checklist.length })}
-                            </p>
-                          ) : null}
-                        </TableCell>
-                        <TableCell>
+              <Card className="hidden md:block">
+                <Table>
+                  <TableHeader>
+                    <TableRow>
+                      <TableHead>{t('table.reference')}</TableHead>
+                      <TableHead>{t('table.title')}</TableHead>
+                      <TableHead>{t('table.result')}</TableHead>
+                      <TableHead>{t('table.status')}</TableHead>
+                      <TableHead>{t('table.checkedAt')}</TableHead>
+                      <TableHead className="text-end">{common('actions')}</TableHead>
+                    </TableRow>
+                  </TableHeader>
+                  <TableBody>
+                    {items.map((check) => {
+                      const canClose = canUpdate && check.result === 'fail' && !check.closedAt;
+                      return (
+                        <TableRow key={check.id}>
+                          <TableCell className="font-mono text-xs">{check.reference}</TableCell>
+                          <TableCell>
+                            <p className="font-medium">{check.title}</p>
+                            {check.checklist.length > 0 ? (
+                              <p className="text-xs text-muted-foreground">
+                                {t('checklistCount', { count: check.checklist.length })}
+                              </p>
+                            ) : null}
+                          </TableCell>
+                          <TableCell>
+                            <Badge variant={statusTone(check.result)}>
+                              {t(`results.${check.result}`)}
+                            </Badge>
+                          </TableCell>
+                          <TableCell>
+                            <Badge variant={statusTone(check.status)}>
+                              {t(`statuses.${check.status}`)}
+                            </Badge>
+                          </TableCell>
+                          <TableCell className="whitespace-nowrap">
+                            {formatDate(check.checkedAt, locale)}
+                          </TableCell>
+                          <TableCell>
+                            <div className="flex justify-end">
+                              <DropdownMenu>
+                                <DropdownMenuTrigger asChild>
+                                  <Button
+                                    variant="ghost"
+                                    size="icon"
+                                    aria-label={common('actions')}
+                                  >
+                                    <MoreHorizontal aria-hidden="true" />
+                                  </Button>
+                                </DropdownMenuTrigger>
+                                <DropdownMenuContent align="end">
+                                  {canUpdate ? (
+                                    <DropdownMenuItem onSelect={() => setEditing(check)}>
+                                      <Pencil aria-hidden="true" />
+                                      {common('edit')}
+                                    </DropdownMenuItem>
+                                  ) : null}
+                                  {canClose ? (
+                                    <DropdownMenuItem
+                                      onSelect={() => {
+                                        void closeNonConformity(check);
+                                      }}
+                                    >
+                                      <BadgeCheck aria-hidden="true" />
+                                      {t('close')}
+                                    </DropdownMenuItem>
+                                  ) : null}
+                                </DropdownMenuContent>
+                              </DropdownMenu>
+                            </div>
+                          </TableCell>
+                        </TableRow>
+                      );
+                    })}
+                  </TableBody>
+                </Table>
+              </Card>
+              <MobileRecordList label={t('table.title')}>
+                {items.map((check) => {
+                  const canClose = canUpdate && check.result === 'fail' && !check.closedAt;
+                  return (
+                    <MobileRecordCard
+                      key={check.id}
+                      reference={check.reference}
+                      status={
+                        <div className="flex flex-wrap gap-1.5">
                           <Badge variant={statusTone(check.result)}>
                             {t(`results.${check.result}`)}
                           </Badge>
-                        </TableCell>
-                        <TableCell>
                           <Badge variant={statusTone(check.status)}>
                             {t(`statuses.${check.status}`)}
                           </Badge>
-                        </TableCell>
-                        <TableCell className="whitespace-nowrap">
-                          {formatDate(check.checkedAt, locale)}
-                        </TableCell>
-                        <TableCell>
-                          <div className="flex justify-end">
-                            <DropdownMenu>
-                              <DropdownMenuTrigger asChild>
-                                <Button variant="ghost" size="icon" aria-label={common('actions')}>
-                                  <MoreHorizontal aria-hidden="true" />
-                                </Button>
-                              </DropdownMenuTrigger>
-                              <DropdownMenuContent align="end">
-                                {canUpdate ? (
-                                  <DropdownMenuItem onSelect={() => setEditing(check)}>
-                                    <Pencil aria-hidden="true" />
-                                    {common('edit')}
-                                  </DropdownMenuItem>
-                                ) : null}
-                                {canClose ? (
-                                  <DropdownMenuItem
-                                    onSelect={() => {
-                                      void closeNonConformity(check);
-                                    }}
-                                  >
-                                    <BadgeCheck aria-hidden="true" />
-                                    {t('close')}
-                                  </DropdownMenuItem>
-                                ) : null}
-                              </DropdownMenuContent>
-                            </DropdownMenu>
-                          </div>
-                        </TableCell>
-                      </TableRow>
-                    );
-                  })}
-                </TableBody>
-              </Table>
-            </Card>
-            <MobileRecordList label={t('table.title')}>
-              {items.map((check) => {
-                const canClose = canUpdate && check.result === 'fail' && !check.closedAt;
-                return (
-                  <MobileRecordCard
-                    key={check.id}
-                    reference={check.reference}
-                    status={
-                      <div className="flex flex-wrap gap-1.5">
-                        <Badge variant={statusTone(check.result)}>
-                          {t(`results.${check.result}`)}
-                        </Badge>
-                        <Badge variant={statusTone(check.status)}>
-                          {t(`statuses.${check.status}`)}
-                        </Badge>
-                      </div>
-                    }
-                    actions={
-                      <DropdownMenu>
-                        <DropdownMenuTrigger asChild>
-                          <Button variant="ghost" size="icon" aria-label={common('actions')}>
-                            <MoreHorizontal aria-hidden="true" />
-                          </Button>
-                        </DropdownMenuTrigger>
-                        <DropdownMenuContent align="end">
-                          {canUpdate ? (
-                            <DropdownMenuItem onSelect={() => setEditing(check)}>
-                              <Pencil aria-hidden="true" />
-                              {common('edit')}
-                            </DropdownMenuItem>
-                          ) : null}
-                          {canClose ? (
-                            <DropdownMenuItem
-                              onSelect={() => {
-                                void closeNonConformity(check);
-                              }}
-                            >
-                              <BadgeCheck aria-hidden="true" />
-                              {t('close')}
-                            </DropdownMenuItem>
-                          ) : null}
-                        </DropdownMenuContent>
-                      </DropdownMenu>
-                    }
-                    title={check.title}
-                    subtitle={
-                      check.checklist.length > 0
-                        ? t('checklistCount', { count: check.checklist.length })
-                        : undefined
-                    }
-                    meta={[
-                      {
-                        label: t('table.checkedAt'),
-                        value: formatDate(check.checkedAt, locale),
-                      },
-                    ]}
-                  />
-                );
-              })}
-            </MobileRecordList>
+                        </div>
+                      }
+                      actions={
+                        <DropdownMenu>
+                          <DropdownMenuTrigger asChild>
+                            <Button variant="ghost" size="icon" aria-label={common('actions')}>
+                              <MoreHorizontal aria-hidden="true" />
+                            </Button>
+                          </DropdownMenuTrigger>
+                          <DropdownMenuContent align="end">
+                            {canUpdate ? (
+                              <DropdownMenuItem onSelect={() => setEditing(check)}>
+                                <Pencil aria-hidden="true" />
+                                {common('edit')}
+                              </DropdownMenuItem>
+                            ) : null}
+                            {canClose ? (
+                              <DropdownMenuItem
+                                onSelect={() => {
+                                  void closeNonConformity(check);
+                                }}
+                              >
+                                <BadgeCheck aria-hidden="true" />
+                                {t('close')}
+                              </DropdownMenuItem>
+                            ) : null}
+                          </DropdownMenuContent>
+                        </DropdownMenu>
+                      }
+                      title={check.title}
+                      subtitle={
+                        check.checklist.length > 0
+                          ? t('checklistCount', { count: check.checklist.length })
+                          : undefined
+                      }
+                      meta={[
+                        {
+                          label: t('table.checkedAt'),
+                          value: formatDate(check.checkedAt, locale),
+                        },
+                      ]}
+                    />
+                  );
+                })}
+              </MobileRecordList>
             </>
           )}
 

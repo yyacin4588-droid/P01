@@ -110,9 +110,7 @@ function SignInForm() {
             aria-describedby={errors.password ? 'password-error' : undefined}
             {...register('password')}
           />
-          <FieldError id="password-error">
-            {errors.password ? common('required') : null}
-          </FieldError>
+          <FieldError id="password-error">{errors.password ? common('required') : null}</FieldError>
         </Field>
 
         {authError ? (
@@ -121,9 +119,7 @@ function SignInForm() {
             className="rounded-md bg-destructive/10 px-3 py-2 text-sm text-destructive"
           >
             <p>{messageFor(authError)}</p>
-            <p className="mt-1 text-xs leading-5 text-destructive/90">
-              {t('signInFailureHint')}
-            </p>
+            <p className="mt-1 text-xs leading-5 text-destructive/90">{t('signInFailureHint')}</p>
           </div>
         ) : null}
 

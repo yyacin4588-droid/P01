@@ -260,9 +260,7 @@ function MaintenanceTab({
                   <Badge variant={statusTone(intervention.status)}>
                     {t(`maintenanceStatuses.${intervention.status}`)}
                   </Badge>
-                  <Badge variant="outline">
-                    {t(`maintenanceTypes.${intervention.type}`)}
-                  </Badge>
+                  <Badge variant="outline">{t(`maintenanceTypes.${intervention.type}`)}</Badge>
                 </div>
               }
               actions={

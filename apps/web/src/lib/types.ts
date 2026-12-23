@@ -1802,13 +1802,7 @@ export interface AdminSystemResponse {
 }
 
 export type GlobalSearchGroupKey =
-  | 'projects'
-  | 'documents'
-  | 'plans'
-  | 'snags'
-  | 'tasks'
-  | 'meetings'
-  | 'members';
+  'projects' | 'documents' | 'plans' | 'snags' | 'tasks' | 'meetings' | 'members';
 
 export interface GlobalSearchItem {
   readonly id: string;

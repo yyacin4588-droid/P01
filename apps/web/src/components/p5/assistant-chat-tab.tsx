@@ -1,14 +1,6 @@
 'use client';
 
-import {
-  Bot,
-  ChevronDown,
-  History,
-  Loader2,
-  MessageSquarePlus,
-  Send,
-  User,
-} from 'lucide-react';
+import { Bot, ChevronDown, History, Loader2, MessageSquarePlus, Send, User } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
 import { useSearchParams } from 'next/navigation';
 import { useCallback, useEffect, useRef, useState } from 'react';
@@ -232,9 +224,7 @@ export function AssistantChatTab({
                 onRetry={() => void conversations.refetch()}
               />
             ) : conversationItems.length === 0 ? (
-              <p className="px-1 py-2 text-xs text-muted-foreground">
-                {t('chat.noConversations')}
-              </p>
+              <p className="px-1 py-2 text-xs text-muted-foreground">{t('chat.noConversations')}</p>
             ) : (
               <div className="grid gap-1 sm:grid-cols-2">
                 {conversationItems.map((item: AiConversationRecord) => (
@@ -433,7 +423,11 @@ export function AssistantChatTab({
             disabled={ask.isPending || question.trim().length < 2}
             aria-label={t('actions.ask')}
           >
-            {ask.isPending ? <Loader2 className="animate-spin" aria-hidden /> : <Send aria-hidden />}
+            {ask.isPending ? (
+              <Loader2 className="animate-spin" aria-hidden />
+            ) : (
+              <Send aria-hidden />
+            )}
           </Button>
         </form>
       </CardContent>

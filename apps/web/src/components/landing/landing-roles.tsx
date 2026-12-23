@@ -12,10 +12,7 @@ export async function LandingRoles() {
   const t = await getTranslations('landing');
 
   return (
-    <section
-      id="roles"
-      className="scroll-mt-20 border-b border-border/70 py-16 sm:py-20 lg:py-24"
-    >
+    <section id="roles" className="scroll-mt-20 border-b border-border/70 py-16 sm:py-20 lg:py-24">
       <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
         <SectionHeading
           eyebrow={t('roles.eyebrow')}

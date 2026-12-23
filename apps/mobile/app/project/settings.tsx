@@ -158,10 +158,7 @@ export default function ProjectSettingsRoute() {
         <KeyValueRow label={t('projects.client')} value={project.clientName ?? t('common.none')} />
         <KeyValueRow label={t('projects.budget')} value={project.budget ?? t('common.none')} />
         <KeyValueRow label={t('settings.account')} value={user?.email ?? t('common.unknown')} />
-        <KeyValueRow
-          label={t('settings.role')}
-          value={formatRoles(membership?.roles ?? [], t)}
-        />
+        <KeyValueRow label={t('settings.role')} value={formatRoles(membership?.roles ?? [], t)} />
       </Card>
 
       <SectionTitle title={t('settings.fieldContext')} />

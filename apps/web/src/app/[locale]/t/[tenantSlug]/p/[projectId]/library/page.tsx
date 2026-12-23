@@ -333,11 +333,7 @@ export default function LibraryPage() {
                   <DropdownMenuContent align="end">
                     {resource.externalUrl ? (
                       <DropdownMenuItem asChild>
-                        <a
-                          href={resource.externalUrl}
-                          target="_blank"
-                          rel="noreferrer noopener"
-                        >
+                        <a href={resource.externalUrl} target="_blank" rel="noreferrer noopener">
                           <ExternalLink aria-hidden="true" />
                           {t('open')}
                         </a>

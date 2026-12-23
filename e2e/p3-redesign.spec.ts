@@ -73,13 +73,9 @@ test.describe('P3.1 landing page', () => {
     await page.getByRole('button', { name: 'تبديل المظهر' }).click();
     await expect(page.locator('html')).not.toHaveClass(/dark/);
 
-    await expect(
-      page.getByRole('heading', { level: 3, name: 'مدير المشروع' }),
-    ).toBeVisible();
+    await expect(page.getByRole('heading', { level: 3, name: 'مدير المشروع' })).toBeVisible();
     await expect(page.getByRole('heading', { level: 3, name: 'فريق الموقع' })).toBeVisible();
-    await expect(
-      page.getByRole('heading', { level: 3, name: 'عزل بيانات الشركات' }),
-    ).toBeVisible();
+    await expect(page.getByRole('heading', { level: 3, name: 'عزل بيانات الشركات' })).toBeVisible();
     await expect(page.getByRole('heading', { level: 3, name: 'سجل تدقيق موثوق' })).toBeVisible();
     await expect(
       page.getByRole('heading', { name: 'أنشئ حسابك وابدأ مشروعك الأول' }),
@@ -106,7 +102,9 @@ test.describe('P3.1 landing page', () => {
     await expect(
       page.locator('#preview').getByRole('heading', { name: 'Visite de chantier et observations' }),
     ).toBeVisible();
-    await expect(page.locator('#preview')).toContainText('Visite de chantier — Bâtiment B / Niveau R3');
+    await expect(page.locator('#preview')).toContainText(
+      'Visite de chantier — Bâtiment B / Niveau R3',
+    );
 
     await page.goto('/en');
     await expect(page.locator('html')).toHaveAttribute('lang', 'en');
@@ -150,9 +148,7 @@ test.describe('P3.2 authentication and onboarding', () => {
       await page.goto('/fr');
       await page.getByRole('link', { name: 'Créer un compte' }).first().click();
       await expect(page).toHaveURL(/\/fr\/sign-up$/);
-      await expect(
-        page.getByRole('heading', { level: 1, name: 'Créer un compte' }),
-      ).toBeVisible();
+      await expect(page.getByRole('heading', { level: 1, name: 'Créer un compte' })).toBeVisible();
       await expect(page.getByText('Que se passe-t-il après la création du compte ?')).toBeVisible();
       await expect(page.getByText('Aucun projet n’est créé automatiquement.')).toBeVisible();
 
@@ -192,9 +188,7 @@ test.describe('P3.2 authentication and onboarding', () => {
       await expect(page.locator('#password')).toHaveValue('ValidPassword123');
 
       await page.goto('/fr/sign-in');
-      await expect(
-        page.getByRole('heading', { level: 1, name: 'Connexion' }),
-      ).toBeVisible();
+      await expect(page.getByRole('heading', { level: 1, name: 'Connexion' })).toBeVisible();
       await expect(
         page.getByText(
           'La récupération automatique n’est pas disponible ; contactez l’administrateur de votre entreprise pour réinitialiser le mot de passe.',
@@ -238,9 +232,7 @@ test.describe('P3.2 authentication and onboarding', () => {
   }) => {
     await signIn(page);
     await page.goto('/ar/onboarding');
-    await expect(
-      page.getByRole('heading', { level: 1, name: 'أنشئ شركتك الأولى' }),
-    ).toBeVisible();
+    await expect(page.getByRole('heading', { level: 1, name: 'أنشئ شركتك الأولى' })).toBeVisible();
     await expect(
       page.getByRole('heading', { name: 'الانضمام إلى مساحة عمل موجودة' }),
     ).toBeVisible();
@@ -249,7 +241,9 @@ test.describe('P3.2 authentication and onboarding', () => {
     ).toHaveAttribute('href', /\/t\/[^/]+\/projects$/);
     await expect(page.getByText('إلى أين ستنتقل؟')).toBeVisible();
     await expect(
-      page.getByText('إنشاء مساحة عمل ينقلك إلى قائمة مشاريع الشركة الجديدة، وليس إلى مشروع منشأ تلقائيًا.'),
+      page.getByText(
+        'إنشاء مساحة عمل ينقلك إلى قائمة مشاريع الشركة الجديدة، وليس إلى مشروع منشأ تلقائيًا.',
+      ),
     ).toBeVisible();
 
     await page.locator('#tenant-name').fill('P3 Validation Company');
@@ -299,7 +293,9 @@ test.describe('P3.3 and P3.4 BIM and assistant', () => {
     // ── BIM: the viewer is the default tab and shows the import next step ───
     await page.goto(`${projectBase}/bim`);
     await expect(page.getByRole('heading', { level: 1, name: 'BIM والتوأم الرقمي' })).toBeVisible();
-    await expect(page.getByRole('tab', { name: 'العارض ثلاثي الأبعاد', selected: true })).toBeVisible();
+    await expect(
+      page.getByRole('tab', { name: 'العارض ثلاثي الأبعاد', selected: true }),
+    ).toBeVisible();
     await expect(page.getByText('لم يُستورد أي نموذج بعد')).toBeVisible();
     await page.getByRole('button', { name: 'الانتقال إلى النماذج' }).click();
     await expect(page.getByRole('tab', { name: 'النماذج', selected: true })).toBeVisible();
@@ -425,7 +421,9 @@ test.describe('P3.3 and P3.4 BIM and assistant', () => {
     const sendAlert = page.locator('[role="alert"]:not(#__next-route-announcer__)');
     await expect(sendAlert).toBeVisible();
     await expect(sendAlert.getByText('تعذّر إرسال السؤال')).toBeVisible();
-    await expect(sendAlert.getByText('سؤالك محفوظ في الحقل. أعد المحاولة أو عدّل الصياغة.')).toBeVisible();
+    await expect(
+      sendAlert.getByText('سؤالك محفوظ في الحقل. أعد المحاولة أو عدّل الصياغة.'),
+    ).toBeVisible();
     await expect(composer).toHaveValue(failingQuestion);
 
     await sendAlert.getByRole('button', { name: 'تعديل السؤال' }).click();

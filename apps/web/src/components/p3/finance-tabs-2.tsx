@@ -446,7 +446,9 @@ export function InvoicesTab({ tenantId, projectId, canManage }: FinanceTabProps)
                 {
                   label: t('fields.amount'),
                   value: (
-                    <span dir="ltr">{formatCurrency(invoice.amount, invoice.currency, locale)}</span>
+                    <span dir="ltr">
+                      {formatCurrency(invoice.amount, invoice.currency, locale)}
+                    </span>
                   ),
                 },
                 {

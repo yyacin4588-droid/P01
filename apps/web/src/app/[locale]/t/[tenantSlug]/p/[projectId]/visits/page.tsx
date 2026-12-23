@@ -182,100 +182,102 @@ export default function VisitsPage() {
         />
       ) : (
         <>
-        <Card className="hidden md:block">
-          <Table>
-            <TableHeader>
-              <TableRow>
-                <TableHead>{t('table.reference')}</TableHead>
-                <TableHead>{t('table.title')}</TableHead>
-                <TableHead>{t('table.visitDate')}</TableHead>
-                <TableHead>{t('table.status')}</TableHead>
-                <TableHead>{t('table.updatedAt')}</TableHead>
-                <TableHead className="text-end">{common('actions')}</TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {items.map((visit) => (
-                <TableRow key={visit.id}>
-                  <TableCell className="font-mono text-xs">{visit.reference}</TableCell>
-                  <TableCell>
-                    <p className="font-medium">{visit.title}</p>
-                    {visit.purpose ? (
-                      <p className="line-clamp-1 text-xs text-muted-foreground">{visit.purpose}</p>
-                    ) : null}
-                  </TableCell>
-                  <TableCell className="whitespace-nowrap">
-                    {formatDate(visit.visitDate, locale)}
-                  </TableCell>
-                  <TableCell>
-                    <Badge variant={statusTone(visit.status)}>
-                      {t(`statuses.${visit.status}`)}
-                    </Badge>
-                  </TableCell>
-                  <TableCell className="whitespace-nowrap text-muted-foreground">
-                    {formatDateTime(visit.updatedAt, locale)}
-                  </TableCell>
-                  <TableCell>
-                    <div className="flex justify-end">
-                      <DropdownMenu>
-                        <DropdownMenuTrigger asChild>
-                          <Button variant="ghost" size="icon" aria-label={common('actions')}>
-                            <MoreHorizontal aria-hidden="true" />
-                          </Button>
-                        </DropdownMenuTrigger>
-                        <DropdownMenuContent align="end">
-                          {canUpdate ? (
-                            <DropdownMenuItem onSelect={() => setEditing(visit)}>
-                              <Pencil aria-hidden="true" />
-                              {common('edit')}
-                            </DropdownMenuItem>
-                          ) : null}
-                        </DropdownMenuContent>
-                      </DropdownMenu>
-                    </div>
-                  </TableCell>
+          <Card className="hidden md:block">
+            <Table>
+              <TableHeader>
+                <TableRow>
+                  <TableHead>{t('table.reference')}</TableHead>
+                  <TableHead>{t('table.title')}</TableHead>
+                  <TableHead>{t('table.visitDate')}</TableHead>
+                  <TableHead>{t('table.status')}</TableHead>
+                  <TableHead>{t('table.updatedAt')}</TableHead>
+                  <TableHead className="text-end">{common('actions')}</TableHead>
                 </TableRow>
-              ))}
-            </TableBody>
-          </Table>
-        </Card>
-        <MobileRecordList label={t('table.title')}>
-          {items.map((visit) => (
-            <MobileRecordCard
-              key={visit.id}
-              reference={visit.reference}
-              status={
-                <Badge variant={statusTone(visit.status)}>{t(`statuses.${visit.status}`)}</Badge>
-              }
-              actions={
-                canUpdate ? (
-                  <DropdownMenu>
-                    <DropdownMenuTrigger asChild>
-                      <Button variant="ghost" size="icon" aria-label={common('actions')}>
-                        <MoreHorizontal aria-hidden="true" />
-                      </Button>
-                    </DropdownMenuTrigger>
-                    <DropdownMenuContent align="end">
-                      <DropdownMenuItem onSelect={() => setEditing(visit)}>
-                        <Pencil aria-hidden="true" />
-                        {common('edit')}
-                      </DropdownMenuItem>
-                    </DropdownMenuContent>
-                  </DropdownMenu>
-                ) : undefined
-              }
-              title={visit.title}
-              subtitle={visit.purpose ?? undefined}
-              meta={[
-                { label: t('table.visitDate'), value: formatDate(visit.visitDate, locale) },
-                {
-                  label: t('table.updatedAt'),
-                  value: formatDateTime(visit.updatedAt, locale),
-                },
-              ]}
-            />
-          ))}
-        </MobileRecordList>
+              </TableHeader>
+              <TableBody>
+                {items.map((visit) => (
+                  <TableRow key={visit.id}>
+                    <TableCell className="font-mono text-xs">{visit.reference}</TableCell>
+                    <TableCell>
+                      <p className="font-medium">{visit.title}</p>
+                      {visit.purpose ? (
+                        <p className="line-clamp-1 text-xs text-muted-foreground">
+                          {visit.purpose}
+                        </p>
+                      ) : null}
+                    </TableCell>
+                    <TableCell className="whitespace-nowrap">
+                      {formatDate(visit.visitDate, locale)}
+                    </TableCell>
+                    <TableCell>
+                      <Badge variant={statusTone(visit.status)}>
+                        {t(`statuses.${visit.status}`)}
+                      </Badge>
+                    </TableCell>
+                    <TableCell className="whitespace-nowrap text-muted-foreground">
+                      {formatDateTime(visit.updatedAt, locale)}
+                    </TableCell>
+                    <TableCell>
+                      <div className="flex justify-end">
+                        <DropdownMenu>
+                          <DropdownMenuTrigger asChild>
+                            <Button variant="ghost" size="icon" aria-label={common('actions')}>
+                              <MoreHorizontal aria-hidden="true" />
+                            </Button>
+                          </DropdownMenuTrigger>
+                          <DropdownMenuContent align="end">
+                            {canUpdate ? (
+                              <DropdownMenuItem onSelect={() => setEditing(visit)}>
+                                <Pencil aria-hidden="true" />
+                                {common('edit')}
+                              </DropdownMenuItem>
+                            ) : null}
+                          </DropdownMenuContent>
+                        </DropdownMenu>
+                      </div>
+                    </TableCell>
+                  </TableRow>
+                ))}
+              </TableBody>
+            </Table>
+          </Card>
+          <MobileRecordList label={t('table.title')}>
+            {items.map((visit) => (
+              <MobileRecordCard
+                key={visit.id}
+                reference={visit.reference}
+                status={
+                  <Badge variant={statusTone(visit.status)}>{t(`statuses.${visit.status}`)}</Badge>
+                }
+                actions={
+                  canUpdate ? (
+                    <DropdownMenu>
+                      <DropdownMenuTrigger asChild>
+                        <Button variant="ghost" size="icon" aria-label={common('actions')}>
+                          <MoreHorizontal aria-hidden="true" />
+                        </Button>
+                      </DropdownMenuTrigger>
+                      <DropdownMenuContent align="end">
+                        <DropdownMenuItem onSelect={() => setEditing(visit)}>
+                          <Pencil aria-hidden="true" />
+                          {common('edit')}
+                        </DropdownMenuItem>
+                      </DropdownMenuContent>
+                    </DropdownMenu>
+                  ) : undefined
+                }
+                title={visit.title}
+                subtitle={visit.purpose ?? undefined}
+                meta={[
+                  { label: t('table.visitDate'), value: formatDate(visit.visitDate, locale) },
+                  {
+                    label: t('table.updatedAt'),
+                    value: formatDateTime(visit.updatedAt, locale),
+                  },
+                ]}
+              />
+            ))}
+          </MobileRecordList>
         </>
       )}
 

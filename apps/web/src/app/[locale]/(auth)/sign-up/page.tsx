@@ -134,9 +134,7 @@ export default function SignUpPage() {
             autoComplete="new-password"
             enterKeyHint="done"
             aria-invalid={errors.password ? true : undefined}
-            aria-describedby={
-              errors.password ? 'password-hint password-error' : 'password-hint'
-            }
+            aria-describedby={errors.password ? 'password-hint password-error' : 'password-hint'}
             {...register('password')}
           />
           <p id="password-hint" className="text-xs text-muted-foreground">

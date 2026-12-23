@@ -14,13 +14,7 @@ import {
 import { loadProjectRow } from './projects';
 
 export type GlobalSearchGroupKey =
-  | 'projects'
-  | 'documents'
-  | 'plans'
-  | 'snags'
-  | 'tasks'
-  | 'meetings'
-  | 'members';
+  'projects' | 'documents' | 'plans' | 'snags' | 'tasks' | 'meetings' | 'members';
 
 export interface GlobalSearchItem {
   readonly id: string;
@@ -83,7 +77,11 @@ export async function globalSearch(
         ilike(projects.code, like),
         ilike(projects.clientName, like),
       );
-      const projectConditions = [eq(projects.tenantId, tenantId), isNull(projects.deletedAt), search];
+      const projectConditions = [
+        eq(projects.tenantId, tenantId),
+        isNull(projects.deletedAt),
+        search,
+      ];
       if (projectFilter) {
         projectConditions.push(eq(projects.id, projectFilter));
       }
@@ -118,10 +116,7 @@ export async function globalSearch(
       };
     }
 
-    const searchDocuments = async (
-      group: 'documents' | 'plans',
-      typeCondition: SQL,
-    ) => {
+    const searchDocuments = async (group: 'documents' | 'plans', typeCondition: SQL) => {
       const search = or(
         ilike(documents.code, like),
         ilike(documents.title, like),
@@ -205,7 +200,10 @@ export async function globalSearch(
             projectCode: projects.code,
           })
           .from(snags)
-          .innerJoin(projects, and(eq(snags.projectId, projects.id), eq(projects.tenantId, tenantId)))
+          .innerJoin(
+            projects,
+            and(eq(snags.projectId, projects.id), eq(projects.tenantId, tenantId)),
+          )
           .where(where)
           .limit(LIMIT),
         tx.select({ total: count() }).from(snags).where(where),
@@ -251,7 +249,10 @@ export async function globalSearch(
             projectCode: projects.code,
           })
           .from(tasks)
-          .innerJoin(projects, and(eq(tasks.projectId, projects.id), eq(projects.tenantId, tenantId)))
+          .innerJoin(
+            projects,
+            and(eq(tasks.projectId, projects.id), eq(projects.tenantId, tenantId)),
+          )
           .where(where)
           .limit(LIMIT),
         tx.select({ total: count() }).from(tasks).where(where),

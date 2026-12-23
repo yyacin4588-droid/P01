@@ -25,14 +25,7 @@ import type { GlobalSearchGroupKey, GlobalSearchItem } from '@/lib/types';
 import { useWorkspace } from '@/components/workspace/workspace-context';
 
 type ResultGroup =
-  | 'projects'
-  | 'pages'
-  | 'documents'
-  | 'plans'
-  | 'snags'
-  | 'tasks'
-  | 'meetings'
-  | 'members';
+  'projects' | 'pages' | 'documents' | 'plans' | 'snags' | 'tasks' | 'meetings' | 'members';
 
 interface SearchResult {
   readonly id: string;
@@ -294,7 +287,10 @@ export function SearchPalette({
             className="h-12 w-full bg-transparent text-sm outline-none placeholder:text-muted-foreground"
           />
           {showServerLoading ? (
-            <Loader2 className="size-4 shrink-0 animate-spin text-muted-foreground" aria-hidden="true" />
+            <Loader2
+              className="size-4 shrink-0 animate-spin text-muted-foreground"
+              aria-hidden="true"
+            />
           ) : null}
           <kbd className="hidden shrink-0 rounded border border-border bg-muted px-1.5 py-0.5 text-[10px] font-medium text-muted-foreground sm:block">
             Esc
@@ -331,7 +327,8 @@ export function SearchPalette({
               <Sparkles className="size-4" aria-hidden="true" />
               {t('searchHint')}
             </p>
-          ) : results.length === 0 && showServerError ? null : results.length === 0 && !showServerLoading ? (
+          ) : results.length === 0 && showServerError ? null : results.length === 0 &&
+            !showServerLoading ? (
             <p className="px-3 py-6 text-center text-sm text-muted-foreground">
               {t('searchEmpty')}
             </p>
@@ -392,7 +389,10 @@ export function SearchPalette({
                             <span className="flex items-center gap-2">
                               <span className="min-w-0 flex-1 truncate">{result.label}</span>
                               {result.status ? (
-                                <Badge variant="outline" className="shrink-0 px-1.5 py-0 text-[10px]">
+                                <Badge
+                                  variant="outline"
+                                  className="shrink-0 px-1.5 py-0 text-[10px]"
+                                >
                                   {result.status}
                                 </Badge>
                               ) : null}

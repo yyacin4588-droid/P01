@@ -786,7 +786,6 @@ pnpm format:check ✅ 95 ملفًا نُسّقت (2026-11-26)، والبوابة
 5. ✅ **التوثيق:** حُدّث `BUGS.md` (`GATE-PGB-01` → FIXED)، `docs/REMAINING_WORK.md` (المرحلة 5 → DONE)، `docs/security/RLS_PGBOUNCER_VERIFICATION.md` (§3 و§6)، `docs/PRODUCTION_READINESS_MATRIX.md` (البوابة 12 → PASS)، `docs/FINAL_PRODUCTION_READINESS_REPORT.md`، وهذا السجل.
 6. ⏳ **ملاحظة:** CI على GitHub ما زال يحتاج مستودعًا بعيدًا/توكنًا لتشغيل خطوة PgBouncer نفسها في Actions؛ أُغلقت البوابة محليًا بدليل فعلي، وDocker ما زال غير مثبت (لم يعد مطلوبًا لهذا البند). لم يُجرَ أي commit/push.
 
-
 ## التحقق على جهاز Android حقيقي وإصلاحات الجوال وإغلاق مسار PgBouncer (2026-12-23)
 
 1. ✅ **البيئة:** ثُبّت `github-cli 2.108.0` و`android-tools 37.0.1` و`android-udev` عبر `pacman`؛ الجهاز `4200516fe4e96597` (`SM_J400F`، Android 10، `armeabi-v7a`، 720x1280) ظهر `device` عبر USB، وثُبّت `Expo-Go-58.0.7.apk` الرسمي.
@@ -797,3 +796,10 @@ pnpm format:check ✅ 95 ملفًا نُسّقت (2026-11-26)، والبوابة
 6. ✅ **استمرارية الجلسة:** بعد `am force-stop host.exp.exponent` وإعادة فتح `exp://localhost:8081` استعاد التطبيق جلسة المستخدم والمشروع `P01-DEMO` دون إعادة تسجيل دخول، وبدأت المزامنة تلقائيًا.
 7. ✅ **إغلاق GATE-PGB-01:** انظر القسم السابق: PgBouncer 1.26.2 بوضع transaction-mode، 4/4 اختبارات PgBouncer، و396/396 اختبارات `@p01/db` دون تخطٍ.
 8. ⏳ **حدود:** GitHub ما زال محجوبًا بمصادقة `gh` (HTTP 401)؛ الإملاء الصوتي والتحقق الميداني الكامل يحتاجان development build لا Expo Go؛ Docker/MinIO/ClamAV/Redis/pgBackRest وخدمات LLM/Meta/OCR غير متاحة محليًا؛ لم يُجرَ أي commit/push (ينتظر تفويضًا صريحًا).
+
+## إصلاح أول تشغيل لـ GitHub Actions (2026-12-23)
+
+1. ✅ **الدفع:** أُلتزم `a85f0d9` (247 ملفًا، دون الملفات المستبعدة) ودُفع إلى `origin/main`؛ المستودع الخاص `yyacin4588-droid/P01` يستقبل الـpush.
+2. ✅ **أول تشغيل CI (51414692229):** كشف ثلاثة إخفاقات: فحص تنسيق Prettier (34 ملفًا)، ثغرة Vite الحرجة GHSA-p4f5-76q4-ffq7 في 8.3.6، وغياب متغير المستودع `P01_PUBLIC_URL` لصورة الويب (مقصود: البناء يرفض قيمة وهمية).
+3. ✅ **الإصلاح:** تنسيق الملفات بـPrettier، إضافة override `vite@>=8.3.0 <8.3.7: 8.3.7` في `pnpm-workspace.yaml` وتحديث القفل؛ `pnpm audit --audit-level=high` نظيف.
+4. ⏳ **متبقٍ خارجيًا:** يجب ضبط متغير المستودع `P01_PUBLIC_URL` (نطاق الإنتاج الفعلي) من إعدادات GitHub Actions ليُبنى ويُنشر image الويب؛ لم يُخترع نطاق وهمي.

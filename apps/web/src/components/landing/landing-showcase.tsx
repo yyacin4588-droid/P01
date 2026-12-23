@@ -16,13 +16,7 @@ const SIDEBAR_ITEMS = [
 export function LandingShowcase({ stage }: { readonly stage: LifecycleStage }) {
   const t = useTranslations('landing');
   const stageNumber =
-    stage === 'design'
-      ? '01'
-      : stage === 'execution'
-        ? '02'
-        : stage === 'control'
-          ? '03'
-          : '04';
+    stage === 'design' ? '01' : stage === 'execution' ? '02' : stage === 'control' ? '03' : '04';
 
   return (
     <figure

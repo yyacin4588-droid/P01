@@ -195,100 +195,100 @@ function DocumentTypeTab({
         />
       ) : (
         <>
-        <Card className="hidden md:block">
-          <Table>
-            <TableHeader>
-              <TableRow>
-                <TableHead>{t('table.code')}</TableHead>
-                <TableHead>{t('table.title')}</TableHead>
-                <TableHead>{t('table.status')}</TableHead>
-                <TableHead>{t('table.updatedAt')}</TableHead>
-                <TableHead className="text-end">{common('actions')}</TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {items.map((document: DocumentRecord) => (
-                <TableRow key={document.id}>
-                  <TableCell className="font-mono text-xs">{document.code}</TableCell>
-                  <TableCell>
-                    <button
-                      type="button"
-                      className="text-start font-medium hover:underline"
-                      onClick={() => setDetailId(document.id)}
-                    >
-                      {document.title}
-                    </button>
-                    {document.reference ? (
-                      <p className="text-xs text-muted-foreground">{document.reference}</p>
-                    ) : null}
-                  </TableCell>
-                  <TableCell>
-                    <Badge variant={statusTone(document.status)}>
-                      {documents(`statuses.${document.status}`)}
-                    </Badge>
-                  </TableCell>
-                  <TableCell className="whitespace-nowrap text-muted-foreground">
-                    {formatDateTime(document.updatedAt, locale)}
-                  </TableCell>
-                  <TableCell>
-                    <div className="flex justify-end">
-                      <DropdownMenu>
-                        <DropdownMenuTrigger asChild>
-                          <Button variant="ghost" size="icon" aria-label={common('actions')}>
-                            <MoreHorizontal aria-hidden="true" />
-                          </Button>
-                        </DropdownMenuTrigger>
-                        <DropdownMenuContent align="end">
-                          <DropdownMenuItem onSelect={() => setDetailId(document.id)}>
-                            <FileSearch aria-hidden="true" />
-                            {t('open')}
-                          </DropdownMenuItem>
-                        </DropdownMenuContent>
-                      </DropdownMenu>
-                    </div>
-                  </TableCell>
+          <Card className="hidden md:block">
+            <Table>
+              <TableHeader>
+                <TableRow>
+                  <TableHead>{t('table.code')}</TableHead>
+                  <TableHead>{t('table.title')}</TableHead>
+                  <TableHead>{t('table.status')}</TableHead>
+                  <TableHead>{t('table.updatedAt')}</TableHead>
+                  <TableHead className="text-end">{common('actions')}</TableHead>
                 </TableRow>
-              ))}
-            </TableBody>
-          </Table>
-        </Card>
-        <MobileRecordList label={t('title')}>
-          {items.map((document: DocumentRecord) => (
-            <MobileRecordCard
-              key={document.id}
-              reference={document.code}
-              status={
-                <Badge variant={statusTone(document.status)}>
-                  {documents(`statuses.${document.status}`)}
-                </Badge>
-              }
-              actions={
-                <DropdownMenu>
-                  <DropdownMenuTrigger asChild>
-                    <Button variant="ghost" size="icon" aria-label={common('actions')}>
-                      <MoreHorizontal aria-hidden="true" />
-                    </Button>
-                  </DropdownMenuTrigger>
-                  <DropdownMenuContent align="end">
-                    <DropdownMenuItem onSelect={() => setDetailId(document.id)}>
-                      <FileSearch aria-hidden="true" />
-                      {t('open')}
-                    </DropdownMenuItem>
-                  </DropdownMenuContent>
-                </DropdownMenu>
-              }
-              title={document.title}
-              subtitle={document.reference ?? undefined}
-              onTitleClick={() => setDetailId(document.id)}
-              meta={[
-                {
-                  label: t('table.updatedAt'),
-                  value: formatDateTime(document.updatedAt, locale),
-                },
-              ]}
-            />
-          ))}
-        </MobileRecordList>
+              </TableHeader>
+              <TableBody>
+                {items.map((document: DocumentRecord) => (
+                  <TableRow key={document.id}>
+                    <TableCell className="font-mono text-xs">{document.code}</TableCell>
+                    <TableCell>
+                      <button
+                        type="button"
+                        className="text-start font-medium hover:underline"
+                        onClick={() => setDetailId(document.id)}
+                      >
+                        {document.title}
+                      </button>
+                      {document.reference ? (
+                        <p className="text-xs text-muted-foreground">{document.reference}</p>
+                      ) : null}
+                    </TableCell>
+                    <TableCell>
+                      <Badge variant={statusTone(document.status)}>
+                        {documents(`statuses.${document.status}`)}
+                      </Badge>
+                    </TableCell>
+                    <TableCell className="whitespace-nowrap text-muted-foreground">
+                      {formatDateTime(document.updatedAt, locale)}
+                    </TableCell>
+                    <TableCell>
+                      <div className="flex justify-end">
+                        <DropdownMenu>
+                          <DropdownMenuTrigger asChild>
+                            <Button variant="ghost" size="icon" aria-label={common('actions')}>
+                              <MoreHorizontal aria-hidden="true" />
+                            </Button>
+                          </DropdownMenuTrigger>
+                          <DropdownMenuContent align="end">
+                            <DropdownMenuItem onSelect={() => setDetailId(document.id)}>
+                              <FileSearch aria-hidden="true" />
+                              {t('open')}
+                            </DropdownMenuItem>
+                          </DropdownMenuContent>
+                        </DropdownMenu>
+                      </div>
+                    </TableCell>
+                  </TableRow>
+                ))}
+              </TableBody>
+            </Table>
+          </Card>
+          <MobileRecordList label={t('title')}>
+            {items.map((document: DocumentRecord) => (
+              <MobileRecordCard
+                key={document.id}
+                reference={document.code}
+                status={
+                  <Badge variant={statusTone(document.status)}>
+                    {documents(`statuses.${document.status}`)}
+                  </Badge>
+                }
+                actions={
+                  <DropdownMenu>
+                    <DropdownMenuTrigger asChild>
+                      <Button variant="ghost" size="icon" aria-label={common('actions')}>
+                        <MoreHorizontal aria-hidden="true" />
+                      </Button>
+                    </DropdownMenuTrigger>
+                    <DropdownMenuContent align="end">
+                      <DropdownMenuItem onSelect={() => setDetailId(document.id)}>
+                        <FileSearch aria-hidden="true" />
+                        {t('open')}
+                      </DropdownMenuItem>
+                    </DropdownMenuContent>
+                  </DropdownMenu>
+                }
+                title={document.title}
+                subtitle={document.reference ?? undefined}
+                onTitleClick={() => setDetailId(document.id)}
+                meta={[
+                  {
+                    label: t('table.updatedAt'),
+                    value: formatDateTime(document.updatedAt, locale),
+                  },
+                ]}
+              />
+            ))}
+          </MobileRecordList>
         </>
       )}
 

@@ -65,7 +65,9 @@ test.describe('Internal accessibility', () => {
 
     await page.goto(`${projectBase}/bim`);
     await expect(page.getByRole('heading', { level: 1, name: 'BIM والتوأم الرقمي' })).toBeVisible();
-    await expect(page.getByRole('tab', { name: 'العارض ثلاثي الأبعاد', selected: true })).toBeVisible();
+    await expect(
+      page.getByRole('tab', { name: 'العارض ثلاثي الأبعاد', selected: true }),
+    ).toBeVisible();
     await page.waitForLoadState('networkidle');
     await expectNoSeriousViolations(page, 'project BIM viewer');
 

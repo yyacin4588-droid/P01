@@ -4,7 +4,14 @@ vi.mock('expo-constants', () => ({
   default: { expoConfig: { extra: {} } },
 }));
 
-import { ApiError, CookieJar, apiRequest, errorCode, isApiError, splitSetCookie } from '../src/api/http';
+import {
+  ApiError,
+  CookieJar,
+  apiRequest,
+  errorCode,
+  isApiError,
+  splitSetCookie,
+} from '../src/api/http';
 
 describe('HTTP cookie helpers', () => {
   it('splits combined Set-Cookie headers without breaking on Expires', () => {

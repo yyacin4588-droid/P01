@@ -85,10 +85,7 @@ export default function GlobalSettingsRoute() {
           label={t('settings.tenant')}
           value={membership?.tenantName ?? t('common.none')}
         />
-        <KeyValueRow
-          label={t('settings.role')}
-          value={formatRoles(membership?.roles ?? [], t)}
-        />
+        <KeyValueRow label={t('settings.role')} value={formatRoles(membership?.roles ?? [], t)} />
         <KeyValueRow
           label={t('common.project')}
           value={project ? `${project.name} (${project.code})` : t('common.none')}

@@ -23,8 +23,7 @@ export async function LandingHero() {
           </p>
 
           <h1 className="mt-5 text-balance text-4xl font-semibold leading-[1.15] tracking-tight sm:text-5xl lg:text-[3.35rem]">
-            {t('hero.title')}{' '}
-            <span className="text-primary">{t('hero.titleAccent')}</span>
+            {t('hero.title')} <span className="text-primary">{t('hero.titleAccent')}</span>
           </h1>
 
           <p className="mt-5 max-w-lg text-pretty text-base leading-7 text-muted-foreground sm:text-lg sm:leading-8">

@@ -64,7 +64,11 @@ function AssistantPageContent() {
         </div>
 
         <TabsContent value="chat" className="mt-4">
-          <AssistantChatTab key={`${tenant.id}:${project.id}`} tenantId={tenant.id} projectId={project.id} />
+          <AssistantChatTab
+            key={`${tenant.id}:${project.id}`}
+            tenantId={tenant.id}
+            projectId={project.id}
+          />
         </TabsContent>
         <TabsContent value="overview" className="mt-4">
           <AssistantOverviewTab tenantId={tenant.id} projectId={project.id} canManage={canUseAi} />

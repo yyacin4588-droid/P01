@@ -264,110 +264,110 @@ function MeetingsTab({
         />
       ) : (
         <>
-        <Card className="hidden md:block">
-          <Table>
-            <TableHeader>
-              <TableRow>
-                <TableHead>{t('table.reference')}</TableHead>
-                <TableHead>{t('table.title')}</TableHead>
-                <TableHead>{t('table.type')}</TableHead>
-                <TableHead>{t('table.scheduledAt')}</TableHead>
-                <TableHead>{t('table.status')}</TableHead>
-                <TableHead className="text-end">{common('actions')}</TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {items.map((meeting) => (
-                <TableRow key={meeting.id}>
-                  <TableCell className="font-mono text-xs">{meeting.reference}</TableCell>
-                  <TableCell>
-                    <p className="font-medium">{meeting.title}</p>
-                    {meeting.location ? (
-                      <p className="text-xs text-muted-foreground">{meeting.location}</p>
-                    ) : null}
-                  </TableCell>
-                  <TableCell>{t(`types.${meeting.type}`)}</TableCell>
-                  <TableCell className="whitespace-nowrap">
-                    {formatDateTime(meeting.scheduledAt, locale)}
-                  </TableCell>
-                  <TableCell>
-                    <Badge variant={statusTone(meeting.status)}>
-                      {t(`statuses.${meeting.status}`)}
-                    </Badge>
-                  </TableCell>
-                  <TableCell>
-                    <div className="flex justify-end">
-                      <DropdownMenu>
-                        <DropdownMenuTrigger asChild>
-                          <Button variant="ghost" size="icon" aria-label={common('actions')}>
-                            <MoreHorizontal aria-hidden="true" />
-                          </Button>
-                        </DropdownMenuTrigger>
-                        <DropdownMenuContent align="end">
-                          {canManage ? (
-                            <DropdownMenuItem onSelect={() => setEditing(meeting)}>
-                              <Pencil aria-hidden="true" />
-                              {common('edit')}
-                            </DropdownMenuItem>
-                          ) : null}
-                          {canManage ? (
-                            <DropdownMenuItem onSelect={() => setDecisionFor(meeting)}>
-                              <Gavel aria-hidden="true" />
-                              {t('addDecision')}
-                            </DropdownMenuItem>
-                          ) : null}
-                        </DropdownMenuContent>
-                      </DropdownMenu>
-                    </div>
-                  </TableCell>
+          <Card className="hidden md:block">
+            <Table>
+              <TableHeader>
+                <TableRow>
+                  <TableHead>{t('table.reference')}</TableHead>
+                  <TableHead>{t('table.title')}</TableHead>
+                  <TableHead>{t('table.type')}</TableHead>
+                  <TableHead>{t('table.scheduledAt')}</TableHead>
+                  <TableHead>{t('table.status')}</TableHead>
+                  <TableHead className="text-end">{common('actions')}</TableHead>
                 </TableRow>
-              ))}
-            </TableBody>
-          </Table>
-        </Card>
-        <MobileRecordList label={t('tabs.meetings')}>
-          {items.map((meeting) => (
-            <MobileRecordCard
-              key={meeting.id}
-              reference={meeting.reference}
-              status={
-                <Badge variant={statusTone(meeting.status)}>
-                  {t(`statuses.${meeting.status}`)}
-                </Badge>
-              }
-              actions={
-                canManage ? (
-                  <DropdownMenu>
-                    <DropdownMenuTrigger asChild>
-                      <Button variant="ghost" size="icon" aria-label={common('actions')}>
-                        <MoreHorizontal aria-hidden="true" />
-                      </Button>
-                    </DropdownMenuTrigger>
-                    <DropdownMenuContent align="end">
-                      <DropdownMenuItem onSelect={() => setEditing(meeting)}>
-                        <Pencil aria-hidden="true" />
-                        {common('edit')}
-                      </DropdownMenuItem>
-                      <DropdownMenuItem onSelect={() => setDecisionFor(meeting)}>
-                        <Gavel aria-hidden="true" />
-                        {t('addDecision')}
-                      </DropdownMenuItem>
-                    </DropdownMenuContent>
-                  </DropdownMenu>
-                ) : undefined
-              }
-              title={meeting.title}
-              subtitle={meeting.location ?? undefined}
-              meta={[
-                { label: t('table.type'), value: t(`types.${meeting.type}`) },
-                {
-                  label: t('table.scheduledAt'),
-                  value: formatDateTime(meeting.scheduledAt, locale),
-                },
-              ]}
-            />
-          ))}
-        </MobileRecordList>
+              </TableHeader>
+              <TableBody>
+                {items.map((meeting) => (
+                  <TableRow key={meeting.id}>
+                    <TableCell className="font-mono text-xs">{meeting.reference}</TableCell>
+                    <TableCell>
+                      <p className="font-medium">{meeting.title}</p>
+                      {meeting.location ? (
+                        <p className="text-xs text-muted-foreground">{meeting.location}</p>
+                      ) : null}
+                    </TableCell>
+                    <TableCell>{t(`types.${meeting.type}`)}</TableCell>
+                    <TableCell className="whitespace-nowrap">
+                      {formatDateTime(meeting.scheduledAt, locale)}
+                    </TableCell>
+                    <TableCell>
+                      <Badge variant={statusTone(meeting.status)}>
+                        {t(`statuses.${meeting.status}`)}
+                      </Badge>
+                    </TableCell>
+                    <TableCell>
+                      <div className="flex justify-end">
+                        <DropdownMenu>
+                          <DropdownMenuTrigger asChild>
+                            <Button variant="ghost" size="icon" aria-label={common('actions')}>
+                              <MoreHorizontal aria-hidden="true" />
+                            </Button>
+                          </DropdownMenuTrigger>
+                          <DropdownMenuContent align="end">
+                            {canManage ? (
+                              <DropdownMenuItem onSelect={() => setEditing(meeting)}>
+                                <Pencil aria-hidden="true" />
+                                {common('edit')}
+                              </DropdownMenuItem>
+                            ) : null}
+                            {canManage ? (
+                              <DropdownMenuItem onSelect={() => setDecisionFor(meeting)}>
+                                <Gavel aria-hidden="true" />
+                                {t('addDecision')}
+                              </DropdownMenuItem>
+                            ) : null}
+                          </DropdownMenuContent>
+                        </DropdownMenu>
+                      </div>
+                    </TableCell>
+                  </TableRow>
+                ))}
+              </TableBody>
+            </Table>
+          </Card>
+          <MobileRecordList label={t('tabs.meetings')}>
+            {items.map((meeting) => (
+              <MobileRecordCard
+                key={meeting.id}
+                reference={meeting.reference}
+                status={
+                  <Badge variant={statusTone(meeting.status)}>
+                    {t(`statuses.${meeting.status}`)}
+                  </Badge>
+                }
+                actions={
+                  canManage ? (
+                    <DropdownMenu>
+                      <DropdownMenuTrigger asChild>
+                        <Button variant="ghost" size="icon" aria-label={common('actions')}>
+                          <MoreHorizontal aria-hidden="true" />
+                        </Button>
+                      </DropdownMenuTrigger>
+                      <DropdownMenuContent align="end">
+                        <DropdownMenuItem onSelect={() => setEditing(meeting)}>
+                          <Pencil aria-hidden="true" />
+                          {common('edit')}
+                        </DropdownMenuItem>
+                        <DropdownMenuItem onSelect={() => setDecisionFor(meeting)}>
+                          <Gavel aria-hidden="true" />
+                          {t('addDecision')}
+                        </DropdownMenuItem>
+                      </DropdownMenuContent>
+                    </DropdownMenu>
+                  ) : undefined
+                }
+                title={meeting.title}
+                subtitle={meeting.location ?? undefined}
+                meta={[
+                  { label: t('table.type'), value: t(`types.${meeting.type}`) },
+                  {
+                    label: t('table.scheduledAt'),
+                    value: formatDateTime(meeting.scheduledAt, locale),
+                  },
+                ]}
+              />
+            ))}
+          </MobileRecordList>
         </>
       )}
 
@@ -533,108 +533,108 @@ function DecisionsTab({
         />
       ) : (
         <>
-        <Card className="hidden md:block">
-          <Table>
-            <TableHeader>
-              <TableRow>
-                <TableHead>{t('table.reference')}</TableHead>
-                <TableHead>{t('table.title')}</TableHead>
-                <TableHead>{t('table.owner')}</TableHead>
-                <TableHead>{t('table.status')}</TableHead>
-                <TableHead>{t('table.dueDate')}</TableHead>
-                <TableHead className="text-end">{common('actions')}</TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {items.map((decision) => (
-                <TableRow key={decision.id}>
-                  <TableCell className="font-mono text-xs">{decision.reference}</TableCell>
-                  <TableCell>
-                    <button
-                      type="button"
-                      className="text-start font-medium hover:underline"
-                      onClick={() => setDetail(decision)}
-                    >
-                      {decision.title}
-                    </button>
-                  </TableCell>
-                  <TableCell>{memberName(decision.ownerId)}</TableCell>
-                  <TableCell>
-                    <Badge variant={statusTone(decision.status)}>
-                      {t(`statuses.${decision.status}`)}
-                    </Badge>
-                  </TableCell>
-                  <TableCell className="whitespace-nowrap">
-                    {formatDate(decision.dueDate, locale)}
-                  </TableCell>
-                  <TableCell>
-                    <div className="flex justify-end">
-                      <DropdownMenu>
-                        <DropdownMenuTrigger asChild>
-                          <Button variant="ghost" size="icon" aria-label={common('actions')}>
-                            <MoreHorizontal aria-hidden="true" />
-                          </Button>
-                        </DropdownMenuTrigger>
-                        <DropdownMenuContent align="end">
-                          <DropdownMenuItem onSelect={() => setDetail(decision)}>
-                            <Eye aria-hidden="true" />
-                            {t('open')}
-                          </DropdownMenuItem>
-                          {canManage ? (
-                            <DropdownMenuItem onSelect={() => setEditing(decision)}>
-                              <Pencil aria-hidden="true" />
-                              {common('edit')}
-                            </DropdownMenuItem>
-                          ) : null}
-                        </DropdownMenuContent>
-                      </DropdownMenu>
-                    </div>
-                  </TableCell>
+          <Card className="hidden md:block">
+            <Table>
+              <TableHeader>
+                <TableRow>
+                  <TableHead>{t('table.reference')}</TableHead>
+                  <TableHead>{t('table.title')}</TableHead>
+                  <TableHead>{t('table.owner')}</TableHead>
+                  <TableHead>{t('table.status')}</TableHead>
+                  <TableHead>{t('table.dueDate')}</TableHead>
+                  <TableHead className="text-end">{common('actions')}</TableHead>
                 </TableRow>
-              ))}
-            </TableBody>
-          </Table>
-        </Card>
-        <MobileRecordList label={meetingsT('tabs.decisions')}>
-          {items.map((decision) => (
-            <MobileRecordCard
-              key={decision.id}
-              reference={decision.reference}
-              status={
-                <Badge variant={statusTone(decision.status)}>
-                  {t(`statuses.${decision.status}`)}
-                </Badge>
-              }
-              actions={
-                <DropdownMenu>
-                  <DropdownMenuTrigger asChild>
-                    <Button variant="ghost" size="icon" aria-label={common('actions')}>
-                      <MoreHorizontal aria-hidden="true" />
-                    </Button>
-                  </DropdownMenuTrigger>
-                  <DropdownMenuContent align="end">
-                    <DropdownMenuItem onSelect={() => setDetail(decision)}>
-                      <Eye aria-hidden="true" />
-                      {t('open')}
-                    </DropdownMenuItem>
-                    {canManage ? (
-                      <DropdownMenuItem onSelect={() => setEditing(decision)}>
-                        <Pencil aria-hidden="true" />
-                        {common('edit')}
+              </TableHeader>
+              <TableBody>
+                {items.map((decision) => (
+                  <TableRow key={decision.id}>
+                    <TableCell className="font-mono text-xs">{decision.reference}</TableCell>
+                    <TableCell>
+                      <button
+                        type="button"
+                        className="text-start font-medium hover:underline"
+                        onClick={() => setDetail(decision)}
+                      >
+                        {decision.title}
+                      </button>
+                    </TableCell>
+                    <TableCell>{memberName(decision.ownerId)}</TableCell>
+                    <TableCell>
+                      <Badge variant={statusTone(decision.status)}>
+                        {t(`statuses.${decision.status}`)}
+                      </Badge>
+                    </TableCell>
+                    <TableCell className="whitespace-nowrap">
+                      {formatDate(decision.dueDate, locale)}
+                    </TableCell>
+                    <TableCell>
+                      <div className="flex justify-end">
+                        <DropdownMenu>
+                          <DropdownMenuTrigger asChild>
+                            <Button variant="ghost" size="icon" aria-label={common('actions')}>
+                              <MoreHorizontal aria-hidden="true" />
+                            </Button>
+                          </DropdownMenuTrigger>
+                          <DropdownMenuContent align="end">
+                            <DropdownMenuItem onSelect={() => setDetail(decision)}>
+                              <Eye aria-hidden="true" />
+                              {t('open')}
+                            </DropdownMenuItem>
+                            {canManage ? (
+                              <DropdownMenuItem onSelect={() => setEditing(decision)}>
+                                <Pencil aria-hidden="true" />
+                                {common('edit')}
+                              </DropdownMenuItem>
+                            ) : null}
+                          </DropdownMenuContent>
+                        </DropdownMenu>
+                      </div>
+                    </TableCell>
+                  </TableRow>
+                ))}
+              </TableBody>
+            </Table>
+          </Card>
+          <MobileRecordList label={meetingsT('tabs.decisions')}>
+            {items.map((decision) => (
+              <MobileRecordCard
+                key={decision.id}
+                reference={decision.reference}
+                status={
+                  <Badge variant={statusTone(decision.status)}>
+                    {t(`statuses.${decision.status}`)}
+                  </Badge>
+                }
+                actions={
+                  <DropdownMenu>
+                    <DropdownMenuTrigger asChild>
+                      <Button variant="ghost" size="icon" aria-label={common('actions')}>
+                        <MoreHorizontal aria-hidden="true" />
+                      </Button>
+                    </DropdownMenuTrigger>
+                    <DropdownMenuContent align="end">
+                      <DropdownMenuItem onSelect={() => setDetail(decision)}>
+                        <Eye aria-hidden="true" />
+                        {t('open')}
                       </DropdownMenuItem>
-                    ) : null}
-                  </DropdownMenuContent>
-                </DropdownMenu>
-              }
-              title={decision.title}
-              onTitleClick={() => setDetail(decision)}
-              meta={[
-                { label: t('table.owner'), value: memberName(decision.ownerId) },
-                { label: t('table.dueDate'), value: formatDate(decision.dueDate, locale) },
-              ]}
-            />
-          ))}
-        </MobileRecordList>
+                      {canManage ? (
+                        <DropdownMenuItem onSelect={() => setEditing(decision)}>
+                          <Pencil aria-hidden="true" />
+                          {common('edit')}
+                        </DropdownMenuItem>
+                      ) : null}
+                    </DropdownMenuContent>
+                  </DropdownMenu>
+                }
+                title={decision.title}
+                onTitleClick={() => setDetail(decision)}
+                meta={[
+                  { label: t('table.owner'), value: memberName(decision.ownerId) },
+                  { label: t('table.dueDate'), value: formatDate(decision.dueDate, locale) },
+                ]}
+              />
+            ))}
+          </MobileRecordList>
         </>
       )}
 
@@ -830,112 +830,112 @@ function TasksTab({
         />
       ) : (
         <>
-        <Card className="hidden md:block">
-          <Table>
-            <TableHeader>
-              <TableRow>
-                <TableHead>{t('table.reference')}</TableHead>
-                <TableHead>{t('table.title')}</TableHead>
-                <TableHead>{t('table.assignee')}</TableHead>
-                <TableHead>{t('table.status')}</TableHead>
-                <TableHead>{t('table.priority')}</TableHead>
-                <TableHead>{t('table.dueDate')}</TableHead>
-                <TableHead className="text-end">{common('actions')}</TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {items.map((task) => (
-                <TableRow key={task.id}>
-                  <TableCell className="font-mono text-xs">{task.reference}</TableCell>
-                  <TableCell>
-                    <p className="font-medium">{task.title}</p>
-                    {task.status === 'done' ? (
-                      <Badge variant="success" className="mt-1">
-                        <CheckCircle2 aria-hidden="true" />
-                        {t('statuses.done')}
+          <Card className="hidden md:block">
+            <Table>
+              <TableHeader>
+                <TableRow>
+                  <TableHead>{t('table.reference')}</TableHead>
+                  <TableHead>{t('table.title')}</TableHead>
+                  <TableHead>{t('table.assignee')}</TableHead>
+                  <TableHead>{t('table.status')}</TableHead>
+                  <TableHead>{t('table.priority')}</TableHead>
+                  <TableHead>{t('table.dueDate')}</TableHead>
+                  <TableHead className="text-end">{common('actions')}</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {items.map((task) => (
+                  <TableRow key={task.id}>
+                    <TableCell className="font-mono text-xs">{task.reference}</TableCell>
+                    <TableCell>
+                      <p className="font-medium">{task.title}</p>
+                      {task.status === 'done' ? (
+                        <Badge variant="success" className="mt-1">
+                          <CheckCircle2 aria-hidden="true" />
+                          {t('statuses.done')}
+                        </Badge>
+                      ) : null}
+                    </TableCell>
+                    <TableCell>{memberName(task.assigneeId)}</TableCell>
+                    <TableCell>
+                      <Badge variant={statusTone(task.status)}>
+                        {t(`statuses.${task.status}`)}
                       </Badge>
-                    ) : null}
-                  </TableCell>
-                  <TableCell>{memberName(task.assigneeId)}</TableCell>
-                  <TableCell>
+                    </TableCell>
+                    <TableCell>
+                      <Badge variant={statusTone(task.priority)}>
+                        {t(`priorities.${task.priority}`)}
+                      </Badge>
+                    </TableCell>
+                    <TableCell className="whitespace-nowrap">
+                      {formatDate(task.dueDate, locale)}
+                    </TableCell>
+                    <TableCell>
+                      <div className="flex justify-end gap-1">
+                        <TaskCompleteButton tenantId={tenantId} projectId={projectId} task={task} />
+                        <DropdownMenu>
+                          <DropdownMenuTrigger asChild>
+                            <Button variant="ghost" size="icon" aria-label={common('actions')}>
+                              <MoreHorizontal aria-hidden="true" />
+                            </Button>
+                          </DropdownMenuTrigger>
+                          <DropdownMenuContent align="end">
+                            {canManage ? (
+                              <DropdownMenuItem onSelect={() => setEditing(task)}>
+                                <Pencil aria-hidden="true" />
+                                {common('edit')}
+                              </DropdownMenuItem>
+                            ) : null}
+                          </DropdownMenuContent>
+                        </DropdownMenu>
+                      </div>
+                    </TableCell>
+                  </TableRow>
+                ))}
+              </TableBody>
+            </Table>
+          </Card>
+          <MobileRecordList label={meetingsT('tabs.tasks')}>
+            {items.map((task) => (
+              <MobileRecordCard
+                key={task.id}
+                reference={task.reference}
+                status={
+                  <div className="flex flex-wrap gap-1.5">
                     <Badge variant={statusTone(task.status)}>{t(`statuses.${task.status}`)}</Badge>
-                  </TableCell>
-                  <TableCell>
                     <Badge variant={statusTone(task.priority)}>
                       {t(`priorities.${task.priority}`)}
                     </Badge>
-                  </TableCell>
-                  <TableCell className="whitespace-nowrap">
-                    {formatDate(task.dueDate, locale)}
-                  </TableCell>
-                  <TableCell>
-                    <div className="flex justify-end gap-1">
-                      <TaskCompleteButton tenantId={tenantId} projectId={projectId} task={task} />
-                      <DropdownMenu>
-                        <DropdownMenuTrigger asChild>
-                          <Button variant="ghost" size="icon" aria-label={common('actions')}>
-                            <MoreHorizontal aria-hidden="true" />
-                          </Button>
-                        </DropdownMenuTrigger>
-                        <DropdownMenuContent align="end">
-                          {canManage ? (
-                            <DropdownMenuItem onSelect={() => setEditing(task)}>
-                              <Pencil aria-hidden="true" />
-                              {common('edit')}
-                            </DropdownMenuItem>
-                          ) : null}
-                        </DropdownMenuContent>
-                      </DropdownMenu>
-                    </div>
-                  </TableCell>
-                </TableRow>
-              ))}
-            </TableBody>
-          </Table>
-        </Card>
-        <MobileRecordList label={meetingsT('tabs.tasks')}>
-          {items.map((task) => (
-            <MobileRecordCard
-              key={task.id}
-              reference={task.reference}
-              status={
-                <div className="flex flex-wrap gap-1.5">
-                  <Badge variant={statusTone(task.status)}>
-                    {t(`statuses.${task.status}`)}
-                  </Badge>
-                  <Badge variant={statusTone(task.priority)}>
-                    {t(`priorities.${task.priority}`)}
-                  </Badge>
-                </div>
-              }
-              actions={
-                <div className="flex items-center gap-1">
-                  <TaskCompleteButton tenantId={tenantId} projectId={projectId} task={task} />
-                  <DropdownMenu>
-                    <DropdownMenuTrigger asChild>
-                      <Button variant="ghost" size="icon" aria-label={common('actions')}>
-                        <MoreHorizontal aria-hidden="true" />
-                      </Button>
-                    </DropdownMenuTrigger>
-                    <DropdownMenuContent align="end">
-                      {canManage ? (
-                        <DropdownMenuItem onSelect={() => setEditing(task)}>
-                          <Pencil aria-hidden="true" />
-                          {common('edit')}
-                        </DropdownMenuItem>
-                      ) : null}
-                    </DropdownMenuContent>
-                  </DropdownMenu>
-                </div>
-              }
-              title={task.title}
-              meta={[
-                { label: t('table.assignee'), value: memberName(task.assigneeId) },
-                { label: t('table.dueDate'), value: formatDate(task.dueDate, locale) },
-              ]}
-            />
-          ))}
-        </MobileRecordList>
+                  </div>
+                }
+                actions={
+                  <div className="flex items-center gap-1">
+                    <TaskCompleteButton tenantId={tenantId} projectId={projectId} task={task} />
+                    <DropdownMenu>
+                      <DropdownMenuTrigger asChild>
+                        <Button variant="ghost" size="icon" aria-label={common('actions')}>
+                          <MoreHorizontal aria-hidden="true" />
+                        </Button>
+                      </DropdownMenuTrigger>
+                      <DropdownMenuContent align="end">
+                        {canManage ? (
+                          <DropdownMenuItem onSelect={() => setEditing(task)}>
+                            <Pencil aria-hidden="true" />
+                            {common('edit')}
+                          </DropdownMenuItem>
+                        ) : null}
+                      </DropdownMenuContent>
+                    </DropdownMenu>
+                  </div>
+                }
+                title={task.title}
+                meta={[
+                  { label: t('table.assignee'), value: memberName(task.assigneeId) },
+                  { label: t('table.dueDate'), value: formatDate(task.dueDate, locale) },
+                ]}
+              />
+            ))}
+          </MobileRecordList>
         </>
       )}
 

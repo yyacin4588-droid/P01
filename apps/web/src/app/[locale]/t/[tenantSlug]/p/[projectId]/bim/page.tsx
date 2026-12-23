@@ -36,9 +36,7 @@ export default function BimPage() {
   const { tenant, permissions } = useWorkspace();
   const { project } = useProjectContext();
   const [tab, setTab] = useState<BimTabKey>('viewer');
-  const [viewerState, setViewerState] = useState<BimViewerTabState>(() =>
-    createBimViewerState(),
-  );
+  const [viewerState, setViewerState] = useState<BimViewerTabState>(() => createBimViewerState());
   const patchViewerState = useCallback((patch: Partial<BimViewerTabState>) => {
     setViewerState((previous) => ({ ...previous, ...patch }));
   }, []);

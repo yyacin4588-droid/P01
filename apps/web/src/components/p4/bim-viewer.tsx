@@ -437,9 +437,7 @@ export function BimViewer({
           const state = hasComparison
             ? comparisonState(comparisonMap.get(expressId), mode)
             : elementState(map.get(expressId), dateMs);
-          const element = hasComparison
-            ? comparisonMap.get(expressId)
-            : map.get(expressId);
+          const element = hasComparison ? comparisonMap.get(expressId) : map.get(expressId);
           const storey = element?.storeyName ?? null;
           const currentStatusFilter = statusFilterRef.current;
           const currentStoreyFilter = storeyFilterRef.current;

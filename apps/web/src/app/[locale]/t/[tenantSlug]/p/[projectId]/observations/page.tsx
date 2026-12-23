@@ -236,107 +236,107 @@ function ObservationsTab({
         />
       ) : (
         <>
-        <Card className="hidden md:block">
-          <Table>
-            <TableHeader>
-              <TableRow>
-                <TableHead>{t('table.reference')}</TableHead>
-                <TableHead>{t('table.title')}</TableHead>
-                <TableHead>{t('table.severity')}</TableHead>
-                <TableHead>{t('table.status')}</TableHead>
-                <TableHead>{t('table.dueDate')}</TableHead>
-                <TableHead className="text-end">{common('actions')}</TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {items.map((observation) => (
-                <TableRow key={observation.id}>
-                  <TableCell className="font-mono text-xs">{observation.reference}</TableCell>
-                  <TableCell>
-                    <p className="font-medium">{observation.title}</p>
-                    {observation.description ? (
-                      <p className="line-clamp-1 text-xs text-muted-foreground">
-                        {observation.description}
-                      </p>
-                    ) : null}
-                  </TableCell>
-                  <TableCell>
+          <Card className="hidden md:block">
+            <Table>
+              <TableHeader>
+                <TableRow>
+                  <TableHead>{t('table.reference')}</TableHead>
+                  <TableHead>{t('table.title')}</TableHead>
+                  <TableHead>{t('table.severity')}</TableHead>
+                  <TableHead>{t('table.status')}</TableHead>
+                  <TableHead>{t('table.dueDate')}</TableHead>
+                  <TableHead className="text-end">{common('actions')}</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {items.map((observation) => (
+                  <TableRow key={observation.id}>
+                    <TableCell className="font-mono text-xs">{observation.reference}</TableCell>
+                    <TableCell>
+                      <p className="font-medium">{observation.title}</p>
+                      {observation.description ? (
+                        <p className="line-clamp-1 text-xs text-muted-foreground">
+                          {observation.description}
+                        </p>
+                      ) : null}
+                    </TableCell>
+                    <TableCell>
+                      <Badge variant={statusTone(observation.severity)}>
+                        {t(`severities.${observation.severity}`)}
+                      </Badge>
+                    </TableCell>
+                    <TableCell>
+                      <Badge variant={statusTone(observation.status)}>
+                        {t(`statuses.${observation.status}`)}
+                      </Badge>
+                    </TableCell>
+                    <TableCell className="whitespace-nowrap">
+                      {formatDate(observation.dueDate, locale)}
+                    </TableCell>
+                    <TableCell>
+                      <div className="flex justify-end">
+                        <DropdownMenu>
+                          <DropdownMenuTrigger asChild>
+                            <Button variant="ghost" size="icon" aria-label={common('actions')}>
+                              <MoreHorizontal aria-hidden="true" />
+                            </Button>
+                          </DropdownMenuTrigger>
+                          <DropdownMenuContent align="end">
+                            {canUpdate ? (
+                              <DropdownMenuItem onSelect={() => setEditing(observation)}>
+                                <Pencil aria-hidden="true" />
+                                {common('edit')}
+                              </DropdownMenuItem>
+                            ) : null}
+                          </DropdownMenuContent>
+                        </DropdownMenu>
+                      </div>
+                    </TableCell>
+                  </TableRow>
+                ))}
+              </TableBody>
+            </Table>
+          </Card>
+          <MobileRecordList label={t('table.label')}>
+            {items.map((observation) => (
+              <MobileRecordCard
+                key={observation.id}
+                reference={observation.reference}
+                status={
+                  <div className="flex flex-wrap gap-1.5">
                     <Badge variant={statusTone(observation.severity)}>
                       {t(`severities.${observation.severity}`)}
                     </Badge>
-                  </TableCell>
-                  <TableCell>
                     <Badge variant={statusTone(observation.status)}>
                       {t(`statuses.${observation.status}`)}
                     </Badge>
-                  </TableCell>
-                  <TableCell className="whitespace-nowrap">
-                    {formatDate(observation.dueDate, locale)}
-                  </TableCell>
-                  <TableCell>
-                    <div className="flex justify-end">
-                      <DropdownMenu>
-                        <DropdownMenuTrigger asChild>
-                          <Button variant="ghost" size="icon" aria-label={common('actions')}>
-                            <MoreHorizontal aria-hidden="true" />
-                          </Button>
-                        </DropdownMenuTrigger>
-                        <DropdownMenuContent align="end">
-                          {canUpdate ? (
-                            <DropdownMenuItem onSelect={() => setEditing(observation)}>
-                              <Pencil aria-hidden="true" />
-                              {common('edit')}
-                            </DropdownMenuItem>
-                          ) : null}
-                        </DropdownMenuContent>
-                      </DropdownMenu>
-                    </div>
-                  </TableCell>
-                </TableRow>
-              ))}
-            </TableBody>
-          </Table>
-        </Card>
-        <MobileRecordList label={t('table.label')}>
-          {items.map((observation) => (
-            <MobileRecordCard
-              key={observation.id}
-              reference={observation.reference}
-              status={
-                <div className="flex flex-wrap gap-1.5">
-                  <Badge variant={statusTone(observation.severity)}>
-                    {t(`severities.${observation.severity}`)}
-                  </Badge>
-                  <Badge variant={statusTone(observation.status)}>
-                    {t(`statuses.${observation.status}`)}
-                  </Badge>
-                </div>
-              }
-              actions={
-                <DropdownMenu>
-                  <DropdownMenuTrigger asChild>
-                    <Button variant="ghost" size="icon" aria-label={common('actions')}>
-                      <MoreHorizontal aria-hidden="true" />
-                    </Button>
-                  </DropdownMenuTrigger>
-                  <DropdownMenuContent align="end">
-                    {canUpdate ? (
-                      <DropdownMenuItem onSelect={() => setEditing(observation)}>
-                        <Pencil aria-hidden="true" />
-                        {common('edit')}
-                      </DropdownMenuItem>
-                    ) : null}
-                  </DropdownMenuContent>
-                </DropdownMenu>
-              }
-              title={observation.title}
-              subtitle={observation.description ?? undefined}
-              meta={[
-                { label: t('table.dueDate'), value: formatDate(observation.dueDate, locale) },
-              ]}
-            />
-          ))}
-        </MobileRecordList>
+                  </div>
+                }
+                actions={
+                  <DropdownMenu>
+                    <DropdownMenuTrigger asChild>
+                      <Button variant="ghost" size="icon" aria-label={common('actions')}>
+                        <MoreHorizontal aria-hidden="true" />
+                      </Button>
+                    </DropdownMenuTrigger>
+                    <DropdownMenuContent align="end">
+                      {canUpdate ? (
+                        <DropdownMenuItem onSelect={() => setEditing(observation)}>
+                          <Pencil aria-hidden="true" />
+                          {common('edit')}
+                        </DropdownMenuItem>
+                      ) : null}
+                    </DropdownMenuContent>
+                  </DropdownMenu>
+                }
+                title={observation.title}
+                subtitle={observation.description ?? undefined}
+                meta={[
+                  { label: t('table.dueDate'), value: formatDate(observation.dueDate, locale) },
+                ]}
+              />
+            ))}
+          </MobileRecordList>
         </>
       )}
 
@@ -561,111 +561,113 @@ function SnagsTab({
         />
       ) : (
         <>
-        <Card className="hidden md:block">
-          <Table>
-            <TableHeader>
-              <TableRow>
-                <TableHead>{t('table.reference')}</TableHead>
-                <TableHead>{t('table.title')}</TableHead>
-                <TableHead>{t('table.priority')}</TableHead>
-                <TableHead>{t('table.status')}</TableHead>
-                <TableHead>{t('table.dueDate')}</TableHead>
-                <TableHead className="text-end">{common('actions')}</TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {items.map((snag) => (
-                <TableRow key={snag.id}>
-                  <TableCell className="font-mono text-xs">{snag.reference}</TableCell>
-                  <TableCell>
-                    <button
-                      type="button"
-                      className="text-start font-medium hover:underline"
-                      onClick={() => setDetail(snag)}
-                    >
-                      {snag.title}
-                    </button>
-                  </TableCell>
-                  <TableCell>
+          <Card className="hidden md:block">
+            <Table>
+              <TableHeader>
+                <TableRow>
+                  <TableHead>{t('table.reference')}</TableHead>
+                  <TableHead>{t('table.title')}</TableHead>
+                  <TableHead>{t('table.priority')}</TableHead>
+                  <TableHead>{t('table.status')}</TableHead>
+                  <TableHead>{t('table.dueDate')}</TableHead>
+                  <TableHead className="text-end">{common('actions')}</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {items.map((snag) => (
+                  <TableRow key={snag.id}>
+                    <TableCell className="font-mono text-xs">{snag.reference}</TableCell>
+                    <TableCell>
+                      <button
+                        type="button"
+                        className="text-start font-medium hover:underline"
+                        onClick={() => setDetail(snag)}
+                      >
+                        {snag.title}
+                      </button>
+                    </TableCell>
+                    <TableCell>
+                      <Badge variant={statusTone(snag.priority)}>
+                        {t(`priorities.${snag.priority}`)}
+                      </Badge>
+                    </TableCell>
+                    <TableCell>
+                      <Badge variant={statusTone(snag.status)}>
+                        {t(`statuses.${snag.status}`)}
+                      </Badge>
+                    </TableCell>
+                    <TableCell className="whitespace-nowrap">
+                      {formatDate(snag.dueDate, locale)}
+                    </TableCell>
+                    <TableCell>
+                      <div className="flex justify-end">
+                        <DropdownMenu>
+                          <DropdownMenuTrigger asChild>
+                            <Button variant="ghost" size="icon" aria-label={common('actions')}>
+                              <MoreHorizontal aria-hidden="true" />
+                            </Button>
+                          </DropdownMenuTrigger>
+                          <DropdownMenuContent align="end">
+                            <DropdownMenuItem onSelect={() => setDetail(snag)}>
+                              <Eye aria-hidden="true" />
+                              {t('open')}
+                            </DropdownMenuItem>
+                            {canUpdate ? (
+                              <DropdownMenuItem onSelect={() => setEditing(snag)}>
+                                <Pencil aria-hidden="true" />
+                                {common('edit')}
+                              </DropdownMenuItem>
+                            ) : null}
+                          </DropdownMenuContent>
+                        </DropdownMenu>
+                      </div>
+                    </TableCell>
+                  </TableRow>
+                ))}
+              </TableBody>
+            </Table>
+          </Card>
+          <MobileRecordList label={t('table.label')}>
+            {items.map((snag) => (
+              <MobileRecordCard
+                key={snag.id}
+                reference={snag.reference}
+                status={
+                  <div className="flex flex-wrap gap-1.5">
                     <Badge variant={statusTone(snag.priority)}>
                       {t(`priorities.${snag.priority}`)}
                     </Badge>
-                  </TableCell>
-                  <TableCell>
                     <Badge variant={statusTone(snag.status)}>{t(`statuses.${snag.status}`)}</Badge>
-                  </TableCell>
-                  <TableCell className="whitespace-nowrap">
-                    {formatDate(snag.dueDate, locale)}
-                  </TableCell>
-                  <TableCell>
-                    <div className="flex justify-end">
-                      <DropdownMenu>
-                        <DropdownMenuTrigger asChild>
-                          <Button variant="ghost" size="icon" aria-label={common('actions')}>
-                            <MoreHorizontal aria-hidden="true" />
-                          </Button>
-                        </DropdownMenuTrigger>
-                        <DropdownMenuContent align="end">
-                          <DropdownMenuItem onSelect={() => setDetail(snag)}>
-                            <Eye aria-hidden="true" />
-                            {t('open')}
-                          </DropdownMenuItem>
-                          {canUpdate ? (
-                            <DropdownMenuItem onSelect={() => setEditing(snag)}>
-                              <Pencil aria-hidden="true" />
-                              {common('edit')}
-                            </DropdownMenuItem>
-                          ) : null}
-                        </DropdownMenuContent>
-                      </DropdownMenu>
-                    </div>
-                  </TableCell>
-                </TableRow>
-              ))}
-            </TableBody>
-          </Table>
-        </Card>
-        <MobileRecordList label={t('table.label')}>
-          {items.map((snag) => (
-            <MobileRecordCard
-              key={snag.id}
-              reference={snag.reference}
-              status={
-                <div className="flex flex-wrap gap-1.5">
-                  <Badge variant={statusTone(snag.priority)}>
-                    {t(`priorities.${snag.priority}`)}
-                  </Badge>
-                  <Badge variant={statusTone(snag.status)}>{t(`statuses.${snag.status}`)}</Badge>
-                </div>
-              }
-              actions={
-                <DropdownMenu>
-                  <DropdownMenuTrigger asChild>
-                    <Button variant="ghost" size="icon" aria-label={common('actions')}>
-                      <MoreHorizontal aria-hidden="true" />
-                    </Button>
-                  </DropdownMenuTrigger>
-                  <DropdownMenuContent align="end">
-                    <DropdownMenuItem onSelect={() => setDetail(snag)}>
-                      <Eye aria-hidden="true" />
-                      {t('open')}
-                    </DropdownMenuItem>
-                    {canUpdate ? (
-                      <DropdownMenuItem onSelect={() => setEditing(snag)}>
-                        <Pencil aria-hidden="true" />
-                        {common('edit')}
+                  </div>
+                }
+                actions={
+                  <DropdownMenu>
+                    <DropdownMenuTrigger asChild>
+                      <Button variant="ghost" size="icon" aria-label={common('actions')}>
+                        <MoreHorizontal aria-hidden="true" />
+                      </Button>
+                    </DropdownMenuTrigger>
+                    <DropdownMenuContent align="end">
+                      <DropdownMenuItem onSelect={() => setDetail(snag)}>
+                        <Eye aria-hidden="true" />
+                        {t('open')}
                       </DropdownMenuItem>
-                    ) : null}
-                  </DropdownMenuContent>
-                </DropdownMenu>
-              }
-              title={snag.title}
-              subtitle={snag.description ?? undefined}
-              meta={[{ label: t('table.dueDate'), value: formatDate(snag.dueDate, locale) }]}
-              onTitleClick={() => setDetail(snag)}
-            />
-          ))}
-        </MobileRecordList>
+                      {canUpdate ? (
+                        <DropdownMenuItem onSelect={() => setEditing(snag)}>
+                          <Pencil aria-hidden="true" />
+                          {common('edit')}
+                        </DropdownMenuItem>
+                      ) : null}
+                    </DropdownMenuContent>
+                  </DropdownMenu>
+                }
+                title={snag.title}
+                subtitle={snag.description ?? undefined}
+                meta={[{ label: t('table.dueDate'), value: formatDate(snag.dueDate, locale) }]}
+                onTitleClick={() => setDetail(snag)}
+              />
+            ))}
+          </MobileRecordList>
         </>
       )}
 

@@ -99,9 +99,7 @@ function TwoFactorForm() {
             className="rounded-md bg-destructive/10 px-3 py-2 text-sm text-destructive"
           >
             <p>{messageFor(authError)}</p>
-            <p className="mt-1 text-xs leading-5 text-destructive/90">
-              {t('mfaFailureHint')}
-            </p>
+            <p className="mt-1 text-xs leading-5 text-destructive/90">{t('mfaFailureHint')}</p>
           </div>
         ) : null}
 

@@ -124,11 +124,7 @@ export function LandingHeader() {
               >
                 {t('nav.signIn')}
               </Link>
-              <Link
-                href="/sign-up"
-                onClick={() => closeMenu(false)}
-                className={buttonVariants({})}
-              >
+              <Link href="/sign-up" onClick={() => closeMenu(false)} className={buttonVariants({})}>
                 {t('nav.getStarted')}
                 <ArrowRight className="rtl:-scale-x-100" aria-hidden="true" />
               </Link>

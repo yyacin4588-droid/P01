@@ -213,111 +213,109 @@ export function LabTestsTab({
         />
       ) : (
         <>
-        <Card className="hidden md:block">
-          <Table>
-            <TableHeader>
-              <TableRow>
-                <TableHead>{t('table.reference')}</TableHead>
-                <TableHead>{t('table.title')}</TableHead>
-                <TableHead>{t('table.type')}</TableHead>
-                <TableHead>{t('table.result')}</TableHead>
-                <TableHead>{t('table.testedAt')}</TableHead>
-                <TableHead className="text-end">{common('actions')}</TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {items.map((labTest) => (
-                <TableRow key={labTest.id}>
-                  <TableCell className="font-mono text-xs">{labTest.reference}</TableCell>
-                  <TableCell>
-                    <p className="font-medium">{labTest.title}</p>
-                    {labTest.sampleReference ? (
-                      <p className="text-xs text-muted-foreground">{labTest.sampleReference}</p>
-                    ) : null}
-                  </TableCell>
-                  <TableCell>{t(`types.${labTest.testType}`)}</TableCell>
-                  <TableCell>
+          <Card className="hidden md:block">
+            <Table>
+              <TableHeader>
+                <TableRow>
+                  <TableHead>{t('table.reference')}</TableHead>
+                  <TableHead>{t('table.title')}</TableHead>
+                  <TableHead>{t('table.type')}</TableHead>
+                  <TableHead>{t('table.result')}</TableHead>
+                  <TableHead>{t('table.testedAt')}</TableHead>
+                  <TableHead className="text-end">{common('actions')}</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {items.map((labTest) => (
+                  <TableRow key={labTest.id}>
+                    <TableCell className="font-mono text-xs">{labTest.reference}</TableCell>
+                    <TableCell>
+                      <p className="font-medium">{labTest.title}</p>
+                      {labTest.sampleReference ? (
+                        <p className="text-xs text-muted-foreground">{labTest.sampleReference}</p>
+                      ) : null}
+                    </TableCell>
+                    <TableCell>{t(`types.${labTest.testType}`)}</TableCell>
+                    <TableCell>
+                      <Badge variant={statusTone(labTest.result)}>
+                        {t(`results.${labTest.result}`)}
+                      </Badge>
+                    </TableCell>
+                    <TableCell className="whitespace-nowrap">
+                      {formatDate(labTest.testedAt, locale)}
+                    </TableCell>
+                    <TableCell>
+                      <div className="flex justify-end">
+                        <DropdownMenu>
+                          <DropdownMenuTrigger asChild>
+                            <Button variant="ghost" size="icon" aria-label={common('actions')}>
+                              <MoreHorizontal aria-hidden="true" />
+                            </Button>
+                          </DropdownMenuTrigger>
+                          <DropdownMenuContent align="end">
+                            {canUpdate ? (
+                              <DropdownMenuItem onSelect={() => openEdit(labTest)}>
+                                <Pencil aria-hidden="true" />
+                                {common('edit')}
+                              </DropdownMenuItem>
+                            ) : null}
+                            {canUpdate && labTest.result === 'pending' ? (
+                              <DropdownMenuItem onSelect={() => setDeleteTarget(labTest)}>
+                                <Trash2 aria-hidden="true" />
+                                {common('delete')}
+                              </DropdownMenuItem>
+                            ) : null}
+                          </DropdownMenuContent>
+                        </DropdownMenu>
+                      </div>
+                    </TableCell>
+                  </TableRow>
+                ))}
+              </TableBody>
+            </Table>
+          </Card>
+          <MobileRecordList label={t('title')}>
+            {items.map((labTest) => (
+              <MobileRecordCard
+                key={labTest.id}
+                reference={labTest.reference}
+                status={
+                  <div className="flex flex-wrap gap-1.5">
                     <Badge variant={statusTone(labTest.result)}>
                       {t(`results.${labTest.result}`)}
                     </Badge>
-                  </TableCell>
-                  <TableCell className="whitespace-nowrap">
-                    {formatDate(labTest.testedAt, locale)}
-                  </TableCell>
-                  <TableCell>
-                    <div className="flex justify-end">
-                      <DropdownMenu>
-                        <DropdownMenuTrigger asChild>
-                          <Button variant="ghost" size="icon" aria-label={common('actions')}>
-                            <MoreHorizontal aria-hidden="true" />
-                          </Button>
-                        </DropdownMenuTrigger>
-                        <DropdownMenuContent align="end">
-                          {canUpdate ? (
-                            <DropdownMenuItem onSelect={() => openEdit(labTest)}>
-                              <Pencil aria-hidden="true" />
-                              {common('edit')}
-                            </DropdownMenuItem>
-                          ) : null}
-                          {canUpdate && labTest.result === 'pending' ? (
-                            <DropdownMenuItem onSelect={() => setDeleteTarget(labTest)}>
-                              <Trash2 aria-hidden="true" />
-                              {common('delete')}
-                            </DropdownMenuItem>
-                          ) : null}
-                        </DropdownMenuContent>
-                      </DropdownMenu>
-                    </div>
-                  </TableCell>
-                </TableRow>
-              ))}
-            </TableBody>
-          </Table>
-        </Card>
-        <MobileRecordList label={t('title')}>
-          {items.map((labTest) => (
-            <MobileRecordCard
-              key={labTest.id}
-              reference={labTest.reference}
-              status={
-                <div className="flex flex-wrap gap-1.5">
-                  <Badge variant={statusTone(labTest.result)}>
-                    {t(`results.${labTest.result}`)}
-                  </Badge>
-                  <Badge variant="outline">{t(`types.${labTest.testType}`)}</Badge>
-                </div>
-              }
-              actions={
-                <DropdownMenu>
-                  <DropdownMenuTrigger asChild>
-                    <Button variant="ghost" size="icon" aria-label={common('actions')}>
-                      <MoreHorizontal aria-hidden="true" />
-                    </Button>
-                  </DropdownMenuTrigger>
-                  <DropdownMenuContent align="end">
-                    {canUpdate ? (
-                      <DropdownMenuItem onSelect={() => openEdit(labTest)}>
-                        <Pencil aria-hidden="true" />
-                        {common('edit')}
-                      </DropdownMenuItem>
-                    ) : null}
-                    {canUpdate && labTest.result === 'pending' ? (
-                      <DropdownMenuItem onSelect={() => setDeleteTarget(labTest)}>
-                        <Trash2 aria-hidden="true" />
-                        {common('delete')}
-                      </DropdownMenuItem>
-                    ) : null}
-                  </DropdownMenuContent>
-                </DropdownMenu>
-              }
-              title={labTest.title}
-              subtitle={labTest.sampleReference ?? undefined}
-              meta={[
-                { label: t('table.testedAt'), value: formatDate(labTest.testedAt, locale) },
-              ]}
-            />
-          ))}
-        </MobileRecordList>
+                    <Badge variant="outline">{t(`types.${labTest.testType}`)}</Badge>
+                  </div>
+                }
+                actions={
+                  <DropdownMenu>
+                    <DropdownMenuTrigger asChild>
+                      <Button variant="ghost" size="icon" aria-label={common('actions')}>
+                        <MoreHorizontal aria-hidden="true" />
+                      </Button>
+                    </DropdownMenuTrigger>
+                    <DropdownMenuContent align="end">
+                      {canUpdate ? (
+                        <DropdownMenuItem onSelect={() => openEdit(labTest)}>
+                          <Pencil aria-hidden="true" />
+                          {common('edit')}
+                        </DropdownMenuItem>
+                      ) : null}
+                      {canUpdate && labTest.result === 'pending' ? (
+                        <DropdownMenuItem onSelect={() => setDeleteTarget(labTest)}>
+                          <Trash2 aria-hidden="true" />
+                          {common('delete')}
+                        </DropdownMenuItem>
+                      ) : null}
+                    </DropdownMenuContent>
+                  </DropdownMenu>
+                }
+                title={labTest.title}
+                subtitle={labTest.sampleReference ?? undefined}
+                meta={[{ label: t('table.testedAt'), value: formatDate(labTest.testedAt, locale) }]}
+              />
+            ))}
+          </MobileRecordList>
         </>
       )}
 
