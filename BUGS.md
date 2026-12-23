@@ -90,5 +90,5 @@
 ### SEC-DEP-02 — ترقية Vite الحرجة بعد فحص GitHub Actions
 
 - **الأثر:** فحص `pnpm audit --audit-level=high` على CI فشل بثغرة حرجة في `vite@8.3.6` (GHSA-p4f5-76q4-ffq7، الإصدار المصحح 8.3.7).
-- **الإصلاح:** إضافة override في `pnpm-workspace.yaml` لتثبيت `vite` على 8.3.7 وتحديث `pnpm-lock.yaml`؛ `pnpm why vite` يعرض 8.3.7 فقط و`pnpm audit --audit-level=high` يعيد «No known vulnerabilities found».
+- **الإصلاح:** إضافة override في `pnpm-workspace.yaml` لتثبيت `vite` على 8.3.7 و`plist` على 5.0.1 وتحديث `pnpm-lock.yaml`؛ `pnpm audit --audit-level=high` يعيد «No known vulnerabilities found»، و`plist` كان يظهر في صورة API عبر `expo > xcode > simple-plist`.
 - **إضافي:** تشغيل Prettier على 34 ملفًا مرتبطًا كان فحص `pnpm format:check` في CI يفشل بسببها.
