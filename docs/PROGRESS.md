@@ -803,3 +803,25 @@ pnpm format:check ✅ 95 ملفًا نُسّقت (2026-11-26)، والبوابة
 2. ✅ **أول تشغيل CI (51414692229):** كشف ثلاثة إخفاقات: فحص تنسيق Prettier (34 ملفًا)، ثغرة Vite الحرجة GHSA-p4f5-76q4-ffq7 في 8.3.6، وغياب متغير المستودع `P01_PUBLIC_URL` لصورة الويب (مقصود: البناء يرفض قيمة وهمية).
 3. ✅ **الإصلاح:** تنسيق الملفات بـPrettier، إضافة override `vite@>=8.3.0 <8.3.7: 8.3.7` و`plist@<5.0.1: 5.0.1` في `pnpm-workspace.yaml` وتحديث القفل؛ `pnpm audit --audit-level=high` نظيف. في تشغيل CI الثاني (51417441208) نجحت Security gates وLint/typecheck/tests/build وPgBouncer، وبقي فشل صورة API بسبب `plist` (CVE-2026-124078) وفشل صورة الويب بسبب غياب `P01_PUBLIC_URL`.
 4. ⏳ **متبقٍ خارجيًا:** يجب ضبط متغير المستودع `P01_PUBLIC_URL` (نطاق الإنتاج الفعلي) من إعدادات GitHub Actions ليُبنى ويُنشر image الويب؛ لم يُخترع نطاق وهمي.
+
+## M0 — تدقيق نظام المصادقة والأمان (2026-12-23)
+
+1. ✅ **إنجاز M0 (تدقيق فقط دون تعديل كود/قاعدة بيانات):** أُنتج التقرير الهندسي `docs/security/M0_AUTH_AUDIT.md` ويغطي:
+   - المكوّنات الحالية: Better Auth 1.7.18 + Drizzle + PostgreSQL، argon2id، جلسات 7 أيام، TOTP اختياري مع backup codes، rate limiting، bearer للمحمول.
+   - قاعدة البيانات: `users` + جداول `auth.*` الخمسة، فصل `app_user`/`app_auth`، RLS على جداول `public` وغياب RLS عن `auth.*` مع عدم منح `app_user` صلاحية عليها.
+   - الصلاحيات: 12 دورًا داخل المستأجر؛ الأدوار متطلبّة MFA حاليًا: `owner`, `general_director`, `accountant`, `it_admin`؛ لا يوجد `Moderator/Admin/Super Admin` عابر للشركات؛ الفرض الحالي عبر `TenantAccessGuard` فقط.
+   - API/الواجهة: `/api/auth/*` عبر Better Auth، `/api/v1/me`، صفحات sign-in/up/two-factor/account-security (TOTP + قائمة الجلسات + إلغاء جلسة واحدة).
+   - الاختبارات القائمة: `auth-flow`, `tenants`, `sync`, `members-roles`, `rls*`.
+2. ❌ **فجوات مؤكدة:** لا مزود بريد إلكتروني ولا إعداد بريد؛ `emailVerified` غير مفروض؛ لا reset password/change email/change password؛ لا OTP للأجهزة الجديدة؛ لا أجهزة موثوقة؛ لا logout-all في الواجهة؛ لا security_events أو إشعارات أمنية؛ لا Passkeys؛ إمكانية تعطيل TOTP الإداري عبر `two-factor/disable`؛ مخاطر `cookieCache` وتخزين رمز الجلسة الخام وعرضه في `listSessions`.
+3. ⏳ **مطلوب قبل M1 (قرارات):** مزود البريد وإعداداته؛ حل تعارض سياسة MFA الحالية (ADR-0003) مع الخارطة؛ خريطة الأدوار owner/it_admin مقابل Admin/Super Admin؛ سياسة تأكيد البريد والجهاز الجديد؛ إعدادات OTP والجلسات.
+4. ✅ **لا تغييرات على الكود أو قاعدة البيانات في M0**؛ لم تُشغّل اختبارات لأن التدقيق لم يعدّل سلوكًا.
+
+## M1 — تأكيد البريد الإلكتروني واستعادة كلمة المرور (2026-12-23)
+
+1. ✅ **قرار افتراضي (بانتظار مصادقة العميل):** اعتماد Gmail SMTP (`smtp.gmail.com:465`) عبر `nodemailer`، والمرسل `zmiralda <kamelabderrahmane352@gmail.com>`. أُضيفت متغيرات `MAIL_*` إلى مخطط بيئة API و`.env.example`/`.env.test.example`/`.env.test` وCI (`MAIL_DRIVER=memory`)، والإنتاج يشترط `smtp` مع مضيف وبيانات اعتماد. تفاصيل القرار في `docs/adr/0021-email-verification-and-password-reset.md`.
+2. ✅ **طبقة البريد:** `apps/api/src/mail/mailer.service.ts` (ناقل SMTP + outbox للاختبار/التطوير فقط) و`mail-templates.ts` بقوالب ar/fr/en للتأكيد وإعادة التعيين (HTML + نص).
+3. ✅ **تأكيد إلزامي:** إرسال رابط التحقق عند التسجيل (24 ساعة)، منع واجهات مساحة العمل عبر `SessionGuard` برمز `EMAIL_VERIFICATION_REQUIRED` مع استثناء `/api/v1/me` و`/api/v1/permissions`، قراءة الحالة من قاعدة البيانات دون cookie cache، `/me` يعيد `emailVerified`، وإعادة إرسال التحقق بحد معدل 3/5د وبسلوك غير تعديدي.
+4. ✅ **استعادة كلمة المرور:** طلب الاستعادة بسلوك موحّد للعناوين المعروفة/المجهولة، رمز لمرة واحدة لمدة ساعة، تغيير كلمة المرور مع إلغاء جميع الجلسات، ومنع إعادة استخدام الرمز؛ حدود معدل 3/5د للطلب و5/5د للتأكيد.
+5. ✅ **الواجهة:** إضافة `forgot-password` و`reset-password` و`verify-email` ضمن ar/fr/en وRTL، ربط «نسيت كلمة المرور؟» في صفحة الدخول، إعادة توجيه غير المؤكد من الدخول/onboarding/مساحة العمل/إعادة التوجيه التلقائي، وتحديث مفاتيح i18n ورسائل الأخطاء.
+6. ✅ **الاختبارات والتحقق:** `auth-email.test.ts` (8/8 مع `auth-flow`) يغطي التدفقات أعلاه؛ الحزمة الكاملة `pnpm test` **15 مهمة ناجحة (API: 24 ملفًا / 223 اختبارًا)**، و`pnpm lint` و`pnpm typecheck` و`pnpm build` ناجحة.
+7. ⏳ **ملاحظات/متبقٍ:** App Password المستخدم محليًا يجب تدويره لاحقًا ولم يُسجَّل في المستودع؛ قرارات M0 الأخرى (خريطة الأدوار، أجهزة موثوقة/OTP، change-email/password) لم تُنفذ بعد. لم يُجرَ commit/push.
