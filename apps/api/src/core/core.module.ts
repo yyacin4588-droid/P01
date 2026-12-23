@@ -3,6 +3,7 @@ import { Database } from '@p01/db';
 import { AuthService } from '../auth/auth.service.js';
 import { SessionGuard } from '../auth/session.guard.js';
 import { TenantAccessGuard } from '../auth/tenant-access.guard.js';
+import { MailerService } from '../mail/mailer.service.js';
 import { DatabaseService } from './database.service.js';
 
 @Global()
@@ -10,10 +11,11 @@ import { DatabaseService } from './database.service.js';
   providers: [
     DatabaseService,
     { provide: Database, useExisting: DatabaseService },
+    MailerService,
     AuthService,
     SessionGuard,
     TenantAccessGuard,
   ],
-  exports: [DatabaseService, Database, AuthService, SessionGuard, TenantAccessGuard],
+  exports: [DatabaseService, Database, MailerService, AuthService, SessionGuard, TenantAccessGuard],
 })
 export class CoreModule {}

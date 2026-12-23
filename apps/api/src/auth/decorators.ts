@@ -4,15 +4,19 @@ import type { PermissionKey } from '@p01/shared';
 import type { Request } from 'express';
 
 export const REQUIRED_PERMISSION = 'p01:required_permission';
+export const ALLOW_UNVERIFIED_EMAIL = 'p01:allow_unverified_email';
 
 export const RequirePermission = (permission: PermissionKey | readonly PermissionKey[]) =>
   SetMetadata(REQUIRED_PERMISSION, permission);
+
+export const AllowUnverifiedEmail = () => SetMetadata(ALLOW_UNVERIFIED_EMAIL, true);
 
 export interface AuthUser {
   readonly id: string;
   readonly email: string;
   readonly name: string;
   readonly image?: string | null;
+  readonly emailVerified?: boolean;
   readonly twoFactorEnabled?: boolean;
   readonly locale?: string;
 }

@@ -73,6 +73,13 @@ export default function OnboardingPage() {
     }
   }, [me.error, me.isError, router]);
 
+  useEffect(() => {
+    const user = me.data?.user;
+    if (user && user.emailVerified === false) {
+      router.replace(`/verify-email?email=${encodeURIComponent(user.email)}`);
+    }
+  }, [me.data?.user, router]);
+
   const onSubmit = handleSubmit(async (values) => {
     try {
       const result = await createTenant.mutateAsync(values);
@@ -85,7 +92,7 @@ export default function OnboardingPage() {
     }
   });
 
-  if (me.isPending) {
+  if (me.isPending || me.data?.user.emailVerified === false) {
     return (
       <main className="mx-auto flex min-h-dvh max-w-lg items-center p-6">
         <div className="w-full space-y-4" aria-busy="true">

@@ -8,6 +8,8 @@ import {
   type Database,
 } from '@p01/db';
 import { newId } from '@p01/shared';
+import { normalizeMailLocale } from '../mail/mail-templates.js';
+import type { MailerService } from '../mail/mailer.service.js';
 import { hashPassword, verifyPassword } from './password.js';
 
 export interface AuthFactoryConfig {
@@ -16,6 +18,7 @@ export interface AuthFactoryConfig {
   readonly totpIssuer: string;
   readonly trustedOrigins: readonly string[];
   readonly isProduction: boolean;
+  readonly mailer: MailerService;
 }
 
 const authSchema = {
@@ -49,9 +52,31 @@ export async function createAuth(db: Database, config: AuthFactoryConfig) {
       enabled: true,
       minPasswordLength: 12,
       maxPasswordLength: 128,
+      resetPasswordTokenExpiresIn: 60 * 60,
+      revokeSessionsOnPasswordReset: true,
       password: {
         hash: hashPassword,
         verify: ({ hash, password }) => verifyPassword(hash, password),
+      },
+      sendResetPassword: async ({ user, url }) => {
+        await config.mailer.sendPasswordResetEmail({
+          to: user.email,
+          name: user.name,
+          url,
+          locale: normalizeMailLocale((user as { locale?: string | null }).locale),
+        });
+      },
+    },
+    emailVerification: {
+      sendOnSignUp: true,
+      expiresIn: 60 * 60 * 24,
+      sendVerificationEmail: async ({ user, url }) => {
+        await config.mailer.sendVerificationEmail({
+          to: user.email,
+          name: user.name,
+          url,
+          locale: normalizeMailLocale((user as { locale?: string | null }).locale),
+        });
       },
     },
     user: {
@@ -94,6 +119,9 @@ export async function createAuth(db: Database, config: AuthFactoryConfig) {
       customRules: {
         '/sign-in/email': { window: 60, max: 5 },
         '/sign-up/email': { window: 300, max: 5 },
+        '/send-verification-email': { window: 300, max: 3 },
+        '/request-password-reset': { window: 300, max: 3 },
+        '/reset-password': { window: 300, max: 5 },
         '/two-factor/enable': { window: 60, max: 5 },
         '/two-factor/verify-totp': { window: 60, max: 5 },
         '/two-factor/verify-backup-code': { window: 60, max: 5 },

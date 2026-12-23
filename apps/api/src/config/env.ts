@@ -59,6 +59,13 @@ const environmentSchema = z.object({
   WHATSAPP_VERIFY_TOKEN: z.string().min(8).optional(),
   WHATSAPP_APP_SECRET: z.string().min(16).optional(),
   FFMPEG_PATH: z.string().min(1).optional(),
+  MAIL_DRIVER: z.enum(['smtp', 'memory']).default('memory'),
+  MAIL_HOST: z.string().min(1).optional(),
+  MAIL_PORT: z.coerce.number().int().min(1).max(65_535).default(465),
+  MAIL_SECURE: z.enum(['true', 'false']).default('true'),
+  MAIL_USER: z.string().min(1).optional(),
+  MAIL_PASSWORD: z.string().min(1).optional(),
+  MAIL_FROM: z.string().min(3).default('P01 Platform <no-reply@p01.local>'),
 });
 
 const schema = environmentSchema.superRefine((value, context) => {
@@ -79,7 +86,30 @@ const schema = environmentSchema.superRefine((value, context) => {
       }
     }
   }
+  if (value.MAIL_DRIVER === 'smtp') {
+    const required = [
+      ['MAIL_HOST', value.MAIL_HOST],
+      ['MAIL_USER', value.MAIL_USER],
+      ['MAIL_PASSWORD', value.MAIL_PASSWORD],
+    ] as const;
+    for (const [key, configured] of required) {
+      if (!configured) {
+        context.addIssue({
+          code: 'custom',
+          path: [key],
+          message: `${key} is required when MAIL_DRIVER=smtp`,
+        });
+      }
+    }
+  }
   if (value.NODE_ENV === 'production') {
+    if (value.MAIL_DRIVER !== 'smtp') {
+      context.addIssue({
+        code: 'custom',
+        path: ['MAIL_DRIVER'],
+        message: 'Production requires MAIL_DRIVER=smtp for real email delivery',
+      });
+    }
     if (!value.REDIS_URL) {
       context.addIssue({
         code: 'custom',
@@ -200,5 +230,14 @@ export const env = {
   },
   bim: {
     ffmpegPath: values.FFMPEG_PATH ?? 'ffmpeg',
+  },
+  mail: {
+    driver: values.MAIL_DRIVER === 'smtp' ? ('smtp' as const) : ('memory' as const),
+    host: values.MAIL_HOST ?? '',
+    port: values.MAIL_PORT,
+    secure: values.MAIL_SECURE === 'true',
+    user: values.MAIL_USER ?? '',
+    password: values.MAIL_PASSWORD ?? '',
+    from: values.MAIL_FROM,
   },
 } as const;

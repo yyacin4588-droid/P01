@@ -33,12 +33,23 @@ export default function TenantWorkspaceLayout({ children }: { readonly children:
   }, [me.error, me.isError, router]);
 
   useEffect(() => {
+    const user = me.data?.user;
+    if (user && user.emailVerified === false) {
+      router.replace(`/verify-email?email=${encodeURIComponent(user.email)}`);
+    }
+  }, [me.data?.user, router]);
+
+  useEffect(() => {
     if (mfaRequired) {
       router.replace('/account/security');
     }
   }, [mfaRequired, router]);
 
-  if (me.isPending || (membership && !mfaRequired && tenant.isPending)) {
+  if (
+    me.isPending ||
+    me.data?.user.emailVerified === false ||
+    (membership && !mfaRequired && tenant.isPending)
+  ) {
     return <WorkspaceSkeleton />;
   }
 

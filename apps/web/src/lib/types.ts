@@ -77,6 +77,7 @@ export interface CurrentUser {
   readonly name: string;
   readonly image: string | null;
   readonly locale: string | null;
+  readonly emailVerified: boolean;
   readonly twoFactorEnabled: boolean;
 }
 

@@ -59,6 +59,13 @@ function SignInForm() {
         router.push(`/two-factor?next=${encodeURIComponent(next)}`);
         return;
       }
+      const signedInUser = (data as { user?: { emailVerified?: boolean } } | null)?.user;
+      if (signedInUser?.emailVerified === false) {
+        router.replace(
+          `/verify-email?email=${encodeURIComponent(values.email)}&next=${encodeURIComponent(next)}`,
+        );
+        return;
+      }
       router.replace(target.href, target.locale ? { locale: target.locale } : undefined);
       router.refresh();
     } catch {
@@ -113,6 +120,15 @@ function SignInForm() {
           <FieldError id="password-error">{errors.password ? common('required') : null}</FieldError>
         </Field>
 
+        <div className="flex justify-end">
+          <Link
+            href="/forgot-password"
+            className="rounded-sm text-xs font-medium text-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          >
+            {t('forgotPasswordLink')}
+          </Link>
+        </div>
+
         {authError ? (
           <div
             role="alert"
@@ -140,7 +156,6 @@ function SignInForm() {
             {t('createAccount')}
           </Link>
         </p>
-        <p className="text-xs leading-5 text-muted-foreground">{t('recoveryHint')}</p>
         <p className="text-xs leading-5 text-muted-foreground">{t('signUpDisabledHint')}</p>
       </div>
     </div>

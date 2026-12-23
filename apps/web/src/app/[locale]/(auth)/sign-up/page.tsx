@@ -1,7 +1,7 @@
 'use client';
 
 import { zodResolver } from '@hookform/resolvers/zod';
-import { useTranslations } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
 import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { z } from 'zod';
@@ -9,6 +9,7 @@ import { Button, Field, FieldError, Input, Label } from '@p01/ui';
 import { Link, useRouter } from '@/i18n/navigation';
 import { useAuthErrorMessage } from '@/lib/auth-errors';
 import { authClient } from '@/lib/auth-client';
+import { SITE_URL } from '@/lib/config';
 
 const signUpSchema = z.object({
   name: z.string().trim().min(2).max(120),
@@ -26,6 +27,7 @@ type SignUpValues = z.infer<typeof signUpSchema>;
 
 export default function SignUpPage() {
   const t = useTranslations('auth');
+  const locale = useLocale();
   const router = useRouter();
   const [authError, setAuthError] = useState<{ code?: string; status?: number } | null>(null);
   const [submitting, setSubmitting] = useState(false);
@@ -50,12 +52,13 @@ export default function SignUpPage() {
         name: values.name,
         email: values.email,
         password: values.password,
+        callbackURL: `${SITE_URL}/${locale}/verify-email?verified=1`,
       });
       if (result.error) {
         setAuthError({ code: result.error.code, status: result.error.status });
         return;
       }
-      router.replace('/onboarding');
+      router.replace(`/verify-email?email=${encodeURIComponent(values.email)}`);
       router.refresh();
     } catch {
       setAuthError({ code: 'NETWORK_ERROR' });

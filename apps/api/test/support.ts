@@ -4,9 +4,12 @@ import * as OTPAuth from 'otpauth';
 import request from 'supertest';
 import { createApp } from '../src/bootstrap.js';
 import { DatabaseService } from '../src/core/database.service.js';
+import { MailerService } from '../src/mail/mailer.service.js';
 
 export const TEST_PORT = 4100;
 export const TEST_PASSWORD = 'P01-Test-Password-2026!';
+
+let activeApp: INestApplication | null = null;
 
 export type TestAgent = ReturnType<typeof request.agent>;
 
@@ -28,8 +31,36 @@ export async function startTestApp(): Promise<INestApplication> {
 
   const database = app.get(DatabaseService);
   await database.authPool.query('delete from auth.rate_limits');
+  app.get(MailerService).clearOutbox();
+  activeApp = app;
 
   return app;
+}
+
+export function requireActiveApp(): INestApplication {
+  if (!activeApp) {
+    throw new Error('No test app has been started');
+  }
+  return activeApp;
+}
+
+export async function verifyEmailFromOutbox(app: INestApplication, email: string): Promise<void> {
+  const mailer = app.get(MailerService);
+  const message = [...mailer.getOutbox()]
+    .reverse()
+    .find(
+      (entry) => entry.kind === 'verification' && entry.to.toLowerCase() === email.toLowerCase(),
+    );
+  if (!message) {
+    throw new Error(`No verification email was sent to ${email}`);
+  }
+  const token = new URL(message.url).searchParams.get('token');
+  if (!token) {
+    throw new Error('Verification email URL did not contain a token');
+  }
+  await request(app.getHttpServer())
+    .get(`/api/auth/verify-email?token=${encodeURIComponent(token)}`)
+    .expect(200);
 }
 
 export function createAgent(app: INestApplication): TestAgent {
@@ -61,6 +92,8 @@ export async function registerUser(
   ) {
     throw new Error('Sign-up response did not contain a user');
   }
+
+  await verifyEmailFromOutbox(requireActiveApp(), input.email);
 
   return { id: user.id, email: user.email, name: user.name };
 }

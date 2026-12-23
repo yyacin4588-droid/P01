@@ -1,7 +1,7 @@
 import { Controller, Get, Inject, UseGuards } from '@nestjs/common';
 import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
 import { listTenantsForUser } from '@p01/db';
-import { CurrentUser, type AuthUser } from '../auth/decorators.js';
+import { AllowUnverifiedEmail, CurrentUser, type AuthUser } from '../auth/decorators.js';
 import { SessionGuard } from '../auth/session.guard.js';
 import { DatabaseService } from '../core/database.service.js';
 
@@ -9,6 +9,7 @@ import { DatabaseService } from '../core/database.service.js';
 @ApiBearerAuth()
 @Controller('api/v1/me')
 @UseGuards(SessionGuard)
+@AllowUnverifiedEmail()
 export class MeController {
   constructor(@Inject(DatabaseService) private readonly db: DatabaseService) {}
 
@@ -23,6 +24,7 @@ export class MeController {
         name: user.name,
         image: user.image ?? null,
         locale: user.locale ?? null,
+        emailVerified: user.emailVerified ?? false,
         twoFactorEnabled: user.twoFactorEnabled ?? false,
       },
       memberships,

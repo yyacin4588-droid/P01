@@ -40,6 +40,12 @@ export function useAuthErrorMessage(): (error: AuthErrorLike | null) => string {
       if (error.code === 'INVALID_CODE' || error.code === 'INVALID_TWO_FACTOR_COOKIE') {
         return auth('mfaInvalid');
       }
+      if (error.code === 'EMAIL_ALREADY_VERIFIED') {
+        return auth('emailAlreadyVerified');
+      }
+      if (error.code === 'INVALID_TOKEN' || error.code === 'TOKEN_EXPIRED') {
+        return auth('resetLinkInvalid');
+      }
       return errors('generic');
     },
     [auth, errors],

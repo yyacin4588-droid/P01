@@ -1,13 +1,15 @@
 import {
+  ForbiddenException,
   Inject,
   Injectable,
   UnauthorizedException,
   type CanActivate,
   type ExecutionContext,
 } from '@nestjs/common';
+import { Reflector } from '@nestjs/core';
 import { authenticateApiKey } from '@p01/db';
 import { toHeaders } from '../common/http.js';
-import type { AuthenticatedRequest } from './decorators.js';
+import { ALLOW_UNVERIFIED_EMAIL, type AuthenticatedRequest } from './decorators.js';
 import { AuthService } from './auth.service.js';
 
 function readApiKeyToken(headers: AuthenticatedRequest['headers']): string | null {
@@ -27,7 +29,10 @@ function readApiKeyToken(headers: AuthenticatedRequest['headers']): string | nul
 
 @Injectable()
 export class SessionGuard implements CanActivate {
-  constructor(@Inject(AuthService) private readonly authService: AuthService) {}
+  constructor(
+    @Inject(AuthService) private readonly authService: AuthService,
+    @Inject(Reflector) private readonly reflector: Reflector,
+  ) {}
 
   async canActivate(context: ExecutionContext): Promise<boolean> {
     const request = context.switchToHttp().getRequest<AuthenticatedRequest>();
@@ -54,6 +59,7 @@ export class SessionGuard implements CanActivate {
           id: principal.userId,
           email: '',
           name: `API key ${principal.apiKeyId.slice(0, 8)}`,
+          emailVerified: true,
           twoFactorEnabled: true,
         },
         session: {
@@ -70,6 +76,16 @@ export class SessionGuard implements CanActivate {
       throw new UnauthorizedException({
         code: 'AUTH_REQUIRED',
         message: 'Authentication is required',
+      });
+    }
+    const allowUnverified = this.reflector.getAllAndOverride<boolean>(ALLOW_UNVERIFIED_EMAIL, [
+      context.getHandler(),
+      context.getClass(),
+    ]);
+    if (session.user.emailVerified === false && !allowUnverified) {
+      throw new ForbiddenException({
+        code: 'EMAIL_VERIFICATION_REQUIRED',
+        message: 'Verify your email address before accessing the workspace',
       });
     }
     request.auth = session;

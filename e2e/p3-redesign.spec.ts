@@ -189,10 +189,14 @@ test.describe('P3.2 authentication and onboarding', () => {
 
       await page.goto('/fr/sign-in');
       await expect(page.getByRole('heading', { level: 1, name: 'Connexion' })).toBeVisible();
+      await expect(page.getByRole('link', { name: /Mot de passe oublié/ })).toHaveAttribute(
+        'href',
+        '/fr/forgot-password',
+      );
+      await page.getByRole('link', { name: /Mot de passe oublié/ }).click();
+      await expect(page).toHaveURL(/\/fr\/forgot-password$/);
       await expect(
-        page.getByText(
-          'La récupération automatique n’est pas disponible ; contactez l’administrateur de votre entreprise pour réinitialiser le mot de passe.',
-        ),
+        page.getByRole('heading', { level: 1, name: 'Réinitialiser le mot de passe' }),
       ).toBeVisible();
     });
 
@@ -210,11 +214,10 @@ test.describe('P3.2 authentication and onboarding', () => {
       });
       await page.goto('/ar/sign-in');
       await expect(page.getByRole('heading', { level: 1, name: 'تسجيل الدخول' })).toBeVisible();
-      await expect(
-        page.getByText(
-          'لا يتوفر استرداد ذاتي حاليًا؛ تواصل مع مسؤول الشركة لإعادة تعيين كلمة المرور.',
-        ),
-      ).toBeVisible();
+      await expect(page.getByRole('link', { name: 'نسيت كلمة المرور؟' })).toHaveAttribute(
+        'href',
+        '/ar/forgot-password',
+      );
       await page.locator('#email').fill('p3-signin@example.invalid');
       await page.locator('#password').fill('WrongPassword123');
       await page.getByRole('button', { name: 'دخول' }).click();

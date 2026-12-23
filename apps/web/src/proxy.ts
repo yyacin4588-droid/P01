@@ -5,7 +5,14 @@ import { routing, type AppLocale } from './i18n/routing';
 
 const intlMiddleware = createMiddleware(routing);
 
-const PUBLIC_SEGMENTS = new Set(['sign-in', 'sign-up', 'two-factor']);
+const PUBLIC_SEGMENTS = new Set([
+  'sign-in',
+  'sign-up',
+  'two-factor',
+  'forgot-password',
+  'reset-password',
+  'verify-email',
+]);
 const SESSION_COOKIE = 'better-auth.session_token';
 
 function createNonce(): string {

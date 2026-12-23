@@ -22,6 +22,10 @@ export function AuthenticatedRedirect() {
       }
       return;
     }
+    if (me.data.user.emailVerified === false) {
+      router.replace(`/verify-email?email=${encodeURIComponent(me.data.user.email)}`);
+      return;
+    }
     const first = me.data.memberships[0];
     if (!first) {
       router.replace('/onboarding');
