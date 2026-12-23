@@ -825,3 +825,10 @@ pnpm format:check ✅ 95 ملفًا نُسّقت (2026-11-26)، والبوابة
 5. ✅ **الواجهة:** إضافة `forgot-password` و`reset-password` و`verify-email` ضمن ar/fr/en وRTL، ربط «نسيت كلمة المرور؟» في صفحة الدخول، إعادة توجيه غير المؤكد من الدخول/onboarding/مساحة العمل/إعادة التوجيه التلقائي، وتحديث مفاتيح i18n ورسائل الأخطاء.
 6. ✅ **الاختبارات والتحقق:** `auth-email.test.ts` (8/8 مع `auth-flow`) يغطي التدفقات أعلاه؛ الحزمة الكاملة `pnpm test` **15 مهمة ناجحة (API: 24 ملفًا / 223 اختبارًا)**، و`pnpm lint` و`pnpm typecheck` و`pnpm build` ناجحة.
 7. ⏳ **ملاحظات/متبقٍ:** App Password المستخدم محليًا يجب تدويره لاحقًا ولم يُسجَّل في المستودع؛ قرارات M0 الأخرى (خريطة الأدوار، أجهزة موثوقة/OTP، change-email/password) لم تُنفذ بعد. لم يُجرَ commit/push.
+
+## نشر الويب على Render عبر GitHub (2026-12-23)
+
+1. ✅ **الدفع:** أُلتزمت تغييرات M1 (`972c13d`) وتوثيقها (`eeb1283`) وتنسيق تقرير M0 (`659abea`) ودُفعت إلى `origin/main`.
+2. ✅ **Render:** أعاد Render بناء الويب تلقائيًا من `main`؛ صفحات `/ar/forgot-password` و`/ar/verify-email` و`/ar/reset-password` أصبحت تعيد `200` بدل إعادة التوجيه إلى الدخول.
+3. ⏳ **غير منشور:** لا توجد خدمة API أو PostgreSQL أو Redis أو S3/MinIO أو ClamAV منشورة؛ المتغير `NEXT_PUBLIC_API_URL` المبني في حزمة Render ما زال `http://localhost:4000` (CSP: `connect-src 'self' http://localhost:4000`)، لذا نماذج المصادقة على Render لا تعمل دون نشر API وضبط عنوانه العام. لا توجد بيانات اعتماد Render محليًا ولا نطاق API حقيقي، ومتغير GitHub `P01_PUBLIC_URL` ما زال غير مضبوط (بوابة صورة web في CI تفشل عمدًا).
+4. ⚠️ **أدوات محلية:** لا Docker/Caddy/cloudflared على الجهاز؛ PostgreSQL 18 محلي يعمل على `127.0.0.1:5432`، والتطوير المحلي عبر `pnpm dev` (web `:3000`، API `:4000`).
