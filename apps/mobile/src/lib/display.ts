@@ -33,6 +33,21 @@ const PHOTO_ROLE: readonly { value: string; label: TranslationKey }[] = [
   { value: 'proof', label: 'capture.role.proof' },
 ];
 
+const ROLE_LABELS: readonly { value: string; label: TranslationKey }[] = [
+  { value: 'owner', label: 'roles.owner' },
+  { value: 'general_director', label: 'roles.general_director' },
+  { value: 'project_manager', label: 'roles.project_manager' },
+  { value: 'design_engineer', label: 'roles.design_engineer' },
+  { value: 'site_engineer', label: 'roles.site_engineer' },
+  { value: 'technical_controller', label: 'roles.technical_controller' },
+  { value: 'quality_manager', label: 'roles.quality_manager' },
+  { value: 'accountant', label: 'roles.accountant' },
+  { value: 'procurement_manager', label: 'roles.procurement_manager' },
+  { value: 'resource_manager', label: 'roles.resource_manager' },
+  { value: 'worker', label: 'roles.worker' },
+  { value: 'it_admin', label: 'roles.it_admin' },
+];
+
 const DATE_ONLY_KEYS = new Set([
   'visitDate',
   'reportDate',
@@ -163,6 +178,18 @@ export function displayFieldValue(key: string, value: unknown, options: DisplayO
     }
   }
   return String(value);
+}
+
+export function formatRoles(roles: readonly string[], t: Translate): string {
+  if (roles.length === 0) {
+    return t('common.none');
+  }
+  return roles
+    .map((role) => {
+      const key = labelForOption(ROLE_LABELS, role);
+      return key ? t(key) : role;
+    })
+    .join(', ');
 }
 
 export function formatSyncState(state: 'synced' | 'pending' | 'rejected', t: Translate): string {

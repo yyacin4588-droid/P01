@@ -1,6 +1,7 @@
 import {
   DomainError,
   newId,
+  type CertificationFilterStatus,
   type CertificationStatus,
   type InvoiceStatus,
   type PaymentMethod,
@@ -722,7 +723,7 @@ export async function listCertifications(
     page: number;
     pageSize: number;
     search?: string;
-    status?: CertificationStatus;
+    status?: CertificationFilterStatus;
     lotId?: string;
   },
 ): Promise<PageResult<CertificationRecord>> {
@@ -733,7 +734,9 @@ export async function listCertifications(
       eq(workCertifications.projectId, projectId),
       isNull(workCertifications.deletedAt),
     ];
-    if (options.status) {
+    if (options.status === 'pending') {
+      conditions.push(inArray(workCertifications.status, ['draft', 'submitted']));
+    } else if (options.status) {
       conditions.push(eq(workCertifications.status, options.status));
     }
     if (options.lotId) {

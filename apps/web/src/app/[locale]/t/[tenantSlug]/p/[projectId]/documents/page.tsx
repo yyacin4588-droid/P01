@@ -4,17 +4,15 @@ import {
   Archive,
   Building2,
   CheckCircle2,
+  ChevronDown,
   ChevronLeft,
   ChevronRight,
   Clock3,
   FileSearch,
-  FileText,
   FileWarning,
   FolderOpen,
   Gauge,
   GitBranch,
-  Inbox,
-  MessagesSquare,
   MoreHorizontal,
   Pencil,
   PencilRuler,
@@ -26,7 +24,8 @@ import {
   XCircle,
 } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
-import { useEffect, useState } from 'react';
+import { useSearchParams } from 'next/navigation';
+import { Suspense, useEffect, useRef, useState } from 'react';
 import {
   Badge,
   Button,
@@ -52,6 +51,7 @@ import {
   TableRow,
 } from '@p01/ui';
 import { DOCUMENT_STATUSES, DOCUMENT_TYPES } from '@p01/shared';
+import { useRouter } from '@/i18n/navigation';
 import { formatArea, formatDateTime, formatNumber } from '@/lib/format';
 import { hasPermission } from '@/lib/permissions';
 import { useDashboardStream } from '@/lib/dashboard-stream';
@@ -71,42 +71,65 @@ import {
 
 const PAGE_SIZE = 20;
 
-function DocumentsSkeleton() {
+function DocumentsListSkeleton() {
   return (
-    <div className="space-y-4" aria-busy="true">
-      <Skeleton className="h-8 w-56" />
-      <Skeleton className="h-4 w-96 max-w-full" />
-      <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
-        {Array.from({ length: 8 }).map((_, index) => (
-          <Skeleton key={index} className="h-24 w-full" />
+    <div aria-busy="true" className="space-y-3">
+      <div className="space-y-3 md:hidden">
+        {Array.from({ length: 3 }).map((_, index) => (
+          <Card key={index} className="space-y-2 p-3">
+            <div className="flex items-center justify-between gap-2">
+              <Skeleton className="h-4 w-24" />
+              <Skeleton className="h-8 w-8 rounded-md" />
+            </div>
+            <Skeleton className="h-5 w-3/4" />
+            <div className="grid grid-cols-2 gap-3">
+              <Skeleton className="h-4 w-full" />
+              <Skeleton className="h-4 w-full" />
+            </div>
+          </Card>
         ))}
       </div>
-      <Skeleton className="h-72 w-full" />
+      <Card className="hidden p-4 md:block">
+        <div className="space-y-3">
+          <Skeleton className="h-6 w-full" />
+          {Array.from({ length: 5 }).map((_, index) => (
+            <Skeleton key={index} className="h-8 w-full" />
+          ))}
+        </div>
+      </Card>
     </div>
   );
 }
 
-export default function DocumentsPage() {
+function DocumentsPageContent() {
   const t = useTranslations('documents');
   const g02 = useTranslations('architecture');
   const common = useTranslations('common');
   const locale = useLocale();
+  const router = useRouter();
+  const searchParams = useSearchParams();
   const { tenant, permissions } = useWorkspace();
   const { project } = useProjectContext();
-  const [search, setSearch] = useState('');
-  const [type, setType] = useState('');
+  const [search, setSearch] = useState(() => searchParams.get('search') ?? '');
+  const [type, setType] = useState(() => searchParams.get('type') ?? '');
   const [status, setStatus] = useState('');
+  const [missingVersion, setMissingVersion] = useState(false);
   const [page, setPage] = useState(1);
   const debouncedSearch = useDebouncedValue(search, 300);
-  const [createOpen, setCreateOpen] = useState(false);
+  const [analyticsOpen, setAnalyticsOpen] = useState(false);
+  const [createOpen, setCreateOpen] = useState(() => searchParams.get('new') === '1');
   const [editing, setEditing] = useState<DocumentRecord | null>(null);
   const [detailId, setDetailId] = useState<string | null>(null);
   const [archiving, setArchiving] = useState<DocumentRecord | null>(null);
+  const listTopRef = useRef<HTMLDivElement>(null);
+  const scrollToTopRef = useRef(false);
+  const previousPageRef = useRef(page);
 
   const documents = useDocuments(tenant.id, project.id, {
     search: debouncedSearch || undefined,
     type: type || undefined,
     status: status || undefined,
+    missingVersion: missingVersion || undefined,
     page,
   });
   const dashboard = useDocumentDashboard(tenant.id, project.id);
@@ -115,35 +138,128 @@ export default function DocumentsPage() {
 
   useEffect(() => {
     setPage(1);
-  }, [debouncedSearch, type, status]);
+  }, [debouncedSearch, type, status, missingVersion]);
+
+  useEffect(() => {
+    if (searchParams.get('new') === '1') {
+      setCreateOpen(true);
+    }
+    const searchParam = searchParams.get('search');
+    if (searchParam !== null) {
+      setSearch(searchParam);
+    }
+    const typeParam = searchParams.get('type');
+    if (typeParam !== null) {
+      setType(typeParam);
+    }
+  }, [searchParams]);
+
+  useEffect(() => {
+    if (previousPageRef.current === page) {
+      return;
+    }
+    previousPageRef.current = page;
+    if (!scrollToTopRef.current) {
+      return;
+    }
+    scrollToTopRef.current = false;
+    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    listTopRef.current?.scrollIntoView({
+      behavior: reduceMotion ? 'auto' : 'smooth',
+      block: 'start',
+    });
+  }, [page]);
 
   const canUpload = hasPermission(permissions, 'document:upload');
   const canVisa = hasPermission(permissions, 'document:visa');
   const total = documents.data?.total ?? 0;
   const pages = Math.max(1, Math.ceil(total / PAGE_SIZE));
   const items = documents.data?.items ?? [];
-  const filtersActive = Boolean(debouncedSearch || type || status);
+  const filtersActive = Boolean(debouncedSearch || type || status || missingVersion);
   const kpi = dashboard.data?.dashboard;
   const arch = architecture.data?.dashboard;
 
-  if (documents.isPending && !documents.data) {
-    return <DocumentsSkeleton />;
-  }
+  const resetFilters = () => {
+    setSearch('');
+    setType('');
+    setStatus('');
+    setMissingVersion(false);
+  };
+
+  const goToPage = (next: number) => {
+    if (next === page) {
+      return;
+    }
+    scrollToTopRef.current = true;
+    setPage(next);
+  };
+
+  const summaryValue = (value: number | undefined) =>
+    dashboard.isError ? '—' : formatNumber(value ?? 0, locale);
+
+  const exportNote = `${type ? t('exportNote.type', { type: t(`types.${type}`) }) : t('exportNote.all')} ${t('exportNote.ignored')}`;
+
+  const renderRowMenu = (document: DocumentRecord) => (
+    <DropdownMenu>
+      <DropdownMenuTrigger asChild>
+        <Button
+          variant="ghost"
+          size="icon"
+          className="size-11 lg:size-9"
+          aria-label={t('rowActions', { code: document.code })}
+        >
+          <MoreHorizontal aria-hidden="true" />
+        </Button>
+      </DropdownMenuTrigger>
+      <DropdownMenuContent align="end">
+        <DropdownMenuItem onSelect={() => setDetailId(document.id)}>
+          <FileSearch aria-hidden="true" />
+          {t('open')}
+        </DropdownMenuItem>
+        {canUpload ? (
+          <DropdownMenuItem onSelect={() => setEditing(document)}>
+            <Pencil aria-hidden="true" />
+            {common('edit')}
+          </DropdownMenuItem>
+        ) : null}
+        {canUpload && document.status !== 'archived' ? (
+          <DropdownMenuItem onSelect={() => setArchiving(document)}>
+            <Archive aria-hidden="true" />
+            {t('archive')}
+          </DropdownMenuItem>
+        ) : null}
+      </DropdownMenuContent>
+    </DropdownMenu>
+  );
 
   return (
-    <div className="space-y-5">
+    <div className="space-y-4">
       <div className="flex flex-wrap items-start justify-between gap-3">
-        <div className="space-y-1">
-          <div className="flex items-center gap-2">
+        <div className="min-w-0 space-y-1">
+          <p className="text-xs font-medium text-muted-foreground">
+            {t('context', { project: project.name, code: project.code })}
+          </p>
+          <div className="flex flex-wrap items-center gap-2">
             <h1 className="text-2xl font-semibold tracking-tight">{t('title')}</h1>
-            <Badge variant="secondary">{t('count', { count: total })}</Badge>
+            {documents.data ? (
+              <Badge variant="secondary">{t('count', { count: total })}</Badge>
+            ) : (
+              <Skeleton className="h-5 w-16" />
+            )}
           </div>
           <p className="max-w-3xl text-sm text-muted-foreground">{t('subtitle')}</p>
         </div>
-        <div className="flex flex-wrap items-center gap-2">
-          <ExportMenu tenantId={tenant.id} projectId={project.id} resource="documents" />
+        <div className="flex w-full flex-wrap items-center gap-2 sm:w-auto">
+          <ExportMenu
+            tenantId={tenant.id}
+            projectId={project.id}
+            resource="documents"
+            filters={{ type: type || undefined }}
+            note={exportNote}
+            triggerClassName="h-11 flex-1 lg:h-9 lg:flex-none"
+          />
           {canUpload ? (
-            <Button onClick={() => setCreateOpen(true)}>
+            <Button className="h-11 flex-1 lg:h-9 lg:flex-none" onClick={() => setCreateOpen(true)}>
               <Plus aria-hidden="true" />
               {t('newDocument')}
             </Button>
@@ -151,151 +267,163 @@ export default function DocumentsPage() {
         </div>
       </div>
 
-      <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
-        <KpiCard
-          label={t('kpi.total')}
-          value={formatNumber(kpi?.documentsTotal ?? 0, locale)}
-          icon={FolderOpen}
-          loading={dashboard.isPending}
-        />
-        <KpiCard
-          label={t('kpi.plans')}
-          value={formatNumber(kpi?.plansTotal ?? 0, locale)}
-          hint={t('kpi.plansHint', { approved: kpi?.plansApproved ?? 0 })}
-          icon={FileText}
-          tone="info"
-          loading={dashboard.isPending}
-        />
-        <KpiCard
-          label={t('kpi.approved')}
-          value={formatNumber(kpi?.plansApproved ?? 0, locale)}
-          icon={CheckCircle2}
-          tone="success"
-          loading={dashboard.isPending}
-        />
-        <KpiCard
-          label={t('kpi.inReview')}
-          value={formatNumber(kpi?.documentsInReview ?? 0, locale)}
-          icon={Clock3}
-          tone="warning"
-          loading={dashboard.isPending}
-        />
-        <KpiCard
-          label={t('kpi.missingVersion')}
-          value={formatNumber(kpi?.documentsMissingVersion ?? 0, locale)}
-          icon={FileWarning}
-          tone="destructive"
-          loading={dashboard.isPending}
-        />
-        <KpiCard
-          label={t('kpi.reports')}
-          value={formatNumber(kpi?.reportsProduced ?? 0, locale)}
-          icon={FileSearch}
-          tone="muted"
-          loading={dashboard.isPending}
-        />
-        <KpiCard
-          label={t('kpi.minutes')}
-          value={formatNumber(kpi?.minutesRecorded ?? 0, locale)}
-          icon={MessagesSquare}
-          tone="muted"
-          loading={dashboard.isPending}
-        />
-        <KpiCard
-          label={t('kpi.correspondence')}
-          value={formatNumber(
-            (kpi?.correspondenceIncoming ?? 0) + (kpi?.correspondenceOutgoing ?? 0),
-            locale,
+      <div
+        role="group"
+        aria-label={t('summary.label')}
+        className="flex flex-wrap items-center gap-2"
+      >
+        <span className="inline-flex min-h-11 items-center gap-1.5 rounded-full border border-border bg-card px-3 text-sm lg:min-h-9">
+          <span className="text-muted-foreground">{t('kpi.total')}</span>
+          {dashboard.isPending ? (
+            <Skeleton className="inline-block h-4 w-6" />
+          ) : (
+            <span className="font-semibold tabular-nums">{summaryValue(kpi?.documentsTotal)}</span>
           )}
-          hint={t('kpi.correspondenceHint', {
-            incoming: kpi?.correspondenceIncoming ?? 0,
-            outgoing: kpi?.correspondenceOutgoing ?? 0,
-          })}
-          icon={Inbox}
-          tone="muted"
-          loading={dashboard.isPending}
-        />
+        </span>
+        <button
+          type="button"
+          aria-pressed={status === 'in_review'}
+          onClick={() => setStatus((current) => (current === 'in_review' ? '' : 'in_review'))}
+          className="inline-flex min-h-11 items-center gap-1.5 rounded-full border border-border bg-card px-3 text-sm transition-colors hover:bg-muted/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background aria-pressed:border-primary aria-pressed:bg-primary/10 aria-pressed:text-foreground lg:min-h-9"
+        >
+          <Clock3 className="size-4 text-warning-foreground" aria-hidden="true" />
+          <span>{t('kpi.inReview')}</span>
+          {dashboard.isPending ? (
+            <Skeleton className="inline-block h-4 w-6" />
+          ) : (
+            <span className="font-semibold tabular-nums">
+              {summaryValue(kpi?.documentsInReview)}
+            </span>
+          )}
+        </button>
+        <button
+          type="button"
+          aria-pressed={missingVersion}
+          onClick={() => setMissingVersion((current) => !current)}
+          className="inline-flex min-h-11 items-center gap-1.5 rounded-full border border-border bg-card px-3 text-sm transition-colors hover:bg-muted/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background aria-pressed:border-primary aria-pressed:bg-primary/10 aria-pressed:text-foreground lg:min-h-9"
+        >
+          <FileWarning className="size-4 text-destructive" aria-hidden="true" />
+          <span>{t('kpi.missingVersion')}</span>
+          {dashboard.isPending ? (
+            <Skeleton className="inline-block h-4 w-6" />
+          ) : (
+            <span className="font-semibold tabular-nums">
+              {summaryValue(kpi?.documentsMissingVersion)}
+            </span>
+          )}
+        </button>
       </div>
 
-      <section aria-labelledby="architecture-dashboard-heading" className="space-y-3">
-        <div className="space-y-1">
-          <h2 id="architecture-dashboard-heading" className="text-base font-semibold">
-            {g02('title')}
-          </h2>
-          <p className="max-w-3xl text-sm text-muted-foreground">{g02('subtitle')}</p>
+      <Card className="overflow-hidden">
+        <button
+          type="button"
+          aria-expanded={analyticsOpen}
+          aria-controls="g02-analytics"
+          onClick={() => setAnalyticsOpen((open) => !open)}
+          className="flex min-h-11 w-full items-center justify-between gap-2 px-4 py-3 text-start text-sm font-medium transition-colors hover:bg-muted/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring lg:min-h-9"
+        >
+          <span className="flex items-center gap-2">
+            <PencilRuler className="size-4 text-muted-foreground" aria-hidden="true" />
+            {t('analytics.toggle')}
+          </span>
+          <ChevronDown
+            className={`size-4 text-muted-foreground transition-transform duration-150 ${analyticsOpen ? 'rotate-180' : ''}`}
+            aria-hidden="true"
+          />
+        </button>
+        <div
+          id="g02-analytics"
+          hidden={!analyticsOpen}
+          className="space-y-3 border-t border-border p-4"
+        >
+          <div className="space-y-1">
+            <h2 className="text-base font-semibold">{g02('title')}</h2>
+            <p className="max-w-3xl text-sm text-muted-foreground">{g02('subtitle')}</p>
+          </div>
+          {architecture.isError ? (
+            <ErrorState
+              title={common('errorTitle')}
+              description={common('errorBody')}
+              retryLabel={common('retry')}
+              onRetry={() => {
+                void architecture.refetch();
+              }}
+            />
+          ) : (
+            <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-5">
+              <KpiCard
+                label={g02('kpi.projectsInDesign')}
+                value={formatNumber(arch?.projectsInDesign ?? 0, locale)}
+                icon={Building2}
+                tone="info"
+                loading={architecture.isPending}
+              />
+              <KpiCard
+                label={g02('kpi.plansInProduction')}
+                value={formatNumber(arch?.plansInProduction ?? 0, locale)}
+                icon={PencilRuler}
+                loading={architecture.isPending}
+              />
+              <KpiCard
+                label={g02('kpi.plansSubmittedForReview')}
+                value={formatNumber(arch?.plansSubmittedForReview ?? 0, locale)}
+                icon={Clock3}
+                tone="warning"
+                loading={architecture.isPending}
+              />
+              <KpiCard
+                label={g02('kpi.plansApproved')}
+                value={formatNumber(arch?.plansApproved ?? 0, locale)}
+                icon={CheckCircle2}
+                tone="success"
+                loading={architecture.isPending}
+              />
+              <KpiCard
+                label={g02('kpi.plansRejected')}
+                value={formatNumber(arch?.plansRejected ?? 0, locale)}
+                icon={XCircle}
+                tone="destructive"
+                loading={architecture.isPending}
+              />
+              <KpiCard
+                label={g02('kpi.plansAwaitingRevision')}
+                value={formatNumber(arch?.plansAwaitingRevision ?? 0, locale)}
+                icon={RotateCcw}
+                tone="warning"
+                loading={architecture.isPending}
+              />
+              <KpiCard
+                label={g02('kpi.revisionsCount')}
+                value={formatNumber(arch?.revisionsCount ?? 0, locale)}
+                icon={GitBranch}
+                tone="muted"
+                loading={architecture.isPending}
+              />
+              <KpiCard
+                label={g02('kpi.designedArea')}
+                value={formatArea(arch?.designedArea ?? 0, locale)}
+                icon={Ruler}
+                tone="info"
+                loading={architecture.isPending}
+              />
+              <KpiCard
+                label={g02('kpi.designProgress')}
+                value={`${formatNumber(arch?.designProgress ?? 0, locale)}%`}
+                hint={g02('plansTotalHint', { total: arch?.plansTotal ?? 0 })}
+                icon={Gauge}
+                loading={architecture.isPending}
+              />
+              <KpiCard
+                label={g02('kpi.coordinationAlerts')}
+                value={formatNumber(arch?.coordinationAlerts ?? 0, locale)}
+                icon={TriangleAlert}
+                tone="destructive"
+                loading={architecture.isPending}
+              />
+            </div>
+          )}
         </div>
-        <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-5">
-          <KpiCard
-            label={g02('kpi.projectsInDesign')}
-            value={formatNumber(arch?.projectsInDesign ?? 0, locale)}
-            icon={Building2}
-            tone="info"
-            loading={architecture.isPending}
-          />
-          <KpiCard
-            label={g02('kpi.plansInProduction')}
-            value={formatNumber(arch?.plansInProduction ?? 0, locale)}
-            icon={PencilRuler}
-            loading={architecture.isPending}
-          />
-          <KpiCard
-            label={g02('kpi.plansSubmittedForReview')}
-            value={formatNumber(arch?.plansSubmittedForReview ?? 0, locale)}
-            icon={Clock3}
-            tone="warning"
-            loading={architecture.isPending}
-          />
-          <KpiCard
-            label={g02('kpi.plansApproved')}
-            value={formatNumber(arch?.plansApproved ?? 0, locale)}
-            icon={CheckCircle2}
-            tone="success"
-            loading={architecture.isPending}
-          />
-          <KpiCard
-            label={g02('kpi.plansRejected')}
-            value={formatNumber(arch?.plansRejected ?? 0, locale)}
-            icon={XCircle}
-            tone="destructive"
-            loading={architecture.isPending}
-          />
-          <KpiCard
-            label={g02('kpi.plansAwaitingRevision')}
-            value={formatNumber(arch?.plansAwaitingRevision ?? 0, locale)}
-            icon={RotateCcw}
-            tone="warning"
-            loading={architecture.isPending}
-          />
-          <KpiCard
-            label={g02('kpi.revisionsCount')}
-            value={formatNumber(arch?.revisionsCount ?? 0, locale)}
-            icon={GitBranch}
-            tone="muted"
-            loading={architecture.isPending}
-          />
-          <KpiCard
-            label={g02('kpi.designedArea')}
-            value={formatArea(arch?.designedArea ?? 0, locale)}
-            icon={Ruler}
-            tone="info"
-            loading={architecture.isPending}
-          />
-          <KpiCard
-            label={g02('kpi.designProgress')}
-            value={`${formatNumber(arch?.designProgress ?? 0, locale)}%`}
-            hint={g02('plansTotalHint', { total: arch?.plansTotal ?? 0 })}
-            icon={Gauge}
-            loading={architecture.isPending}
-          />
-          <KpiCard
-            label={g02('kpi.coordinationAlerts')}
-            value={formatNumber(arch?.coordinationAlerts ?? 0, locale)}
-            icon={TriangleAlert}
-            tone="destructive"
-            loading={architecture.isPending}
-          />
-        </div>
-      </section>
+      </Card>
 
       <Card className="p-3">
         <div className="flex flex-col gap-2 lg:flex-row">
@@ -309,14 +437,14 @@ export default function DocumentsPage() {
               onChange={(event) => setSearch(event.target.value)}
               placeholder={t('searchPlaceholder')}
               aria-label={t('searchPlaceholder')}
-              className="ps-9"
+              className="h-11 ps-9 lg:h-9"
             />
           </div>
           <Select
             value={type || 'all'}
             onValueChange={(value) => setType(value === 'all' ? '' : value)}
           >
-            <SelectTrigger className="lg:w-56" aria-label={t('filterType')}>
+            <SelectTrigger className="h-11 lg:w-56 lg:h-9" aria-label={t('filterType')}>
               <SelectValue placeholder={t('allTypes')} />
             </SelectTrigger>
             <SelectContent>
@@ -332,7 +460,7 @@ export default function DocumentsPage() {
             value={status || 'all'}
             onValueChange={(value) => setStatus(value === 'all' ? '' : value)}
           >
-            <SelectTrigger className="lg:w-48" aria-label={t('filterStatus')}>
+            <SelectTrigger className="h-11 lg:w-48 lg:h-9" aria-label={t('filterStatus')}>
               <SelectValue placeholder={t('allStatuses')} />
             </SelectTrigger>
             <SelectContent>
@@ -345,124 +473,169 @@ export default function DocumentsPage() {
             </SelectContent>
           </Select>
           {filtersActive ? (
-            <Button
-              variant="ghost"
-              onClick={() => {
-                setSearch('');
-                setType('');
-                setStatus('');
-              }}
-            >
+            <Button variant="ghost" className="h-11 lg:h-9" onClick={resetFilters}>
+              <RotateCcw aria-hidden="true" />
               {t('clearFilters')}
             </Button>
           ) : null}
         </div>
+        <div
+          role="status"
+          aria-live="polite"
+          className="mt-2 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-muted-foreground"
+        >
+          {documents.data ? (
+            <span>{common('totalItems', { count: total })}</span>
+          ) : (
+            <Skeleton className="inline-block h-4 w-24" />
+          )}
+          {documents.isFetching && documents.data ? <span>{t('refreshing')}</span> : null}
+        </div>
       </Card>
 
-      {documents.isError ? (
-        <ErrorState
-          title={common('errorTitle')}
-          description={common('errorBody')}
-          retryLabel={common('retry')}
-          onRetry={() => {
-            void documents.refetch();
-          }}
-        />
-      ) : items.length === 0 ? (
-        <EmptyState
-          icon={<FolderOpen className="size-5" aria-hidden="true" />}
-          title={filtersActive ? t('noResultsTitle') : t('emptyTitle')}
-          description={filtersActive ? t('noResultsBody') : t('emptyBody')}
-          action={
-            canUpload && !filtersActive ? (
-              <Button size="sm" onClick={() => setCreateOpen(true)}>
-                <Plus aria-hidden="true" />
-                {t('newDocument')}
-              </Button>
-            ) : undefined
-          }
-        />
-      ) : (
-        <Card>
-          <Table>
-            <TableHeader>
-              <TableRow>
-                <TableHead>{t('table.code')}</TableHead>
-                <TableHead>{t('table.title')}</TableHead>
-                <TableHead>{t('table.type')}</TableHead>
-                <TableHead>{t('table.status')}</TableHead>
-                <TableHead>{t('table.confidentiality')}</TableHead>
-                <TableHead>{t('table.updatedAt')}</TableHead>
-                <TableHead className="text-end">{common('actions')}</TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
+      <div ref={listTopRef} className="scroll-mt-24" />
+      <div aria-busy={documents.isFetching}>
+        {documents.isError ? (
+          <ErrorState
+            title={common('errorTitle')}
+            description={common('errorBody')}
+            retryLabel={common('retry')}
+            onRetry={() => {
+              void documents.refetch();
+            }}
+          />
+        ) : !documents.data ? (
+          <DocumentsListSkeleton />
+        ) : items.length === 0 ? (
+          filtersActive ? (
+            <EmptyState
+              icon={<FileSearch className="size-5" aria-hidden="true" />}
+              title={t('noResultsTitle')}
+              description={t('noResultsBody')}
+              action={
+                <Button variant="outline" className="h-11 lg:h-9" onClick={resetFilters}>
+                  <RotateCcw aria-hidden="true" />
+                  {t('clearFilters')}
+                </Button>
+              }
+            />
+          ) : (
+            <EmptyState
+              icon={<FolderOpen className="size-5" aria-hidden="true" />}
+              title={t('emptyTitle')}
+              description={t('emptyBody')}
+              action={
+                canUpload ? (
+                  <Button className="h-11 lg:h-9" onClick={() => setCreateOpen(true)}>
+                    <Plus aria-hidden="true" />
+                    {t('newDocument')}
+                  </Button>
+                ) : undefined
+              }
+            />
+          )
+        ) : (
+          <>
+            <Card className="hidden md:block">
+              <Table label={t('table.label')}>
+                <TableHeader>
+                  <TableRow>
+                    <TableHead>{t('table.code')}</TableHead>
+                    <TableHead>{t('table.title')}</TableHead>
+                    <TableHead>{t('table.type')}</TableHead>
+                    <TableHead>{t('table.status')}</TableHead>
+                    <TableHead>{t('table.confidentiality')}</TableHead>
+                    <TableHead>{t('table.updatedAt')}</TableHead>
+                    <TableHead className="text-end">{common('actions')}</TableHead>
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
+                  {items.map((document) => (
+                    <TableRow key={document.id}>
+                      <TableCell className="whitespace-nowrap font-mono text-xs">
+                        {document.code}
+                      </TableCell>
+                      <TableCell>
+                        <button
+                          type="button"
+                          className="rounded-sm text-start font-medium hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring max-lg:inline-flex max-lg:min-h-11 max-lg:items-center"
+                          onClick={() => setDetailId(document.id)}
+                        >
+                          {document.title}
+                        </button>
+                        {document.planType ? (
+                          <p className="text-xs text-muted-foreground">{document.planType}</p>
+                        ) : null}
+                      </TableCell>
+                      <TableCell>{t(`types.${document.type}`)}</TableCell>
+                      <TableCell>
+                        <Badge variant={statusTone(document.status)}>
+                          {t(`statuses.${document.status}`)}
+                        </Badge>
+                      </TableCell>
+                      <TableCell>
+                        <Badge variant={statusTone(document.confidentiality)}>
+                          {t(`confidentialities.${document.confidentiality}`)}
+                        </Badge>
+                      </TableCell>
+                      <TableCell className="whitespace-nowrap text-muted-foreground">
+                        {formatDateTime(document.updatedAt, locale)}
+                      </TableCell>
+                      <TableCell>
+                        <div className="flex justify-end">{renderRowMenu(document)}</div>
+                      </TableCell>
+                    </TableRow>
+                  ))}
+                </TableBody>
+              </Table>
+            </Card>
+
+            <ul aria-label={t('table.label')} className="space-y-3 md:hidden">
               {items.map((document) => (
-                <TableRow key={document.id}>
-                  <TableCell className="font-mono text-xs">{document.code}</TableCell>
-                  <TableCell>
+                <li key={document.id}>
+                  <Card className="p-3">
+                    <div className="flex items-start justify-between gap-2">
+                      <div className="flex min-w-0 flex-wrap items-center gap-2">
+                        <span className="font-mono text-xs text-muted-foreground">
+                          {document.code}
+                        </span>
+                        <Badge variant={statusTone(document.status)}>
+                          {t(`statuses.${document.status}`)}
+                        </Badge>
+                      </div>
+                      {renderRowMenu(document)}
+                    </div>
                     <button
                       type="button"
-                      className="text-start font-medium hover:underline"
+                      className="mt-1 flex min-h-11 w-full items-center rounded-sm text-start text-base font-medium leading-snug hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                       onClick={() => setDetailId(document.id)}
                     >
                       {document.title}
                     </button>
                     {document.planType ? (
-                      <p className="text-xs text-muted-foreground">{document.planType}</p>
+                      <p className="mt-0.5 text-xs text-muted-foreground">{document.planType}</p>
                     ) : null}
-                  </TableCell>
-                  <TableCell>{t(`types.${document.type}`)}</TableCell>
-                  <TableCell>
-                    <Badge variant={statusTone(document.status)}>
-                      {t(`statuses.${document.status}`)}
-                    </Badge>
-                  </TableCell>
-                  <TableCell>
-                    <Badge variant={statusTone(document.confidentiality)}>
-                      {t(`confidentialities.${document.confidentiality}`)}
-                    </Badge>
-                  </TableCell>
-                  <TableCell className="whitespace-nowrap text-muted-foreground">
-                    {formatDateTime(document.updatedAt, locale)}
-                  </TableCell>
-                  <TableCell>
-                    <div className="flex justify-end">
-                      <DropdownMenu>
-                        <DropdownMenuTrigger asChild>
-                          <Button variant="ghost" size="icon" aria-label={common('actions')}>
-                            <MoreHorizontal aria-hidden="true" />
-                          </Button>
-                        </DropdownMenuTrigger>
-                        <DropdownMenuContent align="end">
-                          <DropdownMenuItem onSelect={() => setDetailId(document.id)}>
-                            <FileSearch aria-hidden="true" />
-                            {t('open')}
-                          </DropdownMenuItem>
-                          {canUpload ? (
-                            <DropdownMenuItem onSelect={() => setEditing(document)}>
-                              <Pencil aria-hidden="true" />
-                              {common('edit')}
-                            </DropdownMenuItem>
-                          ) : null}
-                          {canUpload && document.status !== 'archived' ? (
-                            <DropdownMenuItem onSelect={() => setArchiving(document)}>
-                              <Archive aria-hidden="true" />
-                              {t('archive')}
-                            </DropdownMenuItem>
-                          ) : null}
-                        </DropdownMenuContent>
-                      </DropdownMenu>
-                    </div>
-                  </TableCell>
-                </TableRow>
+                    <dl className="mt-2 grid grid-cols-2 gap-x-3 gap-y-1 text-xs">
+                      <div>
+                        <dt className="text-muted-foreground">{t('table.type')}</dt>
+                        <dd className="mt-0.5">{t(`types.${document.type}`)}</dd>
+                      </div>
+                      <div>
+                        <dt className="text-muted-foreground">{t('table.updatedAt')}</dt>
+                        <dd className="mt-0.5 whitespace-nowrap">
+                          {formatDateTime(document.updatedAt, locale)}
+                        </dd>
+                      </div>
+                    </dl>
+                  </Card>
+                </li>
               ))}
-            </TableBody>
-          </Table>
-        </Card>
-      )}
+            </ul>
+          </>
+        )}
+      </div>
 
-      {total > 0 ? (
+      {documents.data && total > 0 ? (
         <div className="flex flex-wrap items-center justify-between gap-2">
           <p className="text-sm text-muted-foreground">
             {common('pagination', {
@@ -474,22 +647,22 @@ export default function DocumentsPage() {
           <div className="flex items-center gap-2">
             <Button
               variant="outline"
-              size="sm"
+              className="h-11 lg:h-9"
               disabled={page <= 1}
-              onClick={() => setPage((current) => Math.max(1, current - 1))}
+              onClick={() => goToPage(Math.max(1, page - 1))}
             >
-              <ChevronLeft aria-hidden="true" />
+              <ChevronLeft className="rtl:rotate-180" aria-hidden="true" />
               {common('previous')}
             </Button>
             <span className="text-sm text-muted-foreground">{common('page', { page, pages })}</span>
             <Button
               variant="outline"
-              size="sm"
+              className="h-11 lg:h-9"
               disabled={page >= pages}
-              onClick={() => setPage((current) => Math.min(pages, current + 1))}
+              onClick={() => goToPage(Math.min(pages, page + 1))}
             >
               {common('next')}
-              <ChevronRight aria-hidden="true" />
+              <ChevronRight className="rtl:rotate-180" aria-hidden="true" />
             </Button>
           </div>
         </div>
@@ -501,6 +674,9 @@ export default function DocumentsPage() {
           if (!open) {
             setCreateOpen(false);
             setEditing(null);
+            if (searchParams.get('new') === '1') {
+              router.replace(`/t/${tenant.slug}/p/${project.id}/documents`);
+            }
           }
         }}
         tenantId={tenant.id}
@@ -538,5 +714,21 @@ export default function DocumentsPage() {
         document={archiving}
       />
     </div>
+  );
+}
+
+export default function DocumentsPage() {
+  return (
+    <Suspense
+      fallback={
+        <div className="space-y-4" aria-busy="true">
+          <Skeleton className="h-8 w-64" />
+          <Skeleton className="h-4 w-96 max-w-full" />
+          <Skeleton className="h-72 w-full" />
+        </div>
+      }
+    >
+      <DocumentsPageContent />
+    </Suspense>
   );
 }

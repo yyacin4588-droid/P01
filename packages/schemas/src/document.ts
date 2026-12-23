@@ -82,6 +82,10 @@ export const listDocumentsQuerySchema = paginationSchema
     buildingId: uuidSchema.optional(),
     lotId: uuidSchema.optional(),
     search: z.string().trim().min(1).max(120).optional(),
+    missingVersion: z
+      .enum(['true', 'false'])
+      .transform((value) => value === 'true')
+      .optional(),
   })
   .strict();
 

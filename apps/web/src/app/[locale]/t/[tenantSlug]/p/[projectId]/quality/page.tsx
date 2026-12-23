@@ -15,8 +15,9 @@ import {
   ShieldAlert,
   XCircle,
 } from 'lucide-react';
+import { useSearchParams } from 'next/navigation';
 import { useLocale, useTranslations } from 'next-intl';
-import { useEffect, useState } from 'react';
+import { Suspense, useEffect, useState } from 'react';
 import { toast } from 'sonner';
 import {
   Badge,
@@ -61,6 +62,8 @@ import type { GroupCount, QualityCheckRecord } from '@/lib/types';
 import { useProjectContext } from '@/components/projects/project-context';
 import { useWorkspace } from '@/components/workspace/workspace-context';
 import { KpiCard } from '@/components/p2/kpi';
+import { AnalyticsPanel } from '@/components/p2/analytics-panel';
+import { MobileRecordCard, MobileRecordList } from '@/components/p2/record-list';
 import { ExportMenu } from '@/components/p2/export-menu';
 import { QualityCheckFormDialog } from '@/components/p2/field-dialogs';
 import { LabTestsTab } from '@/components/p2/lab-tests-tab';
@@ -117,7 +120,10 @@ function GroupCounts({
   );
 }
 
-export default function QualityPage() {
+function QualityPageContent() {
+  const searchParams = useSearchParams();
+  const resultParam = searchParams.get('result') ?? '';
+  const initialResult = resultParam === 'fail' || resultParam === 'pass' || resultParam === 'pending' ? resultParam : '';
   const t = useTranslations('quality');
   const common = useTranslations('common');
   const locale = useLocale();
@@ -126,7 +132,7 @@ export default function QualityPage() {
   const { project } = useProjectContext();
   const [search, setSearch] = useState('');
   const [status, setStatus] = useState('');
-  const [result, setResult] = useState('');
+  const [result, setResult] = useState(initialResult);
   const [page, setPage] = useState(1);
   const debouncedSearch = useDebouncedValue(search, 300);
   const [createOpen, setCreateOpen] = useState(false);
@@ -186,77 +192,6 @@ export default function QualityPage() {
             </Button>
           ) : null}
         </div>
-      </div>
-
-      <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
-        <KpiCard
-          label={t('kpi.checksTotal')}
-          value={formatNumber(kpi?.checksTotal ?? 0, locale)}
-          icon={ClipboardList}
-          loading={dashboard.isPending}
-        />
-        <KpiCard
-          label={t('kpi.checksCompleted')}
-          value={formatNumber(kpi?.checksCompleted ?? 0, locale)}
-          icon={CheckCircle2}
-          tone="success"
-          loading={dashboard.isPending}
-        />
-        <KpiCard
-          label={t('kpi.checksPending')}
-          value={formatNumber(kpi?.checksPending ?? 0, locale)}
-          icon={Clock3}
-          tone="warning"
-          loading={dashboard.isPending}
-        />
-        <KpiCard
-          label={t('kpi.checksFailed')}
-          value={formatNumber(kpi?.checksFailed ?? 0, locale)}
-          icon={XCircle}
-          tone="destructive"
-          loading={dashboard.isPending}
-        />
-        <KpiCard
-          label={t('kpi.nonConformitiesOpen')}
-          value={formatNumber(kpi?.nonConformitiesOpen ?? 0, locale)}
-          icon={ShieldAlert}
-          tone="destructive"
-          loading={dashboard.isPending}
-        />
-        <KpiCard
-          label={t('kpi.nonConformitiesClosed')}
-          value={formatNumber(kpi?.nonConformitiesClosed ?? 0, locale)}
-          icon={BadgeCheck}
-          tone="success"
-          loading={dashboard.isPending}
-        />
-        <KpiCard
-          label={t('kpi.snagsOverdue')}
-          value={formatNumber(kpi?.snagsOverdue ?? 0, locale)}
-          icon={Clock3}
-          tone="warning"
-          loading={dashboard.isPending}
-        />
-        <KpiCard
-          label={t('kpi.qualityIndex')}
-          value={`${formatNumber(kpi?.qualityIndex ?? 0, locale)}/100`}
-          icon={Gauge}
-          tone="info"
-          loading={dashboard.isPending}
-        />
-      </div>
-
-      <div className="grid gap-3 lg:grid-cols-2">
-        <GroupCounts
-          title={t('snagsByLot')}
-          emptyLabel={t('noGroupData')}
-          groups={kpi?.snagsByLot ?? []}
-        />
-        <GroupCounts
-          title={t('snagsByBuilding')}
-          emptyLabel={t('noGroupData')}
-          groups={kpi?.snagsByBuilding ?? []}
-        />
       </div>
 
       <Tabs defaultValue="checks">
@@ -351,7 +286,8 @@ export default function QualityPage() {
               }
             />
           ) : (
-            <Card>
+            <>
+            <Card className="hidden md:block">
               <Table>
                 <TableHeader>
                   <TableRow>
@@ -425,6 +361,67 @@ export default function QualityPage() {
                 </TableBody>
               </Table>
             </Card>
+            <MobileRecordList label={t('table.title')}>
+              {items.map((check) => {
+                const canClose = canUpdate && check.result === 'fail' && !check.closedAt;
+                return (
+                  <MobileRecordCard
+                    key={check.id}
+                    reference={check.reference}
+                    status={
+                      <div className="flex flex-wrap gap-1.5">
+                        <Badge variant={statusTone(check.result)}>
+                          {t(`results.${check.result}`)}
+                        </Badge>
+                        <Badge variant={statusTone(check.status)}>
+                          {t(`statuses.${check.status}`)}
+                        </Badge>
+                      </div>
+                    }
+                    actions={
+                      <DropdownMenu>
+                        <DropdownMenuTrigger asChild>
+                          <Button variant="ghost" size="icon" aria-label={common('actions')}>
+                            <MoreHorizontal aria-hidden="true" />
+                          </Button>
+                        </DropdownMenuTrigger>
+                        <DropdownMenuContent align="end">
+                          {canUpdate ? (
+                            <DropdownMenuItem onSelect={() => setEditing(check)}>
+                              <Pencil aria-hidden="true" />
+                              {common('edit')}
+                            </DropdownMenuItem>
+                          ) : null}
+                          {canClose ? (
+                            <DropdownMenuItem
+                              onSelect={() => {
+                                void closeNonConformity(check);
+                              }}
+                            >
+                              <BadgeCheck aria-hidden="true" />
+                              {t('close')}
+                            </DropdownMenuItem>
+                          ) : null}
+                        </DropdownMenuContent>
+                      </DropdownMenu>
+                    }
+                    title={check.title}
+                    subtitle={
+                      check.checklist.length > 0
+                        ? t('checklistCount', { count: check.checklist.length })
+                        : undefined
+                    }
+                    meta={[
+                      {
+                        label: t('table.checkedAt'),
+                        value: formatDate(check.checkedAt, locale),
+                      },
+                    ]}
+                  />
+                );
+              })}
+            </MobileRecordList>
+            </>
           )}
 
           {total > 0 ? (
@@ -484,6 +481,87 @@ export default function QualityPage() {
           />
         </TabsContent>
       </Tabs>
+
+      <AnalyticsPanel id="g05-analytics">
+        <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+          <KpiCard
+            label={t('kpi.checksTotal')}
+            value={formatNumber(kpi?.checksTotal ?? 0, locale)}
+            icon={ClipboardList}
+            loading={dashboard.isPending}
+          />
+          <KpiCard
+            label={t('kpi.checksCompleted')}
+            value={formatNumber(kpi?.checksCompleted ?? 0, locale)}
+            icon={CheckCircle2}
+            tone="success"
+            loading={dashboard.isPending}
+          />
+          <KpiCard
+            label={t('kpi.checksPending')}
+            value={formatNumber(kpi?.checksPending ?? 0, locale)}
+            icon={Clock3}
+            tone="warning"
+            loading={dashboard.isPending}
+          />
+          <KpiCard
+            label={t('kpi.checksFailed')}
+            value={formatNumber(kpi?.checksFailed ?? 0, locale)}
+            icon={XCircle}
+            tone="destructive"
+            loading={dashboard.isPending}
+          />
+          <KpiCard
+            label={t('kpi.nonConformitiesOpen')}
+            value={formatNumber(kpi?.nonConformitiesOpen ?? 0, locale)}
+            icon={ShieldAlert}
+            tone="destructive"
+            loading={dashboard.isPending}
+          />
+          <KpiCard
+            label={t('kpi.nonConformitiesClosed')}
+            value={formatNumber(kpi?.nonConformitiesClosed ?? 0, locale)}
+            icon={BadgeCheck}
+            tone="success"
+            loading={dashboard.isPending}
+          />
+          <KpiCard
+            label={t('kpi.snagsOverdue')}
+            value={formatNumber(kpi?.snagsOverdue ?? 0, locale)}
+            icon={Clock3}
+            tone="warning"
+            loading={dashboard.isPending}
+          />
+          <KpiCard
+            label={t('kpi.qualityIndex')}
+            value={`${formatNumber(kpi?.qualityIndex ?? 0, locale)}/100`}
+            icon={Gauge}
+            tone="info"
+            loading={dashboard.isPending}
+          />
+        </div>
+
+        <div className="grid gap-3 lg:grid-cols-2">
+          <GroupCounts
+            title={t('snagsByLot')}
+            emptyLabel={t('noGroupData')}
+            groups={kpi?.snagsByLot ?? []}
+          />
+          <GroupCounts
+            title={t('snagsByBuilding')}
+            emptyLabel={t('noGroupData')}
+            groups={kpi?.snagsByBuilding ?? []}
+          />
+        </div>
+      </AnalyticsPanel>
     </div>
+  );
+}
+
+export default function QualityPage() {
+  return (
+    <Suspense fallback={<QualitySkeleton />}>
+      <QualityPageContent />
+    </Suspense>
   );
 }

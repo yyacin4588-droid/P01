@@ -38,6 +38,7 @@ import type { LabTestRecord } from '@/lib/types';
 import { ConfirmDeleteDialog } from '@/components/p6/confirm-delete-dialog';
 import { LabTestFormDialog } from './field-dialogs';
 import { statusTone } from './status';
+import { MobileRecordCard, MobileRecordList } from './record-list';
 
 const PAGE_SIZE = 20;
 
@@ -211,7 +212,8 @@ export function LabTestsTab({
           }
         />
       ) : (
-        <Card>
+        <>
+        <Card className="hidden md:block">
           <Table>
             <TableHeader>
               <TableRow>
@@ -272,6 +274,51 @@ export function LabTestsTab({
             </TableBody>
           </Table>
         </Card>
+        <MobileRecordList label={t('title')}>
+          {items.map((labTest) => (
+            <MobileRecordCard
+              key={labTest.id}
+              reference={labTest.reference}
+              status={
+                <div className="flex flex-wrap gap-1.5">
+                  <Badge variant={statusTone(labTest.result)}>
+                    {t(`results.${labTest.result}`)}
+                  </Badge>
+                  <Badge variant="outline">{t(`types.${labTest.testType}`)}</Badge>
+                </div>
+              }
+              actions={
+                <DropdownMenu>
+                  <DropdownMenuTrigger asChild>
+                    <Button variant="ghost" size="icon" aria-label={common('actions')}>
+                      <MoreHorizontal aria-hidden="true" />
+                    </Button>
+                  </DropdownMenuTrigger>
+                  <DropdownMenuContent align="end">
+                    {canUpdate ? (
+                      <DropdownMenuItem onSelect={() => openEdit(labTest)}>
+                        <Pencil aria-hidden="true" />
+                        {common('edit')}
+                      </DropdownMenuItem>
+                    ) : null}
+                    {canUpdate && labTest.result === 'pending' ? (
+                      <DropdownMenuItem onSelect={() => setDeleteTarget(labTest)}>
+                        <Trash2 aria-hidden="true" />
+                        {common('delete')}
+                      </DropdownMenuItem>
+                    ) : null}
+                  </DropdownMenuContent>
+                </DropdownMenu>
+              }
+              title={labTest.title}
+              subtitle={labTest.sampleReference ?? undefined}
+              meta={[
+                { label: t('table.testedAt'), value: formatDate(labTest.testedAt, locale) },
+              ]}
+            />
+          ))}
+        </MobileRecordList>
+        </>
       )}
 
       {total > 0 ? (

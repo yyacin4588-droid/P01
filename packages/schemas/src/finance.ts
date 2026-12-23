@@ -1,4 +1,5 @@
 import {
+  CERTIFICATION_FILTER_STATUSES,
   CERTIFICATION_STATUSES,
   INVOICE_STATUSES,
   MATERIAL_UNITS,
@@ -130,7 +131,7 @@ export type UpdateCertificationInput = z.infer<typeof updateCertificationSchema>
 export const listCertificationsQuerySchema = paginationSchema
   .extend({
     search: z.string().trim().min(1).max(120).optional(),
-    status: z.enum(CERTIFICATION_STATUSES).optional(),
+    status: z.enum(CERTIFICATION_FILTER_STATUSES).optional(),
     lotId: uuidSchema.optional(),
   })
   .strict();

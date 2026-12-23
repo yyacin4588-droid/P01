@@ -1,10 +1,10 @@
-import { DatabaseBackup, KeyRound, LockKeyhole, ScrollText } from 'lucide-react';
+import { DatabaseBackup, LockKeyhole, ScrollText, UsersRound } from 'lucide-react';
 import { getTranslations } from 'next-intl/server';
 import { SectionHeading } from './section-heading';
 
 const ITEMS = [
-  { key: 'rls', icon: LockKeyhole },
-  { key: 'mfa', icon: KeyRound },
+  { key: 'tenancy', icon: LockKeyhole },
+  { key: 'roles', icon: UsersRound },
   { key: 'audit', icon: ScrollText },
   { key: 'backup', icon: DatabaseBackup },
 ] as const;

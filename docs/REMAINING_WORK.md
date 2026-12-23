@@ -1,6 +1,6 @@
 # الأعمال المتبقية — P01 Platform
 
-> **آخر تحديث**: 2026-12-22 (بعد إنجاز فيديو 4D ‏MP4 مع بديل GIF).
+> **آخر تحديث**: 2026-12-23 (إغلاق GATE-PGB-01 بتشغيل اختبارات PgBouncer الفعلية + تحديثات إعادة التصميم).
 > كل بند له حالة (`PENDING` / `IN_PROGRESS` / `DONE` / `BLOCKED`)، دليل التحقق، وسبب الحجب إن وجد.
 > الحكم العام: **READY WITH EXTERNAL BLOCKERS** — انظر `docs/PRODUCTION_READINESS_MATRIX.md` و`docs/FINAL_PRODUCTION_READINESS_REPORT.md`.
 
@@ -22,7 +22,7 @@
 ## المرحلة 3 — التغطية (DONE)
 
 - [x] `@p01/ai` فروع 93.88%، `@p01/schemas` فروع 100%، `@p01/offline` فروع 96.94%، `@p01/bim` فروع 81.74%.
-- [x] `@p01/db` فروع 87.44% (387 ناجحًا + 4 متخطاة PgBouncer).
+- [x] `@p01/db` فروع 87.44% (شُغّل مع PgBouncer فعليًا في 2026-12-23: 396 ناجحًا / 28 ملفًا دون تخطٍ).
 - [x] `@p01/api` فروع 64.31% عند عتبة التطبيقات 60% (216 ناجحًا)؛ `@p01/mobile` فروع 88.68%.
 - [x] بوابات التغطية الثماني `PASS` دون أي تغيير في thresholds/exclude — `docs/testing/COVERAGE_REPORT.md`.
 
@@ -32,15 +32,15 @@
 - [x] API + Web إنتاجيان محليًا، `/health` سليم، وترويسة CSP تحمل `'wasm-unsafe-eval'`.
 - [x] مجموعة Playwright كاملة: **11/11 PASS** (setup + a11y×3 + P1 + P2 + P3 + P4 + P5 + P5-screenshots + P6).
 
-## المرحلة 5 — PgBouncer وRLS (RLS DONE / PgBouncer BLOCKED بيئيًا)
+## المرحلة 5 — PgBouncer وRLS (DONE — 2026-12-23)
 
-- [x] اختبارات RLS المباشرة خضراء ضمن 387 اختبار `@p01/db`.
-- [ ] تشغيل الاختبارات الأربعة عبر PgBouncer transaction-mode فعلي — **BLOCKED**: لا Docker ولا حزمة PgBouncer محليًا؛ المسار مهيأ في CI (`edoburu/pgbouncer` على 6432 ثم `test:pgbouncer`). انظر `docs/security/RLS_PGBOUNCER_VERIFICATION.md`.
+- [x] اختبارات RLS المباشرة خضراء ضمن `@p01/db`.
+- [x] تشغيل الاختبارات الأربعة عبر PgBouncer transaction-mode فعلي — **PASS**: `pgbouncer 1.26.2` محليًا بوضع `transaction` و`scram-sha-256` على `p01_test`؛ `test:pgbouncer` → 4/4، وحزمة `@p01/db` كاملة → 396/396 دون تخطٍ. انظر `docs/security/RLS_PGBOUNCER_VERIFICATION.md` (القسم 6) و`BUGS.md` (`GATE-PGB-01`).
 - [x] سلامة الهجرات من الصفر: `db:test:prepare` يطبق 0000–0014 على قاعدة فارغة.
 
 ## المرحلة 6 — التكاملات الحقيقية والحاويات (BLOCKED)
 
-- [ ] PostgreSQL/PgBouncer/MinIO/ClamAV/Redis حقيقية عبر Docker — **BLOCKED** (لا Docker). PostgreSQL 18 المحلي حي ومُتحقق.
+- [ ] MinIO/ClamAV/Redis حقيقية عبر Docker — **BLOCKED** (لا Docker). PostgreSQL 18 وPgBouncer محليًا حيّان ومُتحقق منهما (PgBouncer أُغلق 2026-12-23).
 - [ ] `Trivy` لصور الحاويات وIaC، `Semgrep`، `gitleaks` — **BLOCKED** (أدوات غير مثبتة محليًا؛ التكوين موجود في CI).
 - [ ] استبدال mock Graph API ببيانات Meta حقيقية في اختبار حي — **BLOCKED** (لا بيانات Meta).
 

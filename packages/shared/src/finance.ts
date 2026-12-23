@@ -6,6 +6,8 @@ export const CERTIFICATION_STATUSES = [
   'certified',
 ] as const;
 export type CertificationStatus = (typeof CERTIFICATION_STATUSES)[number];
+export const CERTIFICATION_FILTER_STATUSES = [...CERTIFICATION_STATUSES, 'pending'] as const;
+export type CertificationFilterStatus = (typeof CERTIFICATION_FILTER_STATUSES)[number];
 
 export const STATEMENT_STATUSES = ['draft', 'submitted', 'approved', 'paid', 'rejected'] as const;
 export type StatementStatus = (typeof STATEMENT_STATUSES)[number];

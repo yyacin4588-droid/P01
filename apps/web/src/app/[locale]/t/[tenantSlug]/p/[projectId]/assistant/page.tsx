@@ -2,8 +2,8 @@
 
 import { Lock } from 'lucide-react';
 import { useTranslations } from 'next-intl';
-import { useState } from 'react';
-import { EmptyState, Tabs, TabsContent, TabsList, TabsTrigger } from '@p01/ui';
+import { Suspense, useState } from 'react';
+import { EmptyState, Skeleton, Tabs, TabsContent, TabsList, TabsTrigger } from '@p01/ui';
 import { useProjectContext } from '@/components/projects/project-context';
 import { useWorkspace } from '@/components/workspace/workspace-context';
 import { AssistantChatTab } from '@/components/p5/assistant-chat-tab';
@@ -15,11 +15,11 @@ import { hasPermission } from '@/lib/permissions';
 
 type AssistantTabKey = 'overview' | 'chat' | 'documents' | 'mcp' | 'whatsapp';
 
-export default function AssistantPage() {
+function AssistantPageContent() {
   const t = useTranslations('assistant');
   const { tenant, permissions } = useWorkspace();
   const { project } = useProjectContext();
-  const [tab, setTab] = useState<AssistantTabKey>('overview');
+  const [tab, setTab] = useState<AssistantTabKey>('chat');
 
   const canUseAi = hasPermission(permissions, 'ai:use');
   const canManageWhatsApp = hasPermission(permissions, 'tenant:update');
@@ -42,8 +42,8 @@ export default function AssistantPage() {
   }
 
   const tabs: readonly AssistantTabKey[] = canManageWhatsApp
-    ? ['overview', 'chat', 'documents', 'mcp', 'whatsapp']
-    : ['overview', 'chat', 'documents', 'mcp'];
+    ? ['chat', 'overview', 'documents', 'mcp', 'whatsapp']
+    : ['chat', 'overview', 'documents', 'mcp'];
 
   return (
     <div className="space-y-6">
@@ -63,11 +63,11 @@ export default function AssistantPage() {
           </TabsList>
         </div>
 
+        <TabsContent value="chat" className="mt-4">
+          <AssistantChatTab key={`${tenant.id}:${project.id}`} tenantId={tenant.id} projectId={project.id} />
+        </TabsContent>
         <TabsContent value="overview" className="mt-4">
           <AssistantOverviewTab tenantId={tenant.id} projectId={project.id} canManage={canUseAi} />
-        </TabsContent>
-        <TabsContent value="chat" className="mt-4">
-          <AssistantChatTab tenantId={tenant.id} projectId={project.id} />
         </TabsContent>
         <TabsContent value="documents" className="mt-4">
           <AssistantDocumentsTab
@@ -86,5 +86,26 @@ export default function AssistantPage() {
         ) : null}
       </Tabs>
     </div>
+  );
+}
+
+function AssistantPageFallback() {
+  return (
+    <div className="space-y-6" aria-hidden="true">
+      <div className="space-y-2">
+        <Skeleton className="h-8 w-48" />
+        <Skeleton className="h-4 w-80 max-w-full" />
+      </div>
+      <Skeleton className="h-10 w-full max-w-xl" />
+      <Skeleton className="h-[540px] w-full" />
+    </div>
+  );
+}
+
+export default function AssistantPage() {
+  return (
+    <Suspense fallback={<AssistantPageFallback />}>
+      <AssistantPageContent />
+    </Suspense>
   );
 }

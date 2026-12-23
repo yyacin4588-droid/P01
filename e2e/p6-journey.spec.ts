@@ -90,8 +90,22 @@ test.describe('P6 reception, operations, library and API keys journey', () => {
     const passportPanel = page.getByRole('tabpanel', { name: 'جواز المبنى' });
     await expect(passportPanel.getByText(projectName, { exact: true })).toBeVisible();
     await expect(passportPanel.getByText('المباني', { exact: true })).toBeVisible();
-    await expect(passportPanel.getByText(`Garantie parfait achèvement ${suffix}`)).toBeVisible();
-    await expect(passportPanel.getByText(`Réception provisoire ${suffix}`)).toBeVisible();
+    const warrantiesSection = passportPanel.locator('section', {
+      has: page.getByRole('heading', { name: 'الضمانات السارية' }),
+    });
+    await expect(
+      warrantiesSection.locator('ul').first().getByText(`Garantie parfait achèvement ${suffix}`),
+    ).toBeVisible();
+    const acceptancesSection = passportPanel.locator('section', {
+      has: page.getByRole('heading', { name: 'الاستلامات' }),
+    });
+    if ((await acceptancesSection.count()) > 0) {
+      await expect(
+        acceptancesSection.locator('ul').first().getByText(`Réception provisoire ${suffix}`),
+      ).toBeVisible();
+    } else {
+      await expect(passportPanel.getByText(`Réception provisoire ${suffix}`).first()).toBeVisible();
+    }
     await capture(page, 'docs/screenshots/20-reception-passport.png');
 
     // ── Operations: preventive maintenance ───────────────────────────────────
@@ -128,7 +142,7 @@ test.describe('P6 reception, operations, library and API keys journey', () => {
     await libraryDialog.getByRole('button', { name: 'حفظ' }).click();
     await expect(libraryDialog).toBeHidden();
     await expect(page.getByRole('cell', { name: `LIB-${suffix}` })).toBeVisible();
-    await expect(page.getByText(`Guide béton ${suffix}`)).toBeVisible();
+    await expect(page.locator('tbody tr', { hasText: `Guide béton ${suffix}` })).toBeVisible();
     await capture(page, 'docs/screenshots/22-technical-library.png');
 
     // ── API keys ─────────────────────────────────────────────────────────────

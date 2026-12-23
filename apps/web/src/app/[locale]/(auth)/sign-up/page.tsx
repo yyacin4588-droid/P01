@@ -26,7 +26,6 @@ type SignUpValues = z.infer<typeof signUpSchema>;
 
 export default function SignUpPage() {
   const t = useTranslations('auth');
-  const common = useTranslations('common');
   const router = useRouter();
   const [authError, setAuthError] = useState<{ code?: string; status?: number } | null>(null);
   const [submitting, setSubmitting] = useState(false);
@@ -39,6 +38,8 @@ export default function SignUpPage() {
   } = useForm<SignUpValues>({
     resolver: zodResolver(signUpSchema),
     defaultValues: { name: '', email: '', password: '' },
+    shouldFocusError: true,
+    shouldUnregister: false,
   });
 
   const onSubmit = handleSubmit(async (values) => {
@@ -70,12 +71,31 @@ export default function SignUpPage() {
         <p className="text-sm text-muted-foreground">{t('signUpSubtitle')}</p>
       </div>
 
+      <div className="rounded-lg border border-border bg-muted/40 p-3">
+        <p className="text-balance text-sm font-medium">{t('signUpNextTitle')}</p>
+        <p className="mt-1 text-xs leading-5 text-muted-foreground">{t('signUpNextBody')}</p>
+        <ol className="mt-2.5 flex flex-wrap items-center gap-1.5 text-[11px] text-muted-foreground">
+          <li className="rounded-full border border-primary/30 bg-primary/10 px-2 py-0.5 font-medium text-primary">
+            1 · {t('signUpStepAccount')}
+          </li>
+          <li aria-hidden="true">→</li>
+          <li className="rounded-full border border-border bg-surface px-2 py-0.5">
+            2 · {t('signUpStepWorkspace')}
+          </li>
+          <li aria-hidden="true">→</li>
+          <li className="rounded-full border border-border bg-surface px-2 py-0.5">
+            3 · {t('signUpStepProjects')}
+          </li>
+        </ol>
+      </div>
+
       <form
         onSubmit={(event) => {
           void onSubmit(event);
         }}
         className="space-y-4"
         noValidate
+        aria-busy={submitting}
       >
         <Field>
           <Label htmlFor="name">{t('name')}</Label>
@@ -83,11 +103,12 @@ export default function SignUpPage() {
             id="name"
             autoComplete="name"
             autoFocus
+            enterKeyHint="next"
             aria-invalid={errors.name ? true : undefined}
             aria-describedby={errors.name ? 'name-error' : undefined}
             {...register('name')}
           />
-          <FieldError id="name-error">{errors.name ? common('required') : null}</FieldError>
+          <FieldError id="name-error">{errors.name ? t('nameHint') : null}</FieldError>
         </Field>
 
         <Field>
@@ -96,11 +117,13 @@ export default function SignUpPage() {
             id="email"
             type="email"
             autoComplete="email"
+            inputMode="email"
+            enterKeyHint="next"
             aria-invalid={errors.email ? true : undefined}
             aria-describedby={errors.email ? 'email-error' : undefined}
             {...register('email')}
           />
-          <FieldError id="email-error">{errors.email ? common('required') : null}</FieldError>
+          <FieldError id="email-error">{errors.email ? t('emailHint') : null}</FieldError>
         </Field>
 
         <Field>
@@ -109,27 +132,37 @@ export default function SignUpPage() {
             id="password"
             type="password"
             autoComplete="new-password"
+            enterKeyHint="done"
             aria-invalid={errors.password ? true : undefined}
-            aria-describedby="password-hint"
+            aria-describedby={
+              errors.password ? 'password-hint password-error' : 'password-hint'
+            }
             {...register('password')}
           />
           <p id="password-hint" className="text-xs text-muted-foreground">
             {t('passwordHint')}
           </p>
+          <FieldError id="password-error">{errors.password ? t('passwordHint') : null}</FieldError>
         </Field>
 
         {authError ? (
-          <p
+          <div
             role="alert"
             className="rounded-md bg-destructive/10 px-3 py-2 text-sm text-destructive"
           >
-            {messageFor(authError)}
-          </p>
+            <p>{messageFor(authError)}</p>
+            <p className="mt-1 text-xs leading-5 text-destructive/90">{t('signUpFailureHint')}</p>
+          </div>
         ) : null}
 
-        <Button type="submit" className="w-full" disabled={submitting}>
-          {submitting ? t('signingUp') : t('submitSignUp')}
-        </Button>
+        <div className="space-y-1.5">
+          <Button type="submit" className="w-full" disabled={submitting}>
+            {submitting ? t('signingUp') : t('submitSignUp')}
+          </Button>
+          <p role="status" aria-live="polite" className="min-h-4 text-xs text-muted-foreground">
+            {submitting ? t('signingUp') : ''}
+          </p>
+        </div>
       </form>
 
       <p className="text-sm text-muted-foreground">

@@ -15,4 +15,5 @@ export * from './project';
 export * from './resources';
 export * from './sync';
 export * from './role';
+export * from './search';
 export * from './tenant';

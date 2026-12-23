@@ -1,8 +1,9 @@
 'use client';
 
+import { Lock } from 'lucide-react';
 import { useTranslations } from 'next-intl';
-import { useState } from 'react';
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '@p01/ui';
+import { useCallback, useState } from 'react';
+import { EmptyState, Tabs, TabsContent, TabsList, TabsTrigger } from '@p01/ui';
 import { useProjectContext } from '@/components/projects/project-context';
 import { useWorkspace } from '@/components/workspace/workspace-context';
 import { BimClashesTab } from '@/components/p4/bim-clashes-tab';
@@ -12,12 +13,17 @@ import { BimModelsTab } from '@/components/p4/bim-models-tab';
 import { BimOverviewTab, type BimTabKey } from '@/components/p4/bim-overview-tab';
 import { BimPointCloudsTab } from '@/components/p4/bim-point-clouds-tab';
 import { BimQuantitiesTab } from '@/components/p4/bim-quantities-tab';
-import { BimViewerTab } from '@/components/p4/bim-viewer-tab';
+import {
+  BimViewerTab,
+  createBimViewerState,
+  type BimViewerTabState,
+} from '@/components/p4/bim-viewer-tab';
+import { hasPermission } from '@/lib/permissions';
 
 const TABS: readonly BimTabKey[] = [
-  'overview',
-  'models',
   'viewer',
+  'models',
+  'overview',
   'fourD',
   'comparison',
   'clashes',
@@ -27,9 +33,31 @@ const TABS: readonly BimTabKey[] = [
 
 export default function BimPage() {
   const t = useTranslations('bim');
-  const { tenant } = useWorkspace();
+  const { tenant, permissions } = useWorkspace();
   const { project } = useProjectContext();
-  const [tab, setTab] = useState<BimTabKey>('overview');
+  const [tab, setTab] = useState<BimTabKey>('viewer');
+  const [viewerState, setViewerState] = useState<BimViewerTabState>(() =>
+    createBimViewerState(),
+  );
+  const patchViewerState = useCallback((patch: Partial<BimViewerTabState>) => {
+    setViewerState((previous) => ({ ...previous, ...patch }));
+  }, []);
+
+  if (!hasPermission(permissions, 'bim:read')) {
+    return (
+      <div className="space-y-6">
+        <header className="space-y-1">
+          <h1 className="text-2xl font-semibold">{t('title')}</h1>
+          <p className="text-sm text-muted-foreground">{t('subtitle')}</p>
+        </header>
+        <EmptyState
+          title={t('noAccessTitle')}
+          description={t('noAccessBody')}
+          icon={<Lock className="size-5" aria-hidden="true" />}
+        />
+      </div>
+    );
+  }
 
   return (
     <div className="space-y-6">
@@ -49,14 +77,20 @@ export default function BimPage() {
           </TabsList>
         </div>
 
+        <TabsContent value="viewer" className="mt-4">
+          <BimViewerTab
+            tenantId={tenant.id}
+            projectId={project.id}
+            state={viewerState}
+            onPatch={patchViewerState}
+            onNavigate={(next) => setTab(next)}
+          />
+        </TabsContent>
         <TabsContent value="overview" className="mt-4">
           <BimOverviewTab tenantId={tenant.id} projectId={project.id} onNavigate={setTab} />
         </TabsContent>
         <TabsContent value="models" className="mt-4">
           <BimModelsTab tenantId={tenant.id} projectId={project.id} />
-        </TabsContent>
-        <TabsContent value="viewer" className="mt-4">
-          <BimViewerTab tenantId={tenant.id} projectId={project.id} />
         </TabsContent>
         <TabsContent value="fourD" className="mt-4">
           <BimFourDTab tenantId={tenant.id} projectId={project.id} />

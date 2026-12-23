@@ -1,11 +1,14 @@
 'use client';
 
 import {
+  ClipboardCheck,
+  FileText,
   FolderCog,
   FolderPlus,
   ListTree,
   Moon,
   Settings,
+  ShieldAlert,
   ShieldCheck,
   Sun,
   Users,
@@ -35,6 +38,9 @@ export function QuickActions({ currentProjectId }: { readonly currentProjectId?:
   const canCreate = hasPermission(permissions, 'project:create');
   const canManage = hasPermission(permissions, 'project:update');
   const canManageMembers = hasPermission(permissions, 'project:manage_members');
+  const canUploadDocument = hasPermission(permissions, 'document:upload');
+  const canCreateSnag = hasPermission(permissions, 'snag:create');
+  const canReadVisits = hasPermission(permissions, 'site_visit:read');
   const base = `/t/${tenant.slug}`;
   const projectBase = currentProjectId ? `${base}/p/${currentProjectId}` : null;
 
@@ -55,6 +61,26 @@ export function QuickActions({ currentProjectId }: { readonly currentProjectId?:
         ) : null}
         {projectBase ? (
           <>
+            {canUploadDocument ? (
+              <DropdownMenuItem onSelect={() => router.push(`${projectBase}/documents?new=1`)}>
+                <FileText aria-hidden="true" />
+                <span>{t('commands.newDocument')}</span>
+              </DropdownMenuItem>
+            ) : null}
+            {canCreateSnag ? (
+              <DropdownMenuItem
+                onSelect={() => router.push(`${projectBase}/observations?tab=snags&new=1`)}
+              >
+                <ShieldAlert aria-hidden="true" />
+                <span>{t('commands.newSnag')}</span>
+              </DropdownMenuItem>
+            ) : null}
+            {canReadVisits ? (
+              <DropdownMenuItem onSelect={() => router.push(`${projectBase}/visits`)}>
+                <ClipboardCheck aria-hidden="true" />
+                <span>{t('commands.openVisits')}</span>
+              </DropdownMenuItem>
+            ) : null}
             <DropdownMenuItem onSelect={() => router.push(`${projectBase}/structure`)}>
               <ListTree aria-hidden="true" />
               <span>{t('commands.openStructure')}</span>

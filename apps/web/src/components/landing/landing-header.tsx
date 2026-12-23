@@ -2,15 +2,15 @@
 
 import { ArrowRight, Menu, X } from 'lucide-react';
 import { useTranslations } from 'next-intl';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { buttonVariants, cn } from '@p01/ui';
 import { LanguageSwitcher } from '@/components/language-switcher';
 import { ThemeToggle } from '@/components/theme-toggle';
 import { Link } from '@/i18n/navigation';
 
 const SECTION_LINKS = [
-  { key: 'features', href: '#features' },
-  { key: 'lifecycle', href: '#lifecycle' },
+  { key: 'preview', href: '#preview' },
+  { key: 'roles', href: '#roles' },
   { key: 'security', href: '#security' },
 ] as const;
 
@@ -18,6 +18,14 @@ export function LandingHeader() {
   const t = useTranslations('landing');
   const common = useTranslations('common');
   const [open, setOpen] = useState(false);
+  const menuButtonRef = useRef<HTMLButtonElement>(null);
+
+  const closeMenu = (restoreFocus: boolean) => {
+    setOpen(false);
+    if (restoreFocus) {
+      menuButtonRef.current?.focus();
+    }
+  };
 
   useEffect(() => {
     if (!open) {
@@ -25,7 +33,9 @@ export function LandingHeader() {
     }
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key === 'Escape') {
+        event.preventDefault();
         setOpen(false);
+        menuButtonRef.current?.focus();
       }
     };
     window.addEventListener('keydown', onKeyDown);
@@ -77,6 +87,7 @@ export function LandingHeader() {
             <ArrowRight className="rtl:-scale-x-100" aria-hidden="true" />
           </Link>
           <button
+            ref={menuButtonRef}
             type="button"
             className={cn(buttonVariants({ variant: 'ghost', size: 'icon' }), 'md:hidden')}
             aria-expanded={open}
@@ -98,7 +109,7 @@ export function LandingHeader() {
                 <a
                   key={item.key}
                   href={item.href}
-                  onClick={() => setOpen(false)}
+                  onClick={() => closeMenu(false)}
                   className="block rounded-md px-3 py-2.5 text-sm font-medium text-foreground transition-colors duration-150 hover:bg-accent"
                 >
                   {t(`nav.${item.key}`)}
@@ -108,12 +119,16 @@ export function LandingHeader() {
             <div className="mt-3 grid gap-2 border-t border-border pt-3">
               <Link
                 href="/sign-in"
-                onClick={() => setOpen(false)}
+                onClick={() => closeMenu(false)}
                 className={buttonVariants({ variant: 'outline' })}
               >
                 {t('nav.signIn')}
               </Link>
-              <Link href="/sign-up" onClick={() => setOpen(false)} className={buttonVariants({})}>
+              <Link
+                href="/sign-up"
+                onClick={() => closeMenu(false)}
+                className={buttonVariants({})}
+              >
                 {t('nav.getStarted')}
                 <ArrowRight className="rtl:-scale-x-100" aria-hidden="true" />
               </Link>

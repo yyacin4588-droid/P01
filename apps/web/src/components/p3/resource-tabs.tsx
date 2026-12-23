@@ -301,7 +301,7 @@ export function MaterialsTab({ tenantId, projectId, canManage }: FinanceTabProps
         }
       >
         <div className="overflow-x-auto">
-          <Table>
+          <Table label={t('materials.title')}>
             <TableHeader>
               <TableRow>
                 <TableHead>{t('fields.code')}</TableHead>
@@ -688,7 +688,7 @@ function MovementsDialog({
         ) : (movements.data?.items.length ?? 0) === 0 ? (
           <p className="text-sm text-muted-foreground">{t('stock.movementsEmpty')}</p>
         ) : (
-          <Table>
+          <Table label={t('stock.movementsTitle')}>
             <TableHeader>
               <TableRow>
                 <TableHead>{t('fields.movementType')}</TableHead>
@@ -721,12 +721,17 @@ function MovementsDialog({
   );
 }
 
-export function StockTab({ tenantId, projectId, canManage }: FinanceTabProps) {
+export function StockTab({
+  tenantId,
+  projectId,
+  canManage,
+  initialBelowMinimum = false,
+}: FinanceTabProps & { readonly initialBelowMinimum?: boolean }) {
   const t = useTranslations('resources');
   const common = useTranslations('common');
   const locale = useLocale();
   const [search, setSearch] = useState('');
-  const [belowMinimum, setBelowMinimum] = useState(false);
+  const [belowMinimum, setBelowMinimum] = useState(Boolean(initialBelowMinimum));
   const [page, setPage] = useState(1);
   const [dialogOpen, setDialogOpen] = useState(false);
   const [editing, setEditing] = useState<StockItemRecord | null>(null);
@@ -801,7 +806,7 @@ export function StockTab({ tenantId, projectId, canManage }: FinanceTabProps) {
         }
       >
         <div className="overflow-x-auto">
-          <Table>
+          <Table label={t('stock.title')}>
             <TableHeader>
               <TableRow>
                 <TableHead>{t('fields.material')}</TableHead>
@@ -1167,7 +1172,7 @@ export function EquipmentTab({ tenantId, projectId, canManage }: FinanceTabProps
         }
       >
         <div className="overflow-x-auto">
-          <Table>
+          <Table label={t('equipment.title')}>
             <TableHeader>
               <TableRow>
                 <TableHead>{t('fields.code')}</TableHead>
@@ -1503,7 +1508,7 @@ export function WorkforceTab({ tenantId, projectId, canManage }: FinanceTabProps
         }
       >
         <div className="overflow-x-auto">
-          <Table>
+          <Table label={t('workforce.title')}>
             <TableHeader>
               <TableRow>
                 <TableHead>{t('fields.name')}</TableHead>

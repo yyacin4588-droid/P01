@@ -23,6 +23,7 @@ import {
 } from '@/lib/queries';
 import { useProjectContext } from '@/components/projects/project-context';
 import { useWorkspace } from '@/components/workspace/workspace-context';
+import { AnalyticsPanel } from '@/components/p2/analytics-panel';
 import { KpiCard } from '@/components/p2/kpi';
 import { AcceptancesTab, BuildingPassportTab, WarrantiesTab } from '@/components/p6/reception-tabs';
 import { ArchiveActions } from '@/components/p6/archive-actions';
@@ -117,65 +118,6 @@ export default function ReceptionPage() {
         <ArchiveActions tenantId={tenant.id} projectId={project.id} />
       </div>
 
-      <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
-        <KpiCard
-          label={t('kpi.acceptances')}
-          value={formatNumber(acceptances.data?.total, locale)}
-          icon={FileSignature}
-          tone="primary"
-          loading={acceptances.isLoading}
-        />
-        <KpiCard
-          label={t('kpi.passed')}
-          value={formatNumber(passed.data?.total, locale)}
-          icon={BadgeCheck}
-          tone="success"
-          loading={passed.isLoading}
-        />
-        <KpiCard
-          label={t('kpi.withReservations')}
-          value={formatNumber(withReservations.data?.total, locale)}
-          icon={TriangleAlert}
-          tone="warning"
-          loading={withReservations.isLoading}
-        />
-        <KpiCard
-          label={t('kpi.openSnags')}
-          value={formatNumber(kpi?.quality.openSnags, locale)}
-          icon={TriangleAlert}
-          tone="destructive"
-          loading={passport.isLoading}
-        />
-        <KpiCard
-          label={t('kpi.activeWarranties')}
-          value={formatNumber(activeWarranties.data?.total, locale)}
-          icon={ShieldCheck}
-          tone="info"
-          loading={activeWarranties.isLoading}
-        />
-        <KpiCard
-          label={t('kpi.plannedMaintenance')}
-          value={formatNumber(plannedMaintenance.data?.total, locale)}
-          icon={CalendarClock}
-          tone="info"
-          loading={plannedMaintenance.isLoading}
-        />
-        <KpiCard
-          label={t('kpi.equipment')}
-          value={formatNumber(kpi?.equipment.length, locale)}
-          icon={Building2}
-          tone="muted"
-          loading={passport.isLoading}
-        />
-        <KpiCard
-          label={t('kpi.documents')}
-          value={formatNumber(kpi?.documents.total, locale)}
-          icon={FileText}
-          tone="muted"
-          loading={passport.isLoading}
-        />
-      </div>
-
       <Tabs value={current} onValueChange={setActiveTab}>
         <div className="overflow-x-auto">
           <TabsList className="w-max">
@@ -194,6 +136,67 @@ export default function ReceptionPage() {
           </TabsContent>
         ))}
       </Tabs>
+
+      <AnalyticsPanel id="g-reception-analytics">
+        <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+          <KpiCard
+            label={t('kpi.acceptances')}
+            value={formatNumber(acceptances.data?.total, locale)}
+            icon={FileSignature}
+            tone="primary"
+            loading={acceptances.isLoading}
+          />
+          <KpiCard
+            label={t('kpi.passed')}
+            value={formatNumber(passed.data?.total, locale)}
+            icon={BadgeCheck}
+            tone="success"
+            loading={passed.isLoading}
+          />
+          <KpiCard
+            label={t('kpi.withReservations')}
+            value={formatNumber(withReservations.data?.total, locale)}
+            icon={TriangleAlert}
+            tone="warning"
+            loading={withReservations.isLoading}
+          />
+          <KpiCard
+            label={t('kpi.openSnags')}
+            value={formatNumber(kpi?.quality.openSnags, locale)}
+            icon={TriangleAlert}
+            tone="destructive"
+            loading={passport.isLoading}
+          />
+          <KpiCard
+            label={t('kpi.activeWarranties')}
+            value={formatNumber(activeWarranties.data?.total, locale)}
+            icon={ShieldCheck}
+            tone="info"
+            loading={activeWarranties.isLoading}
+          />
+          <KpiCard
+            label={t('kpi.plannedMaintenance')}
+            value={formatNumber(plannedMaintenance.data?.total, locale)}
+            icon={CalendarClock}
+            tone="info"
+            loading={plannedMaintenance.isLoading}
+          />
+          <KpiCard
+            label={t('kpi.equipment')}
+            value={formatNumber(kpi?.equipment.length, locale)}
+            icon={Building2}
+            tone="muted"
+            loading={passport.isLoading}
+          />
+          <KpiCard
+            label={t('kpi.documents')}
+            value={formatNumber(kpi?.documents.total, locale)}
+            icon={FileText}
+            tone="muted"
+            loading={passport.isLoading}
+          />
+        </div>
+      </AnalyticsPanel>
     </div>
   );
 }

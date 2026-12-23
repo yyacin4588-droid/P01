@@ -4,7 +4,7 @@ vi.mock('expo-constants', () => ({
   default: { expoConfig: { extra: {} } },
 }));
 
-import { ApiError, CookieJar, errorCode, isApiError, splitSetCookie } from '../src/api/http';
+import { ApiError, CookieJar, apiRequest, errorCode, isApiError, splitSetCookie } from '../src/api/http';
 
 describe('HTTP cookie helpers', () => {
   it('splits combined Set-Cookie headers without breaking on Expires', () => {
@@ -67,5 +67,58 @@ describe('API error helpers', () => {
     expect(errorCode(aborted)).toBe('NETWORK');
     expect(errorCode('nope')).toBe('NETWORK');
     expect(isApiError(new Error('boom'))).toBe(false);
+  });
+});
+
+describe('apiRequest', () => {
+  it('identifies native requests so the API accepts cookie-bearing Better Auth calls', async () => {
+    const fetchMock = vi.fn().mockResolvedValue(
+      new Response(JSON.stringify({ ok: true }), {
+        status: 200,
+        headers: { 'content-type': 'application/json' },
+      }),
+    );
+    vi.stubGlobal('fetch', fetchMock);
+
+    const response = await apiRequest<{ ok: boolean }>(
+      'http://localhost:4000/',
+      '/api/auth/two-factor/verify-totp',
+      {
+        method: 'POST',
+        body: { code: '123456' },
+        cookie: 'better_auth.two_factor=challenge',
+      },
+    );
+
+    expect(response.data).toEqual({ ok: true });
+    const init = fetchMock.mock.calls[0]?.[1] as RequestInit | undefined;
+    expect(init?.headers).toMatchObject({
+      Accept: 'application/json',
+      'Content-Type': 'application/json',
+      Cookie: 'better_auth.two_factor=challenge',
+      'X-P01-Client': 'mobile',
+    });
+    vi.unstubAllGlobals();
+  });
+
+  it('lets callers override the native client marker', async () => {
+    const fetchMock = vi.fn().mockImplementation(
+      async () =>
+        new Response(JSON.stringify({ ok: true }), {
+          status: 200,
+          headers: { 'content-type': 'application/json' },
+        }),
+    );
+    vi.stubGlobal('fetch', fetchMock);
+
+    await apiRequest('https://api.example.test', '/api/auth/sign-out', {
+      method: 'POST',
+      headers: { 'X-P01-Client': 'partner' },
+      body: {},
+    });
+
+    const init = fetchMock.mock.calls[0]?.[1] as RequestInit | undefined;
+    expect(init?.headers).toMatchObject({ 'X-P01-Client': 'partner' });
+    vi.unstubAllGlobals();
   });
 });

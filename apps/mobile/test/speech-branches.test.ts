@@ -6,11 +6,17 @@ const h = vi.hoisted(() => ({
   effects: [] as Array<() => unknown>,
   setters: [] as unknown[],
   failImport: false,
+  nativeModuleAvailable: true,
   subscriptions: [] as Array<{ removed: boolean; remove: () => void }>,
   listeners: new Map<string, Listener[]>(),
 }));
 
 h.listeners = new Map<string, Listener[]>();
+
+vi.mock('expo', () => ({
+  requireOptionalNativeModule: (name: string) =>
+    name === 'ExpoSpeechRecognition' && h.nativeModuleAvailable ? {} : null,
+}));
 
 vi.mock('react', () => ({
   useState: (initial: unknown) => [
@@ -63,6 +69,7 @@ beforeEach(() => {
   h.effects.length = 0;
   h.setters.length = 0;
   h.failImport = false;
+  h.nativeModuleAvailable = true;
   h.subscriptions.length = 0;
   h.listeners.clear();
 });
@@ -89,6 +96,14 @@ describe('useSpeechModule branches', () => {
     await flush();
     expect(h.setters).toEqual([null]);
     vi.doUnmock('expo-speech-recognition');
+  });
+
+  it('resolves to null without importing when the binary lacks the native module', async () => {
+    h.nativeModuleAvailable = false;
+    useSpeechModule();
+    h.effects[0]?.();
+    await flush();
+    expect(h.setters).toEqual([null]);
   });
 
   it('does not publish the module after unmount (cleanup ran first)', async () => {

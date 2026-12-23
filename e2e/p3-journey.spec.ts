@@ -119,7 +119,14 @@ test.describe('P3 planning, finance and resources journey', () => {
 
     await page.goto(`${projectBase}/quantities`);
     await expect(page.getByRole('heading', { level: 1, name: 'الكميات والمالية' })).toBeVisible();
-
+    await expect(page).toHaveURL(/\?section=quantities&view=quantities$/);
+    const groupsNav = page.getByRole('navigation', { name: 'مجموعات الوجهات' });
+    await expect(groupsNav.getByRole('button', { name: /الكميات والعقود/ })).toHaveAttribute(
+      'aria-current',
+      'true',
+    );
+    await expect(page.getByRole('tab', { name: 'الكميات', selected: true })).toBeVisible();
+    await expect(page.locator('#finance-summary-heading')).toHaveCount(0);
     await page.getByRole('button', { name: 'بند كمية جديد' }).first().click();
     const quantityDialog = page.getByRole('dialog');
     await page.locator('#quantity-code').fill(quantityCode);
@@ -129,7 +136,21 @@ test.describe('P3 planning, finance and resources journey', () => {
     await quantityDialog.getByRole('button', { name: 'حفظ' }).click();
     await expect(quantityDialog).toBeHidden();
     await expect(page.getByText(quantityCode, { exact: true })).toBeVisible();
+    // P1.2: the populated table is a labelled, keyboard-scrollable region.
+    const quantitiesRegion = page.getByRole('region', { name: 'الكميات' });
+    await expect(quantitiesRegion).toBeVisible();
+    await expect(quantitiesRegion).toHaveAttribute('tabindex', '0');
 
+    // P1.2: the finance summary appears only inside the finance group.
+    await groupsNav.getByRole('button', { name: /المالية/ }).click();
+    await expect(page).toHaveURL(/\?section=finance&view=certifications$/);
+    await expect(groupsNav.getByRole('button', { name: /المالية/ })).toHaveAttribute(
+      'aria-current',
+      'true',
+    );
+    await expect(page.getByRole('heading', { name: 'ملخص المالية' })).toBeVisible();
+    await expect(page.getByRole('tab', { name: 'شهادات الأشغال', selected: true })).toBeVisible();
+    await expect(page.getByRole('tab', { name: 'الفواتير' })).toBeVisible();
     await page.getByRole('tab', { name: 'شهادات الأشغال' }).click();
     await page.getByRole('button', { name: 'شهادة أشغال جديدة' }).first().click();
     const certificationDialog = page.getByRole('dialog');
@@ -160,6 +181,8 @@ test.describe('P3 planning, finance and resources journey', () => {
     }
 
     await page.getByRole('tab', { name: 'كشوف التقدم' }).click();
+    await expect(page).toHaveURL(/\?section=finance&view=statements$/);
+    await expect(page.getByRole('tab', { name: 'كشوف التقدم', selected: true })).toBeVisible();
     await page.getByRole('button', { name: 'كشف تقدم جديد' }).first().click();
     const statementDialog = page.getByRole('dialog');
     await page.locator('#statement-reference').fill(statementReference);
@@ -176,6 +199,8 @@ test.describe('P3 planning, finance and resources journey', () => {
     const paymentReference = `PAY-${suffix}`;
 
     await page.getByRole('tab', { name: 'الفواتير' }).click();
+    await expect(page).toHaveURL(/\?section=finance&view=invoices$/);
+    await expect(page.getByRole('tab', { name: 'الفواتير', selected: true })).toBeVisible();
     await page.getByRole('button', { name: 'فاتورة جديدة' }).first().click();
     const invoiceDialog = page.getByRole('dialog');
     await invoiceDialog.getByRole('combobox', { name: 'المتدخل' }).click();
@@ -195,6 +220,8 @@ test.describe('P3 planning, finance and resources journey', () => {
     await expect(invoiceRow.getByText('مستلمة', { exact: true })).toBeVisible();
 
     await page.getByRole('tab', { name: 'الدفعات' }).click();
+    await expect(page).toHaveURL(/\?section=finance&view=payments$/);
+    await expect(page.getByRole('tab', { name: 'الدفعات', selected: true })).toBeVisible();
     await page.getByRole('button', { name: 'دفعة جديدة' }).first().click();
     const paymentDialog = page.getByRole('dialog');
     await paymentDialog.getByRole('combobox', { name: 'الفاتورة' }).click();
@@ -209,25 +236,157 @@ test.describe('P3 planning, finance and resources journey', () => {
 
     // The fully paid invoice flips to the paid status.
     await page.getByRole('tab', { name: 'الفواتير' }).click();
+    await expect(page).toHaveURL(/\?section=finance&view=invoices$/);
+    await expect(page.getByRole('tab', { name: 'الفواتير', selected: true })).toBeVisible();
     await expect(
       page.locator('tr', { hasText: invoiceReference }).getByText('مدفوعة', { exact: true }),
     ).toBeVisible();
 
     // A 5% retention is generated automatically with the statement.
     await page.getByRole('tab', { name: 'الحجوزات' }).click();
+    await expect(page).toHaveURL(/\?section=finance&view=retentions$/);
+    await expect(page.getByRole('tab', { name: 'الحجوزات', selected: true })).toBeVisible();
     await expect(page.getByText('محجوزة', { exact: true }).first()).toBeVisible();
 
     // Finance KPIs: executed 1,000.00 and paid 950.00 in MAD.
     await expect(kpiCard(page, 'المبلغ المنفذ').getByText(/1[.,]000/)).toBeVisible();
     await expect(kpiCard(page, 'المدفوع').getByText(/950/)).toBeVisible();
 
+    // P1.2: reload, history and direct links restore section/view.
+    await page.reload();
+    await expect(page).toHaveURL(/\?section=finance&view=retentions$/);
+    await expect(page.getByRole('tab', { name: 'الحجوزات', selected: true })).toBeVisible();
+    await expect(page.locator('#finance-summary-heading')).toBeVisible();
+    await page.goBack();
+    await expect(page).toHaveURL(/\?section=finance&view=invoices$/);
+    await expect(page.getByRole('tab', { name: 'الفواتير', selected: true })).toBeVisible();
+    await page.goForward();
+    await expect(page).toHaveURL(/\?section=finance&view=retentions$/);
+    await expect(page.getByRole('tab', { name: 'الحجوزات', selected: true })).toBeVisible();
+
+    await page.goto(`${projectBase}/quantities?section=finance&view=invoices`);
+    await expect(page.getByRole('tab', { name: 'الفواتير', selected: true })).toBeVisible();
+    await expect(page.locator('#finance-summary-heading')).toBeVisible();
+    await expect(page.locator('tbody tr', { hasText: invoiceReference })).toContainText('مدفوعة');
+
+    // Unknown or mismatched destinations show no data or finance summary.
+    await page.goto(`${projectBase}/quantities?section=finance&view=unknown-destination`);
+    await expect(page.getByRole('heading', { name: 'هذه الوجهة غير متاحة' })).toBeVisible();
+    await expect(page.locator('#finance-summary-heading')).toHaveCount(0);
+    await expect(page.getByRole('tab')).toHaveCount(0);
+    await expect(page.getByText(invoiceReference, { exact: true })).toHaveCount(0);
+    await page.getByRole('button', { name: 'العودة إلى الوجهة المتاحة' }).click();
+    await expect(page).toHaveURL(/\?section=quantities&view=quantities$/);
+    await expect(page.getByRole('tab', { name: 'الكميات', selected: true })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'هذه الوجهة غير متاحة' })).toHaveCount(0);
+
+    await page.goto(`${projectBase}/quantities?section=resources&view=invoices`);
+    await expect(page.getByRole('heading', { name: 'هذه الوجهة غير متاحة' })).toBeVisible();
+    await expect(page.locator('#finance-summary-heading')).toHaveCount(0);
+    await page.getByRole('button', { name: 'العودة إلى الوجهة المتاحة' }).click();
+    await expect(page).toHaveURL(/\?section=quantities&view=quantities$/);
+
+    // Resources group: four views and no finance summary.
+    await groupsNav.getByRole('button', { name: /الموارد/ }).click();
+    await expect(page).toHaveURL(/\?section=resources&view=materials$/);
+    await expect(page.getByRole('tab', { name: 'المواد', selected: true })).toBeVisible();
+    await expect(page.getByRole('tab')).toHaveCount(4);
+    await expect(page.locator('#finance-summary-heading')).toHaveCount(0);
+    await page.getByRole('tab', { name: 'المخزون' }).click();
+    await expect(page).toHaveURL(/\?section=resources&view=stock$/);
+
+    // Mobile: direct invoice link, mobile card list, no page overflow,
+    // 44px controls, invoice edit panel, and resources navigation.
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto(`${projectBase}/quantities?section=finance&view=invoices`);
+    await expect(page.getByRole('tab', { name: 'الفواتير', selected: true })).toBeVisible();
+    await expect(page.locator('#finance-summary-heading')).toBeVisible();
+    const invoiceListMobile = page.locator('ul[aria-label="الفواتير"]');
+    await expect(invoiceListMobile).toBeVisible();
+    const invoiceRowMobile = invoiceListMobile.locator('li', { hasText: invoiceReference });
+    await expect(invoiceRowMobile).toBeVisible();
+    await expect(invoiceRowMobile).toContainText('مدفوعة');
+    const mobileFinance = await page.evaluate(() => {
+      const root = document.documentElement;
+      const small = Array.from(
+        document.querySelectorAll(
+          'main button, main [role="tab"], main input, main [role="combobox"]',
+        ),
+      )
+        .filter((element) => {
+          const bounds = element.getBoundingClientRect();
+          const style = getComputedStyle(element);
+          return (
+            bounds.width > 0 &&
+            bounds.height > 0 &&
+            style.visibility !== 'hidden' &&
+            !element.closest('[hidden]')
+          );
+        })
+        .filter((element) => {
+          const bounds = element.getBoundingClientRect();
+          return bounds.height < 43.5 || bounds.width < 43.5;
+        })
+        .map((element) => ({
+          name: (element.getAttribute('aria-label') || element.textContent || '')
+            .trim()
+            .slice(0, 24),
+          width: Math.round(element.getBoundingClientRect().width),
+          height: Math.round(element.getBoundingClientRect().height),
+        }));
+      return {
+        scrollWidth: root.scrollWidth,
+        clientWidth: root.clientWidth,
+        small,
+      };
+    });
+    expect(mobileFinance.scrollWidth).toBeLessThanOrEqual(390);
+    expect(mobileFinance.small).toEqual([]);
+    await invoiceRowMobile.getByRole('button', { name: 'تعديل' }).click();
+    const invoiceDialogMobile = page.getByRole('dialog', { name: 'تعديل الفاتورة' });
+    await expect(invoiceDialogMobile).toBeVisible();
+    const invoiceDialogBox = await invoiceDialogMobile.evaluate((element) => {
+      const rect = element.getBoundingClientRect();
+      return {
+        left: Math.round(rect.left),
+        right: Math.round(rect.right),
+        top: Math.round(rect.top),
+        bottom: Math.round(rect.bottom),
+        scrollWidth: element.scrollWidth,
+        clientWidth: element.clientWidth,
+      };
+    });
+    expect(invoiceDialogBox.left).toBeGreaterThanOrEqual(0);
+    expect(invoiceDialogBox.right).toBeLessThanOrEqual(390);
+    expect(invoiceDialogBox.top).toBeGreaterThanOrEqual(0);
+    expect(invoiceDialogBox.bottom).toBeLessThanOrEqual(844);
+    expect(invoiceDialogBox.scrollWidth).toBeLessThanOrEqual(invoiceDialogBox.clientWidth + 1);
+    await page.keyboard.press('Escape');
+    await expect(invoiceDialogMobile).toBeHidden();
+    await groupsNav.getByRole('button', { name: /الموارد/ }).click();
+    await expect(page).toHaveURL(/\?section=resources&view=materials$/);
+    await expect(page.getByRole('tab', { name: 'المواد', selected: true })).toBeVisible();
+    await page.setViewportSize({ width: 1280, height: 720 });
+
     // ── G04 and G07 project dashboards reflect the journey ─────────────────
     await page.goto(`${projectBase}/dashboard`);
-    await expect(page.getByText('لوحة قيادة الأشغال', { exact: true })).toBeVisible();
-    await expect(page.getByText(/81[.,]3\s*%/)).toBeVisible();
-    await expect(page.getByText('لوحة القيادة المالية', { exact: true })).toBeVisible();
-    await expect(page.getByText('المنفذ', { exact: true }).locator('..')).toContainText(/1[.,]000/);
-    await expect(page.getByText('المدفوع', { exact: true }).locator('..')).toContainText(/950/);
+    const allIndicators = page.getByRole('button', { name: /جميع مجموعات المؤشرات/ });
+    if ((await allIndicators.getAttribute('aria-expanded')) === 'false') {
+      await allIndicators.click();
+    }
+    await expect(
+      page.locator('#all-indicators').getByText('لوحة قيادة الأشغال', { exact: true }),
+    ).toBeVisible();
+    await expect(page.locator('#all-indicators').getByText(/81[.,]3\s*%/)).toBeVisible();
+    await expect(
+      page.locator('#all-indicators').getByText('لوحة القيادة المالية', { exact: true }),
+    ).toBeVisible();
+    await expect(
+      page.locator('#all-indicators').getByText('المنفذ', { exact: true }).locator('..'),
+    ).toContainText(/1[.,]000/);
+    await expect(
+      page.locator('#all-indicators').getByText('المدفوع', { exact: true }).locator('..'),
+    ).toContainText(/950/);
 
     // ── G01 tenant overview stays consistent with the new execution project ─
     await page.goto(`${tenantRoot}/projects`);

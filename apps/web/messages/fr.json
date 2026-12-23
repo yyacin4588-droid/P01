@@ -11,25 +11,27 @@
     "nav": {
       "features": "Capacités",
       "lifecycle": "Cycle de vie",
+      "preview": "Aperçu",
+      "roles": "Rôles",
       "security": "Sécurité",
       "signIn": "Connexion",
-      "getStarted": "Commencer",
+      "getStarted": "Créer un compte",
       "menu": "Menu",
       "closeMenu": "Fermer le menu",
       "home": "Accueil"
     },
     "hero": {
-      "badge": "Plateforme multi-entreprises pour bureaux d’études, entreprises et maîtrise d’œuvre",
-      "title": "Pilotez vos projets de construction",
-      "titleAccent": "de la conception à la réception, avec précision.",
-      "subtitle": "P01 réunit projets, documents, qualité, planning, finance, BIM et assistant intelligent dans un espace unique, avec un cloisonnement strict des données et des droits par rôle et par projet.",
-      "primaryCta": "Se connecter",
-      "secondaryCta": "Créer un compte",
-      "trustOne": "Cloisonnement des données (RLS)",
-      "trustTwo": "Authentification multifacteur",
+      "badge": "Plateforme de gestion de projets de construction et d’ingénierie",
+      "title": "Du premier plan",
+      "titleAccent": "à la réception des travaux.",
+      "subtitle": "Validez les plans, suivez les travaux, les quantités et les coûts, puis préparez le dossier de réception avec votre équipe, dans un même espace.",
+      "primaryCta": "Créer un compte",
+      "secondaryCta": "Voir comment ça marche",
+      "trustOne": "Cloisonnement des données par entreprise",
+      "trustTwo": "Droits par rôle et par projet",
       "trustThree": "Journal d’audit inaltérable",
-      "visualLabel": "Plan structurel",
-      "visualCaption": "De l’idée à l’exploitation : un seul flux tracé."
+      "visualLabel": "Plan d’étage sur grille de mesure",
+      "visualCaption": "Du premier plan à la réception : chaque étape tracée au même endroit."
     },
     "capabilities": {
       "eyebrow": "Capacités",
@@ -64,74 +66,152 @@
     },
     "lifecycle": {
       "eyebrow": "Cycle de vie du projet",
-      "title": "Un parcours unique de l’étude à l’exploitation",
-      "subtitle": "Chaque étape s’appuie sur la précédente avec des données liées : le même bâtiment, niveau et lot suivent la conception, l’exécution et la réception.",
+      "title": "Un seul parcours des études à l’exploitation",
+      "subtitle": "Choisissez une étape pour voir l’aperçu évoluer : le même bâtiment, le même niveau et le même lot suivent études, travaux, qualité et réception.",
       "stepLabel": "Étape {number}",
+      "previewHint": "Choisissez une étape pour afficher les enregistrements et l’action suivante.",
       "steps": {
         "design": {
           "title": "Études et planification",
           "body": "Plans architecturaux et techniques, versions et visas, quantités initiales et planning."
         },
         "execution": {
-          "title": "Exécution et suivi",
+          "title": "Suivi des travaux",
           "body": "Visites de chantier, photos, observations et réserves, rapports journaliers et liaison 4D au modèle."
         },
         "control": {
-          "title": "Qualité et finance",
-          "body": "Contrôles qualité et non-conformités, attachements, situations, factures, paiements et retenues."
+          "title": "Qualité et finances",
+          "body": "Contrôles qualité et non-conformités, attachements, situations, factures et paiements."
         },
         "handover": {
-          "title": "Réception et exploitation",
-          "body": "Réceptions partielles, provisoires et définitives, levées de réserves, DOE, garanties, passeport bâtiment et maintenance."
+          "title": "Réception des travaux",
+          "body": "Réceptions partielles, provisoires et définitives, levées de réserves, DOE, garanties, passeport et maintenance."
         }
       }
     },
     "showcase": {
-      "eyebrow": "Aperçu de la plateforme",
-      "title": "Une interface dense mais lisible, pensée pour l’arabe",
-      "subtitle": "Tableaux de bord, tables filtrables et diagrammes de Gantt — en RTL complet, thèmes clair et sombre.",
-      "imageAlt": "Capture du tableau de bord des projets de la plateforme P01 en arabe",
-      "caption": "Capture réelle de l’environnement de développement avec données de démonstration.",
+      "eyebrow": "Aperçu du produit",
+      "title": "Voyez comment ça marche dans l’espace de travail",
+      "subtitle": "Un aperçu vivant qui suit l’étape du projet, avec un contenu traduit adapté à la langue et au thème actuels.",
+      "imageAlt": "Aperçu de l’interface P01",
+      "caption": "Aperçu de la plateforme avec des données de démonstration.",
+      "demoLabel": "Données de démonstration — aucune action réelle",
+      "windowTitle": "P01 · aperçu de l’espace de travail",
+      "sidebar": {
+        "dashboard": "Tableau de bord",
+        "documents": "Documents",
+        "site": "Travaux",
+        "quality": "Qualité",
+        "finance": "Finances"
+      },
+      "record": "Enregistrement",
+      "status": "Statut",
+      "owner": "Responsable",
+      "nextAction": "Action suivante",
+      "openAction": "Ouvrir le parcours",
+      "stageTag": "Étape {number}",
       "points": {
         "dashboards": "Indicateurs en direct via SSE",
         "planning": "Diagramme de Gantt et chemin critique",
         "bim": "Visionneuse 3D/4D dans le navigateur",
         "assistant": "Assistant répondant avec sources cliquables"
+      },
+      "stages": {
+        "design": {
+          "heading": "Plans et visas",
+          "summary": "Les plans d’étage et notes de calcul sont prêts pour revue.",
+          "record": "Plan du niveau R3 — architecture",
+          "status": "En attente de visa",
+          "owner": "Bureau d’études",
+          "action": "Vérifiez le visa et publiez la version approuvée.",
+          "kpiLabel": "Visas en attente",
+          "kpiValue": "2"
+        },
+        "execution": {
+          "heading": "Visite de chantier et observations",
+          "summary": "Consignez le terrain et rattachez-le au niveau et au responsable.",
+          "record": "Visite de chantier — Bâtiment B / Niveau R3",
+          "status": "En cours",
+          "owner": "Ingénieur chantier",
+          "action": "Ajoutez une observation et une photo, puis fixez responsable et échéance.",
+          "kpiLabel": "Réserves ouvertes",
+          "kpiValue": "5"
+        },
+        "control": {
+          "heading": "Qualité et finances",
+          "summary": "Suivez les réserves, attachements et situations avant paiement.",
+          "record": "Réserve — façade R3 / lot architecture",
+          "status": "En retard",
+          "owner": "Responsable qualité",
+          "action": "Assignez un responsable et mettez à jour la date de levée.",
+          "kpiLabel": "Situations à revoir",
+          "kpiValue": "3"
+        },
+        "handover": {
+          "heading": "Réception et livraison",
+          "summary": "Préparez la liste des réserves et le dossier de réception finale.",
+          "record": "Réception provisoire — Bâtiment B",
+          "status": "Prêt pour réception",
+          "owner": "Chef de projet",
+          "action": "Vérifiez les réserves ouvertes et émettez le PV de réception.",
+          "kpiLabel": "Dossiers prêts",
+          "kpiValue": "4"
+        }
       }
     },
     "security": {
       "eyebrow": "Sécurité et confiance",
-      "title": "Conçue pour les données sensibles dès la première ligne",
-      "subtitle": "Cloisonnement au niveau de la base, refus par défaut et traçabilité de chaque opération sensible.",
+      "title": "Vos données et les accès de votre équipe",
+      "subtitle": "Sachez qui voit quoi, avec la certitude que chaque opération sensible est conservée et traçable.",
       "items": {
-        "rls": {
-          "title": "Cloisonnement au niveau des lignes",
-          "body": "Politiques RLS avec FORCE ROW LEVEL SECURITY et rôle applicatif non propriétaire, vérifiées automatiquement sur toutes les tables."
+        "tenancy": {
+          "title": "Cloisonnement des entreprises",
+          "body": "Chaque entreprise travaille dans un espace isolé : votre équipe n’accède jamais aux données d’une autre entreprise ni à un projet non autorisé."
         },
-        "mfa": {
-          "title": "Authentification forte",
-          "body": "Argon2id, TOTP obligatoire pour les rôles d’administration et de finance, sessions sécurisées et gestion des appareils."
+        "roles": {
+          "title": "Droits par rôle et par projet",
+          "body": "Définissez ce que chaque membre peut faire dans son entreprise et ses projets, avec l’authentification multifacteur pour les rôles sensibles."
         },
         "audit": {
-          "title": "Journal d’audit chaîné",
-          "body": "Journal append-only de chaque création, modification, visa et téléchargement, chaîné en SHA-256 et exporté périodiquement."
+          "title": "Journal d’audit fiable",
+          "body": "Chaque création, modification, visa ou téléchargement est horodaté et attribué dans un journal inaltérable."
         },
         "backup": {
           "title": "Sauvegardes et restauration testées",
-          "body": "Sauvegardes complètes, différentielles et WAL continu, avec exercices de restauration documentés."
+          "body": "Des sauvegardes régulières et des exercices de restauration documentés protègent vos projets et documents."
         }
       }
     },
     "cta": {
-      "title": "Prêt à réunir vos projets au même endroit ?",
-      "body": "Connectez-vous à votre espace de travail ou créez votre compte et votre première entreprise en quelques minutes.",
+      "title": "Créez votre compte et lancez votre premier projet",
+      "body": "Créez votre compte, ouvrez l’espace de votre entreprise ou rejoignez un espace existant, puis démarrez votre premier projet.",
       "primary": "Créer un compte",
-      "secondary": "Se connecter"
+      "secondary": "Créer un compte",
+      "existingAccount": "Vous avez déjà un compte ? Connectez-vous"
     },
     "footer": {
       "tagline": "Plateforme multi-entreprises de gestion de projets de construction et d’ingénierie.",
       "rights": "© {year} P01. Tous droits réservés.",
       "note": "Page de présentation — les données de démonstration sont accessibles après connexion."
+    },
+    "roles": {
+      "eyebrow": "Pour qui ?",
+      "title": "Chaque équipe sait quoi faire",
+      "subtitle": "Les tableaux de bord et actions s’adaptent au rôle et au projet, du bureau d’études à l’équipe chantier et à la direction.",
+      "items": {
+        "manager": {
+          "title": "Chef de projet",
+          "body": "Voit l’avancement, les coûts, les réserves critiques et les tâches en retard, et suit les décisions jusqu’à leur clôture."
+        },
+        "design": {
+          "title": "Bureau d’études",
+          "body": "Gère plans, versions, visas et quantités, et rattache chaque décision à un bâtiment, un niveau et un lot."
+        },
+        "site": {
+          "title": "Équipe chantier",
+          "body": "Enregistre visites, observations, photos, réserves et contrôles depuis le téléphone, même hors connexion."
+        }
+      }
     }
   },
   "common": {
@@ -194,13 +274,18 @@
     "loadingShort": "…",
     "noProjectMembers": "Aucun membre du projet disponible. Ajoutez d’abord des membres au projet.",
     "totalItems": "{count, plural, =0 {Aucun élément} one {# élément} other {# éléments}}",
-    "delete": "Supprimer"
+    "delete": "Supprimer",
+    "discardTitle": "Modifications non enregistrées",
+    "discardBody": "Des modifications n’ont pas été enregistrées. Voulez-vous les abandonner ?",
+    "discardConfirm": "Abandonner les modifications",
+    "keepEditing": "Continuer la modification",
+    "analyticsToggle": "Analyses et indicateurs"
   },
   "auth": {
     "signInTitle": "Connexion",
     "signInSubtitle": "Saisissez vos identifiants pour accéder à votre espace de travail.",
     "signUpTitle": "Créer un compte",
-    "signUpSubtitle": "Créez votre compte puis votre première entreprise.",
+    "signUpSubtitle": "Créez votre compte pour accéder à l’espace de travail de votre équipe.",
     "email": "Adresse e-mail",
     "password": "Mot de passe",
     "name": "Nom complet",
@@ -231,7 +316,22 @@
     "mfaInvalid": "Code incorrect ou expiré.",
     "signUpDisabledHint": "Si l’inscription est fermée, demandez à votre administrateur de créer votre compte.",
     "signedInAs": "Connecté en tant que {name}",
-    "backToHome": "Retour à l’accueil"
+    "backToHome": "Retour à l’accueil",
+    "signUpNextTitle": "Que se passe-t-il après la création du compte\u00a0?",
+    "signUpNextBody": "Vous accédez à l’étape de configuration pour créer l’espace de votre entreprise ou rejoindre une entreprise liée à votre compte, puis vous arrivez sur la liste de vos projets. Aucun projet n’est créé automatiquement.",
+    "nameHint": "Saisissez votre nom complet (au moins 2 caractères).",
+    "emailHint": "Saisissez une adresse e-mail valide.",
+    "signInWaiting": "Vérification de vos identifiants…",
+    "signInFailureHint": "Vérifiez l’adresse e-mail et le mot de passe, puis réessayez.",
+    "recoveryHint": "La récupération automatique n’est pas disponible ; contactez l’administrateur de votre entreprise pour réinitialiser le mot de passe.",
+    "signUpFailureHint": "Vérifiez les informations saisies. Si l’adresse est déjà utilisée, connectez-vous au lieu de créer un nouveau compte.",
+    "mfaWaiting": "Vérification du code…",
+    "mfaFailureHint": "Saisissez le code actuel à 6 chiffres de votre application d’authentification et vérifiez l’heure de votre appareil.",
+    "mfaRecoveryHint": "Si vous n’avez plus accès à votre application d’authentification, contactez l’administrateur de votre entreprise.",
+    "mfaCodeHint": "Saisissez un code à 6 chiffres.",
+    "signUpStepAccount": "Compte",
+    "signUpStepWorkspace": "Espace de travail",
+    "signUpStepProjects": "Projets"
   },
   "nav": {
     "groups": {
@@ -310,13 +410,29 @@
       "openSecurity": "Sécurité et double authentification",
       "toggleTheme": "Changer le thème",
       "signOut": "Se déconnecter",
-      "close": "Fermer"
+      "close": "Fermer",
+      "newDocument": "Téléverser un document",
+      "newSnag": "Signaler une réserve",
+      "openVisits": "Ouvrir les visites"
     },
     "shortcuts": {
       "navigate": "Naviguer",
       "select": "Sélectionner",
       "close": "Fermer"
-    }
+    },
+    "openBreadcrumb": "Afficher le fil complet",
+    "fullBreadcrumbTitle": "Fil d’Ariane complet",
+    "fullBreadcrumbBody": "Accédez à n’importe quel niveau du fil de la page actuelle.",
+    "documentsGroup": "Documents",
+    "plansGroup": "Plans",
+    "snagsGroup": "Réserves",
+    "tasksGroup": "Tâches",
+    "meetingsGroup": "Réunions",
+    "membersGroup": "Utilisateurs",
+    "searchLoading": "Recherche dans l’espace de travail…",
+    "searchError": "Impossible de charger les résultats.",
+    "searchRetry": "Réessayer",
+    "searchResultsCount": "{shown} sur {total} résultats"
   },
   "notifications": {
     "title": "Notifications",
@@ -482,7 +598,100 @@
       "deliveriesExpected": "Livraisons attendues",
       "open": "Ouvrir les ressources",
       "unavailable": "Données ressources indisponibles."
-    }
+    },
+    "priority": {
+      "title": "Indicateurs prioritaires",
+      "period": "Période : instant actuel",
+      "updatedAt": "Mis à jour {time}",
+      "open": "Ouvrir le registre",
+      "retry": "Réessayer",
+      "refreshError": "Impossible d’actualiser l’indicateur.",
+      "stale": "Actualisation impossible ; la dernière valeur connue est affichée.",
+      "noData": "Aucune donnée",
+      "kpi": {
+        "progress": "Avancement physique",
+        "progressHint": "{inProgress} en cours · {stopped} à l’arrêt",
+        "budgetUsed": "Consommation du budget",
+        "budgetUsedHint": "Exécuté {executed} sur {budget}",
+        "paidRatio": "Part payée",
+        "paidHint": "Payé {paid}",
+        "pendingCerts": "Attachements en attente",
+        "verifiedHint": "Vérifiés : {count}",
+        "position": "Position financière",
+        "overdueSnags": "Réserves en retard",
+        "openSnagsHint": "Ouvertes : {open} · En retard : {overdue}",
+        "openSnags": "Réserves ouvertes",
+        "qualityIndexHint": "Indice qualité : {value}/100",
+        "failedChecks": "Non-conformités ouvertes",
+        "checksPendingHint": "Contrôles en attente : {count}",
+        "equipmentReadiness": "Disponibilité des équipements",
+        "equipmentHint": "{available} sur {total} équipements disponibles",
+        "workforcePresent": "Présents",
+        "workforceHint": "{present} sur {expected} attendus",
+        "materialsMissing": "Matériaux manquants",
+        "structureCompletion": "Complétude de la structure",
+        "structureHint": "{done} sur {total} éléments essentiels",
+        "members": "Membres de l’équipe",
+        "membersHint": "Affectés au projet"
+      }
+    },
+    "exceptions": {
+      "title": "À traiter",
+      "subtitle": "Éléments ouverts nécessitant une action de l’équipe.",
+      "empty": "Aucune exception ouverte pour le moment.",
+      "unavailable": "Certaines données n’ont pas pu être actualisées ; la liste peut être incomplète.",
+      "overdueSnags": "{count} réserves en retard",
+      "pendingCerts": "{count} attachements en attente",
+      "failedChecks": "{count} non-conformités ouvertes",
+      "stoppedActivities": "{count} activités à l’arrêt",
+      "materialsMissing": "{count} matériaux sous le seuil minimum",
+      "open": "Ouvrir le registre",
+      "priorityHigh": "Urgent",
+      "priorityNormal": "À suivre"
+    },
+    "chart": {
+      "title": "Question claire",
+      "questionField": "Où s’arrête l’avancement ? Avancement physique par lot",
+      "questionProject": "Quel est l’avancement physique du projet ?",
+      "questionBudget": "Quelle part du budget est consommée ?",
+      "questionResources": "Quelle est la disponibilité des ressources ?",
+      "questionStructure": "Quelle part de la structure est complétée ?",
+      "summaryField": "Avancement physique {value} % sur {count} lots.",
+      "summaryProject": "Avancement physique {value} %.",
+      "summaryBudget": "{value} % du budget consommé ({executed} sur {budget}).",
+      "summaryResources": "Équipements disponibles {value} % et présents {present} sur {expected}.",
+      "summaryStructure": "{value} % des éléments de structure complétés ({done} sur {total}).",
+      "noActivities": "Aucune activité enregistrée pour le moment.",
+      "empty": "Données insuffisantes pour tracer le graphique.",
+      "unavailable": "Données du graphique indisponibles.",
+      "viewTable": "Afficher le tableau alternatif",
+      "hideTable": "Masquer le tableau alternatif",
+      "tableCaption": "Valeurs du graphique",
+      "columnLabel": "Élément",
+      "columnValue": "Valeur",
+      "unitPercent": "Unité : %",
+      "periodCurrent": "Période : instant actuel",
+      "projectTotal": "Total du projet",
+      "executed": "Exécuté",
+      "paid": "Payé",
+      "activitiesCount": "Nombre d’activités : {count}"
+    },
+    "allIndicators": {
+      "title": "Tous les groupes d’indicateurs",
+      "subtitle": "Les dix groupes et cent indicateurs restent disponibles avec leurs définitions approuvées.",
+      "indicators": "{count} indicateurs",
+      "g01": "Pilotage général",
+      "g02": "Pilotage architectural",
+      "g03": "Pilotage technique",
+      "g04": "Pilotage chantier",
+      "g05": "Pilotage qualité",
+      "g06": "Pilotage documentaire",
+      "g07": "Pilotage financier",
+      "g08": "Pilotage des ressources",
+      "g09": "Pilotage intelligent",
+      "g10": "3D/4D et jumeau numérique"
+    },
+    "staleWarning": "Certains indicateurs n’ont pas pu être actualisés ; la dernière valeur connue est affichée."
   },
   "structure": {
     "title": "Structure du projet",
@@ -636,7 +845,18 @@
     "selectCompany": "Choisir une entreprise",
     "welcome": "Bienvenue, {name}",
     "switchCompany": "Changer d’entreprise",
-    "tenantSlugTaken": "Cet identifiant est déjà utilisé."
+    "tenantSlugTaken": "Cet identifiant est déjà utilisé.",
+    "eyebrow": "Configuration",
+    "joinWorkspace": "Rejoindre un espace de travail existant",
+    "joinWorkspaceBody": "Choisissez une entreprise liée à votre compte pour accéder directement à ses projets.",
+    "createWorkspace": "Créer un nouvel espace de travail",
+    "createWorkspaceBody": "Saisissez les informations de votre entreprise. Après l’enregistrement, vous arrivez sur la liste des projets de l’entreprise, où vous ajouterez votre premier projet.",
+    "destinationTitle": "Où allez-vous arriver ?",
+    "destinationBody": "La création de l’espace de travail mène à la liste des projets de la nouvelle entreprise, sans créer automatiquement de projet.",
+    "nameRequired": "Saisissez le nom de l’entreprise.",
+    "slugInvalid": "Utilisez uniquement des lettres minuscules, des chiffres et des tirets.",
+    "currencyInvalid": "Saisissez un code devise de 3 lettres.",
+    "timezoneInvalid": "Saisissez un fuseau horaire valide, par exemple Africa/Casablanca."
   },
   "security": {
     "title": "Sécurité",
@@ -700,7 +920,8 @@
       "type": "Type",
       "status": "Statut",
       "confidentiality": "Confidentialité",
-      "updatedAt": "Dernière mise à jour"
+      "updatedAt": "Dernière mise à jour",
+      "label": "Liste des documents"
     },
     "types": {
       "plan": "Plan",
@@ -807,6 +1028,20 @@
       "decision": "Décision",
       "comment": "Commentaire",
       "archiveReason": "Motif d'archivage"
+    },
+    "context": "Projet : {project} ({code})",
+    "refreshing": "Mise à jour de la liste…",
+    "rowActions": "Actions du document {code}",
+    "summary": {
+      "label": "Résumé rapide et raccourcis de filtrage"
+    },
+    "analytics": {
+      "toggle": "Analyse architecturale G02"
+    },
+    "exportNote": {
+      "all": "Exporte tous les documents du projet en Excel ou PDF.",
+      "type": "Exporte uniquement les documents de type « {type} ».",
+      "ignored": "L’export ignore la recherche, le statut et le filtre « Sans version »."
     }
   },
   "visits": {
@@ -1547,7 +1782,8 @@
       "submitted": "Soumis",
       "verified": "Vérifié",
       "rejected": "Rejeté",
-      "certified": "Certifié"
+      "certified": "Certifié",
+      "pending": "En attente"
     },
     "certifications": {
       "addLine": "Ajouter une ligne",
@@ -1758,7 +1994,25 @@
       "hour": "heure",
       "day": "jour"
     },
-    "updated": "Mis à jour"
+    "updated": "Mis à jour",
+    "groupsLabel": "Groupes de destinations",
+    "viewsLabel": "Destinations du groupe",
+    "summaryTitle": "Résumé financier",
+    "groups": {
+      "quantities": "Quantités et contrats",
+      "finance": "Finances",
+      "resources": "Ressources"
+    },
+    "groupHints": {
+      "quantities": "Quantités et contrats rattachés au projet.",
+      "finance": "Attachements, situations, factures et paiements.",
+      "resources": "Matériaux, stocks, équipements et main-d’œuvre."
+    },
+    "unavailable": {
+      "title": "Cette destination n’est pas disponible",
+      "body": "Le lien est inconnu ou vous n’avez pas l’autorisation d’y accéder.",
+      "back": "Revenir à la destination disponible"
+    }
   },
   "resources": {
     "actions": "Actions",
@@ -2102,7 +2356,31 @@
       "expressId": "Identifiant IFC",
       "globalId": "Identifiant global",
       "statusLabel": "Statut",
-      "activities": "Activités"
+      "activities": "Activités",
+      "importTitle": "Aucun modèle importé",
+      "importBody": "Importez un premier modèle IFC depuis l’onglet Modèles, puis revenez à la visionneuse pour le consulter.",
+      "importAction": "Aller aux modèles",
+      "processingTitle": "Modèle en cours de traitement",
+      "processingBody": "En attente de la fin du traitement du modèle IFC. Vous pouvez actualiser l’état ou suivre les modèles dans leur onglet.",
+      "failedTitle": "Le traitement du modèle a échoué",
+      "failedBody": "Consultez le détail de l’erreur dans l’onglet Modèles puis relancez l’import.",
+      "pendingNote": "Certains modèles sont encore en traitement ou ont échoué. Consultez-les dans l’onglet Modèles.",
+      "openModels": "Gérer les modèles",
+      "retry": "Réessayer",
+      "fileErrorTitle": "Impossible de préparer le fichier du modèle",
+      "modelPanel": "Filtres du modèle",
+      "propertiesPanel": "Propriétés des éléments",
+      "statusFilter": "État de l’élément",
+      "allStatuses": "Tous les états",
+      "storeyFilter": "Niveau",
+      "allStoreys": "Tous les niveaux",
+      "filterSummary": "{shown} sur {total} éléments",
+      "noFilteredElements": "Aucun élément ne correspond aux filtres.",
+      "webglTitle": "Visionneuse 3D indisponible sur cet appareil",
+      "webglBody": "WebGL n’a pas pu démarrer. Vous pouvez consulter la liste des éléments ci-dessous et utiliser les autres sections BIM.",
+      "fallbackTitle": "Éléments disponibles",
+      "fallbackEmpty": "Aucun élément associé à ce modèle.",
+      "fallbackHint": "Sélectionnez un élément dans la liste pour afficher ses propriétés."
     },
     "fourD": {
       "title": "Planning 4D",
@@ -2305,7 +2583,9 @@
       "snagCreated": "Réserve créée",
       "updated": "Mis à jour",
       "deleted": "Supprimé"
-    }
+    },
+    "noAccessTitle": "Accès BIM non autorisé",
+    "noAccessBody": "La consultation des modèles BIM et 4D nécessite l’autorisation de lecture BIM. Demandez-la à l’administrateur de votre espace de travail."
   },
   "assistant": {
     "title": "Assistant intelligent",
@@ -2411,7 +2691,12 @@
       "citations": "Sources",
       "toolCalls": "{count, plural, =0 {Aucun appel d’outil} one {# appel d’outil} other {# appels d’outils}}",
       "placeholder": "Posez une question sur le projet…",
-      "thinking": "L'assistant analyse les données du projet…"
+      "thinking": "L'assistant analyse les données du projet…",
+      "history": "Historique",
+      "historyHint": "Ouvrez les conversations précédentes du projet ou changez-en sans quitter la page.",
+      "sendFailedTitle": "Échec de l'envoi de la question",
+      "sendFailedHint": "Votre question est conservée dans le champ. Réessayez ou modifiez la formulation.",
+      "editQuestion": "Modifier la question"
     },
     "citationSources": {
       "document": "Document",

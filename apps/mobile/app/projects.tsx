@@ -21,6 +21,7 @@ import {
   type Tone,
 } from '../src/components/ui';
 import { useI18n, type TranslationKey } from '../src/i18n';
+import { formatRoles } from '../src/lib/display';
 import { formatDate } from '../src/lib/format';
 import { useTheme } from '../src/theme';
 import { useWorkspace } from '../src/workspace/context';
@@ -162,7 +163,8 @@ export default function ProjectsRoute() {
                 {selectedMembership?.tenantName ?? ''}
               </Text>
               <Text style={{ color: colors.textMuted, fontSize: 12, marginTop: 2 }}>
-                {t('projects.memberOf')} · {selectedMembership?.roles.join(', ') ?? ''}
+                {t('projects.memberOf', { count: memberships.length })} ·{' '}
+                {formatRoles(selectedMembership?.roles ?? [], t)}
               </Text>
             </Card>
           )}

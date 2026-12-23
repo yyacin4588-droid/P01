@@ -137,6 +137,7 @@ export interface ListDocumentsOptions {
   readonly buildingId?: string;
   readonly lotId?: string;
   readonly search?: string;
+  readonly missingVersion?: boolean;
 }
 
 export interface DocumentPage {
@@ -395,6 +396,9 @@ export async function listDocuments(
     }
     if (options.lotId) {
       conditions.push(eq(documents.lotId, options.lotId));
+    }
+    if (options.missingVersion) {
+      conditions.push(isNull(documents.currentVersionId));
     }
     if (options.search) {
       const pattern = `%${options.search}%`;

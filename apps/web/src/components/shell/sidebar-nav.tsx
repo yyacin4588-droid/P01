@@ -118,13 +118,14 @@ export function SidebarNav({
                         <Link
                           href={href}
                           title={title}
+                          aria-label={collapsed ? label : undefined}
                           aria-current={active ? 'page' : undefined}
                           onClick={onNavigate}
                           className={cn(
-                            'relative flex min-h-9 items-center gap-2.5 rounded-md px-2 py-1.5 text-[13px] font-medium transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
+                            'relative flex min-h-9 items-center gap-2.5 rounded-md px-2 py-1.5 text-[13px] font-medium transition-colors duration-150 max-lg:min-h-11 max-lg:text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
                             collapsed && 'justify-center px-0',
                             active
-                              ? 'bg-primary/10 text-primary before:absolute before:inset-y-1.5 before:start-0 before:w-0.5 before:rounded-full before:bg-primary'
+                              ? 'bg-primary/10 font-semibold text-primary before:absolute before:inset-y-1.5 before:start-0 before:w-0.5 before:rounded-full before:bg-primary'
                               : 'text-muted-foreground hover:bg-accent hover:text-accent-foreground',
                           )}
                         >
@@ -133,9 +134,10 @@ export function SidebarNav({
                       ) : (
                         <span
                           title={title}
+                          aria-label={collapsed ? title : undefined}
                           aria-disabled="true"
                           className={cn(
-                            'flex min-h-9 cursor-not-allowed items-center gap-2.5 rounded-md px-2 py-1.5 text-[13px] font-medium text-muted-foreground',
+                            'flex min-h-9 cursor-not-allowed items-center gap-2.5 rounded-md px-2 py-1.5 text-[13px] font-medium text-muted-foreground max-lg:min-h-11 max-lg:text-sm',
                             collapsed && 'justify-center px-0',
                           )}
                         >

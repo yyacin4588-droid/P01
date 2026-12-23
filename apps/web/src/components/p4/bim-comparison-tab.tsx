@@ -1,5 +1,6 @@
 'use client';
 
+import dynamic from 'next/dynamic';
 import { useLocale, useTranslations } from 'next-intl';
 import { useEffect, useMemo, useState } from 'react';
 import {
@@ -34,8 +35,24 @@ import type {
   PlannedActualElementResult,
   PlannedActualVerdict,
 } from '@/lib/types';
-import { BimViewer } from './bim-viewer';
 import { todayIso } from './bim-shared';
+
+const BimViewer = dynamic(() => import('./bim-viewer').then((mod) => mod.BimViewer), {
+  ssr: false,
+  loading: () => <ComparisonViewerLoading />,
+});
+
+function ComparisonViewerLoading() {
+  const t = useTranslations('bim.viewer');
+  return (
+    <div
+      role="status"
+      className="flex h-[520px] items-center justify-center rounded-lg border border-border bg-muted text-sm text-muted-foreground"
+    >
+      {t('loading')}
+    </div>
+  );
+}
 
 const VERDICTS: readonly PlannedActualVerdict[] = ['ahead', 'on_track', 'behind', 'unlinked'];
 const COLOR_MODES: readonly BimComparisonMode[] = ['planned', 'actual', 'variance'];

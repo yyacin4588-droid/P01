@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { displayFieldValue, formatSyncState } from '../src/lib/display';
+import { displayFieldValue, formatRoles, formatSyncState } from '../src/lib/display';
 import { ENTITY_CONFIGS } from '../src/lib/entities';
 import { displayValue, formatDate, formatNumber } from '../src/lib/format';
 import { ar } from '../src/i18n/ar';
@@ -102,6 +102,11 @@ describe('sync state and format helpers', () => {
     expect(formatSyncState('pending', t)).toBe('common.pending');
     expect(formatSyncState('rejected', t)).toBe('common.rejected');
     expect(formatSyncState('synced', t)).toBe('common.synced');
+  });
+
+  it('translates known role codes and falls back to custom role codes', () => {
+    expect(formatRoles([], t)).toBe('common.none');
+    expect(formatRoles(['owner', 'custom_role'], t)).toBe('roles.owner, custom_role');
   });
 
   it('formats objects, arrays and invalid dates in displayValue/formatDate', () => {

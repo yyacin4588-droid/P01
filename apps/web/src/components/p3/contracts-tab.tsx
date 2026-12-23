@@ -123,7 +123,7 @@ export function ContractsTab({ tenantId, projectId, canManage }: FinanceTabProps
         }
       >
         <div className="overflow-x-auto">
-          <Table>
+          <Table label={t('contractsTitle')}>
             <TableHeader>
               <TableRow>
                 <TableHead>{t('fields.reference')}</TableHead>

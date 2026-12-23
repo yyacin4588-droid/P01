@@ -45,6 +45,7 @@ import { useProjectContext } from '@/components/projects/project-context';
 import { useWorkspace } from '@/components/workspace/workspace-context';
 import { VisitFormDialog } from '@/components/p2/field-dialogs';
 import { statusTone } from '@/components/p2/status';
+import { MobileRecordCard, MobileRecordList } from '@/components/p2/record-list';
 
 const PAGE_SIZE = 20;
 
@@ -180,7 +181,8 @@ export default function VisitsPage() {
           }
         />
       ) : (
-        <Card>
+        <>
+        <Card className="hidden md:block">
           <Table>
             <TableHeader>
               <TableRow>
@@ -237,6 +239,44 @@ export default function VisitsPage() {
             </TableBody>
           </Table>
         </Card>
+        <MobileRecordList label={t('table.title')}>
+          {items.map((visit) => (
+            <MobileRecordCard
+              key={visit.id}
+              reference={visit.reference}
+              status={
+                <Badge variant={statusTone(visit.status)}>{t(`statuses.${visit.status}`)}</Badge>
+              }
+              actions={
+                canUpdate ? (
+                  <DropdownMenu>
+                    <DropdownMenuTrigger asChild>
+                      <Button variant="ghost" size="icon" aria-label={common('actions')}>
+                        <MoreHorizontal aria-hidden="true" />
+                      </Button>
+                    </DropdownMenuTrigger>
+                    <DropdownMenuContent align="end">
+                      <DropdownMenuItem onSelect={() => setEditing(visit)}>
+                        <Pencil aria-hidden="true" />
+                        {common('edit')}
+                      </DropdownMenuItem>
+                    </DropdownMenuContent>
+                  </DropdownMenu>
+                ) : undefined
+              }
+              title={visit.title}
+              subtitle={visit.purpose ?? undefined}
+              meta={[
+                { label: t('table.visitDate'), value: formatDate(visit.visitDate, locale) },
+                {
+                  label: t('table.updatedAt'),
+                  value: formatDateTime(visit.updatedAt, locale),
+                },
+              ]}
+            />
+          ))}
+        </MobileRecordList>
+        </>
       )}
 
       {total > 0 ? (

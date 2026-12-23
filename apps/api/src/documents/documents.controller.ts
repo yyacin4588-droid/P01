@@ -10,7 +10,7 @@ import {
   Query,
   UseGuards,
 } from '@nestjs/common';
-import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
+import { ApiBearerAuth, ApiOperation, ApiQuery, ApiTags } from '@nestjs/swagger';
 import {
   archiveDocument,
   createDocument,
@@ -56,6 +56,12 @@ export class DocumentsController {
   @Get()
   @RequirePermission('document:read')
   @ApiOperation({ summary: 'List project documents with GED filters' })
+  @ApiQuery({
+    name: 'missingVersion',
+    required: false,
+    enum: ['true', 'false'],
+    description: 'Filter documents that have no current version when true',
+  })
   async list(
     @CurrentUser() user: AuthUser,
     @Param(new ZodValidationPipe(projectParamsSchema))

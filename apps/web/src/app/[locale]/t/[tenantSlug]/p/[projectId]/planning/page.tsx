@@ -16,8 +16,9 @@ import {
   TriangleAlert,
   Trash2,
 } from 'lucide-react';
+import { useSearchParams } from 'next/navigation';
 import { useLocale, useTranslations } from 'next-intl';
-import { useMemo, useState } from 'react';
+import { Suspense, useEffect, useMemo, useState } from 'react';
 import { toast } from 'sonner';
 import {
   Badge,
@@ -63,7 +64,15 @@ import { statusTone } from '@/components/p2/status';
 import { GanttChart } from '@/components/p3/gantt';
 import { ActivityFormDialog, DependencyFormDialog } from '@/components/p3/planning-dialogs';
 
-export default function PlanningPage() {
+function PlanningPageContent() {
+  const searchParams = useSearchParams();
+  const statusParam = searchParams.get('status') ?? '';
+  const normalizedStatus = statusParam === 'stopped' ? 'delayed' : statusParam;
+  const initialStatus = SCHEDULE_ACTIVITY_STATUSES.includes(
+    normalizedStatus as (typeof SCHEDULE_ACTIVITY_STATUSES)[number],
+  )
+    ? normalizedStatus
+    : '';
   const t = useTranslations('planning');
   const common = useTranslations('common');
   const locale = useLocale();
@@ -71,7 +80,7 @@ export default function PlanningPage() {
   const { tenant, permissions } = useWorkspace();
   const { project } = useProjectContext();
   const [search, setSearch] = useState('');
-  const [status, setStatus] = useState('');
+  const [status, setStatus] = useState(initialStatus);
   const [lotId, setLotId] = useState('');
   const [page, setPage] = useState(1);
   const debouncedSearch = useDebouncedValue(search, 300);
@@ -80,6 +89,10 @@ export default function PlanningPage() {
   const [editing, setEditing] = useState<ScheduleActivityRecord | null>(null);
 
   const canManage = hasPermission(permissions, 'schedule:manage');
+  useEffect(() => {
+    setStatus(initialStatus);
+    setPage(1);
+  }, [initialStatus]);
   const activities = useScheduleActivities(tenant.id, project.id, {
     search: debouncedSearch || undefined,
     status: status || undefined,
@@ -545,5 +558,21 @@ export default function PlanningPage() {
         activities={allActivities}
       />
     </div>
+  );
+}
+
+export default function PlanningPage() {
+  return (
+    <Suspense
+      fallback={
+        <div className="space-y-4" aria-busy="true">
+          <Skeleton className="h-8 w-56" />
+          <Skeleton className="h-4 w-96 max-w-full" />
+          <Skeleton className="h-72 w-full" />
+        </div>
+      }
+    >
+      <PlanningPageContent />
+    </Suspense>
   );
 }

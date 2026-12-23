@@ -9,6 +9,8 @@ import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from '@p01/ui';
 import type { ExportFormat, ExportResource } from '@p01/shared';
@@ -20,11 +22,16 @@ export function ExportMenu({
   projectId,
   resource,
   filters,
+  note,
+  triggerClassName,
 }: {
   readonly tenantId: string;
   readonly projectId: string;
   readonly resource: ExportResource;
   readonly filters?: Readonly<Record<string, string | undefined>>;
+  /** Explains which active list filters the export honours. */
+  readonly note?: string;
+  readonly triggerClassName?: string;
 }) {
   const t = useTranslations('exports');
   const locale = useLocale();
@@ -62,12 +69,20 @@ export function ExportMenu({
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
-        <Button variant="outline" disabled={pending !== null}>
+        <Button variant="outline" disabled={pending !== null} className={triggerClassName}>
           <Download aria-hidden="true" />
           {pending ? t('preparing') : t('label')}
         </Button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end">
+        {note ? (
+          <>
+            <DropdownMenuLabel className="max-w-64 whitespace-normal pb-1.5 font-normal leading-snug">
+              {note}
+            </DropdownMenuLabel>
+            <DropdownMenuSeparator />
+          </>
+        ) : null}
         <DropdownMenuItem onSelect={() => void run('xlsx')}>
           <FileSpreadsheet aria-hidden="true" />
           {t('xlsx')}

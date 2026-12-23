@@ -70,6 +70,9 @@ export async function createAuth(db: Database, config: AuthFactoryConfig) {
       },
     },
     advanced: {
+      // Explicitly keep Origin/CSRF validation active even when NODE_ENV=test;
+      // Better Auth otherwise skips it silently during tests.
+      disableOriginCheck: false,
       database: {
         generateId: () => newId(),
       },

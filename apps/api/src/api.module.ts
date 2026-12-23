@@ -53,6 +53,7 @@ import { RolesController } from './roles/roles.controller.js';
 import { TenantController } from './tenants/tenant.controller.js';
 import { TenantsController } from './tenants/tenants.controller.js';
 import { WhatsAppController } from './whatsapp/whatsapp.controller.js';
+import { SearchController } from './search/search.controller.js';
 import { WhatsAppWebhookController } from './whatsapp/whatsapp-webhook.controller.js';
 import { WhatsAppService } from './whatsapp/whatsapp.service.js';
 import { AcceptancesController } from './operations/acceptances.controller.js';
@@ -65,6 +66,7 @@ import { WarrantiesController } from './operations/warranties.controller.js';
 @Module({
   controllers: [
     HealthController,
+    SearchController,
     AuthController,
     MeController,
     TenantsController,

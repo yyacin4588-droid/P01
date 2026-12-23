@@ -43,7 +43,9 @@ import { useDebouncedValue } from '@/lib/use-debounced-value';
 import type { LibraryResourceRecord } from '@/lib/types';
 import { useProjectContext } from '@/components/projects/project-context';
 import { useWorkspace } from '@/components/workspace/workspace-context';
+import { AnalyticsPanel } from '@/components/p2/analytics-panel';
 import { KpiCard } from '@/components/p2/kpi';
+import { MobileRecordCard, MobileRecordList } from '@/components/p2/record-list';
 import { statusTone } from '@/components/p2/status';
 import { Pagination, QueryState, SearchField, StatusFilter } from '@/components/p3/finance-tabs';
 import { ConfirmDeleteDialog } from '@/components/p6/confirm-delete-dialog';
@@ -153,37 +155,6 @@ export default function LibraryPage() {
         ) : null}
       </div>
 
-      <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
-        <KpiCard
-          label={t('kpi.total')}
-          value={formatNumber(total.data?.total, locale)}
-          icon={BookOpen}
-          tone="primary"
-          loading={total.isLoading}
-        />
-        <KpiCard
-          label={t('kpi.published')}
-          value={formatNumber(published.data?.total, locale)}
-          icon={BookMarked}
-          tone="success"
-          loading={published.isLoading}
-        />
-        <KpiCard
-          label={t('kpi.standards')}
-          value={formatNumber(standards.data?.total, locale)}
-          icon={FileBadge}
-          tone="info"
-          loading={standards.isLoading}
-        />
-        <KpiCard
-          label={t('kpi.guides')}
-          value={formatNumber(guides.data?.total, locale)}
-          icon={BookOpen}
-          tone="muted"
-          loading={guides.isLoading}
-        />
-      </div>
-
       <div className="flex flex-wrap items-center gap-2">
         <SearchField
           value={search}
@@ -261,7 +232,7 @@ export default function LibraryPage() {
         }
         onRetry={() => void resources.refetch()}
       >
-        <div className="overflow-x-auto">
+        <div className="hidden overflow-x-auto md:block">
           <Table>
             <TableHeader>
               <TableRow>
@@ -339,8 +310,106 @@ export default function LibraryPage() {
             </TableBody>
           </Table>
         </div>
+        <MobileRecordList label={t('title')}>
+          {(resources.data?.items ?? []).map((resource) => (
+            <MobileRecordCard
+              key={resource.id}
+              reference={resource.reference ?? undefined}
+              status={
+                <div className="flex flex-wrap gap-1.5">
+                  <Badge variant="outline">{t(`categories.${resource.category}`)}</Badge>
+                  <Badge variant={statusTone(resource.status)}>
+                    {t(`statuses.${resource.status}`)}
+                  </Badge>
+                </div>
+              }
+              actions={
+                <DropdownMenu>
+                  <DropdownMenuTrigger asChild>
+                    <Button variant="ghost" size="icon" aria-label={common('actions')}>
+                      <MoreHorizontal aria-hidden="true" />
+                    </Button>
+                  </DropdownMenuTrigger>
+                  <DropdownMenuContent align="end">
+                    {resource.externalUrl ? (
+                      <DropdownMenuItem asChild>
+                        <a
+                          href={resource.externalUrl}
+                          target="_blank"
+                          rel="noreferrer noopener"
+                        >
+                          <ExternalLink aria-hidden="true" />
+                          {t('open')}
+                        </a>
+                      </DropdownMenuItem>
+                    ) : null}
+                    <DropdownMenuItem onSelect={() => openEdit(resource)}>
+                      <Pencil aria-hidden="true" />
+                      {common('edit')}
+                    </DropdownMenuItem>
+                    {canManage ? (
+                      <DropdownMenuItem
+                        className="text-destructive"
+                        onSelect={() => setDeleteTarget(resource)}
+                      >
+                        <Trash2 aria-hidden="true" />
+                        {common('delete')}
+                      </DropdownMenuItem>
+                    ) : null}
+                  </DropdownMenuContent>
+                </DropdownMenu>
+              }
+              title={resource.title}
+              meta={[
+                { label: t('fields.issuer'), value: resource.issuer ?? '—' },
+                { label: t('fields.version'), value: resource.version ?? '—' },
+                {
+                  label: t('fields.language'),
+                  value: t(`languages.${resource.language}`),
+                },
+                {
+                  label: t('fields.publishedAt'),
+                  value: formatDate(resource.publishedAt, locale),
+                },
+              ]}
+            />
+          ))}
+        </MobileRecordList>
         <Pagination page={page} total={resources.data?.total ?? 0} onPage={setPage} />
       </QueryState>
+
+      <AnalyticsPanel id="g-library-analytics">
+        <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+          <KpiCard
+            label={t('kpi.total')}
+            value={formatNumber(total.data?.total, locale)}
+            icon={BookOpen}
+            tone="primary"
+            loading={total.isLoading}
+          />
+          <KpiCard
+            label={t('kpi.published')}
+            value={formatNumber(published.data?.total, locale)}
+            icon={BookMarked}
+            tone="success"
+            loading={published.isLoading}
+          />
+          <KpiCard
+            label={t('kpi.standards')}
+            value={formatNumber(standards.data?.total, locale)}
+            icon={FileBadge}
+            tone="info"
+            loading={standards.isLoading}
+          />
+          <KpiCard
+            label={t('kpi.guides')}
+            value={formatNumber(guides.data?.total, locale)}
+            icon={BookOpen}
+            tone="muted"
+            loading={guides.isLoading}
+          />
+        </div>
+      </AnalyticsPanel>
 
       <LibraryResourceFormDialog
         open={dialogOpen}

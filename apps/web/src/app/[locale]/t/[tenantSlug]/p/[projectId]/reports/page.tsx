@@ -52,28 +52,15 @@ import { useDebouncedValue } from '@/lib/use-debounced-value';
 import type { DocumentRecord } from '@/lib/types';
 import { useProjectContext } from '@/components/projects/project-context';
 import { useWorkspace } from '@/components/workspace/workspace-context';
+import { AnalyticsPanel } from '@/components/p2/analytics-panel';
 import { KpiCard } from '@/components/p2/kpi';
+import { MobileRecordCard, MobileRecordList } from '@/components/p2/record-list';
 import { statusTone } from '@/components/p2/status';
 import { DocumentDetailDialog, DocumentFormDialog } from '@/components/p2/document-dialogs';
 import { ExportMenu } from '@/components/p2/export-menu';
 import { DailyReportsTab } from '@/components/p2/daily-reports-tab';
 
 const PAGE_SIZE = 20;
-
-function ReportsSkeleton() {
-  return (
-    <div className="space-y-4" aria-busy="true">
-      <Skeleton className="h-8 w-56" />
-      <Skeleton className="h-4 w-96 max-w-full" />
-      <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
-        {Array.from({ length: 4 }).map((_, index) => (
-          <Skeleton key={index} className="h-24 w-full" />
-        ))}
-      </div>
-      <Skeleton className="h-72 w-full" />
-    </div>
-  );
-}
 
 function DocumentTypeTab({
   tenantId,
@@ -175,7 +162,9 @@ function DocumentTypeTab({
         </div>
       </Card>
 
-      {list.isError ? (
+      {list.isPending && !list.data ? (
+        <Skeleton className="h-72 w-full" />
+      ) : list.isError ? (
         <ErrorState
           title={common('errorTitle')}
           description={common('errorBody')}
@@ -205,7 +194,8 @@ function DocumentTypeTab({
           }
         />
       ) : (
-        <Card>
+        <>
+        <Card className="hidden md:block">
           <Table>
             <TableHeader>
               <TableRow>
@@ -262,6 +252,44 @@ function DocumentTypeTab({
             </TableBody>
           </Table>
         </Card>
+        <MobileRecordList label={t('title')}>
+          {items.map((document: DocumentRecord) => (
+            <MobileRecordCard
+              key={document.id}
+              reference={document.code}
+              status={
+                <Badge variant={statusTone(document.status)}>
+                  {documents(`statuses.${document.status}`)}
+                </Badge>
+              }
+              actions={
+                <DropdownMenu>
+                  <DropdownMenuTrigger asChild>
+                    <Button variant="ghost" size="icon" aria-label={common('actions')}>
+                      <MoreHorizontal aria-hidden="true" />
+                    </Button>
+                  </DropdownMenuTrigger>
+                  <DropdownMenuContent align="end">
+                    <DropdownMenuItem onSelect={() => setDetailId(document.id)}>
+                      <FileSearch aria-hidden="true" />
+                      {t('open')}
+                    </DropdownMenuItem>
+                  </DropdownMenuContent>
+                </DropdownMenu>
+              }
+              title={document.title}
+              subtitle={document.reference ?? undefined}
+              onTitleClick={() => setDetailId(document.id)}
+              meta={[
+                {
+                  label: t('table.updatedAt'),
+                  value: formatDateTime(document.updatedAt, locale),
+                },
+              ]}
+            />
+          ))}
+        </MobileRecordList>
+        </>
       )}
 
       {total > 0 ? (
@@ -339,10 +367,6 @@ export default function ReportsPage() {
   const canUpdateReport = hasPermission(permissions, 'site_visit:update');
   const canReadDailyReports = hasPermission(permissions, 'site_visit:read');
 
-  if (dashboard.isPending && !dashboard.data) {
-    return <ReportsSkeleton />;
-  }
-
   const kpi = dashboard.data?.dashboard;
 
   return (
@@ -350,44 +374,6 @@ export default function ReportsPage() {
       <div className="space-y-1">
         <h1 className="text-2xl font-semibold tracking-tight">{t('title')}</h1>
         <p className="max-w-3xl text-sm text-muted-foreground">{t('subtitle')}</p>
-      </div>
-
-      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
-        <KpiCard
-          label={t('kpi.reportsProduced')}
-          value={formatNumber(kpi?.reportsProduced ?? 0, locale)}
-          icon={FileText}
-          tone="info"
-          loading={dashboard.isPending}
-        />
-        <KpiCard
-          label={t('kpi.minutesRecorded')}
-          value={formatNumber(kpi?.minutesRecorded ?? 0, locale)}
-          icon={MessagesSquare}
-          tone="info"
-          loading={dashboard.isPending}
-        />
-        <KpiCard
-          label={t('kpi.inReview')}
-          value={formatNumber(kpi?.documentsInReview ?? 0, locale)}
-          icon={Clock3}
-          tone="warning"
-          loading={dashboard.isPending}
-        />
-        <KpiCard
-          label={t('kpi.total')}
-          value={formatNumber(kpi?.documentsTotal ?? 0, locale)}
-          icon={FolderOpen}
-          tone="muted"
-          loading={dashboard.isPending}
-        />
-        <KpiCard
-          label={t('kpi.missingVersion')}
-          value={formatNumber(kpi?.documentsMissingVersion ?? 0, locale)}
-          icon={FileWarning}
-          tone="destructive"
-          loading={dashboard.isPending}
-        />
       </div>
 
       <Tabs defaultValue="reports">
@@ -425,6 +411,46 @@ export default function ReportsPage() {
           ) : null}
         </TabsContent>
       </Tabs>
+
+      <AnalyticsPanel id="g06-analytics">
+        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
+          <KpiCard
+            label={t('kpi.reportsProduced')}
+            value={formatNumber(kpi?.reportsProduced ?? 0, locale)}
+            icon={FileText}
+            tone="info"
+            loading={dashboard.isPending}
+          />
+          <KpiCard
+            label={t('kpi.minutesRecorded')}
+            value={formatNumber(kpi?.minutesRecorded ?? 0, locale)}
+            icon={MessagesSquare}
+            tone="info"
+            loading={dashboard.isPending}
+          />
+          <KpiCard
+            label={t('kpi.inReview')}
+            value={formatNumber(kpi?.documentsInReview ?? 0, locale)}
+            icon={Clock3}
+            tone="warning"
+            loading={dashboard.isPending}
+          />
+          <KpiCard
+            label={t('kpi.total')}
+            value={formatNumber(kpi?.documentsTotal ?? 0, locale)}
+            icon={FolderOpen}
+            tone="muted"
+            loading={dashboard.isPending}
+          />
+          <KpiCard
+            label={t('kpi.missingVersion')}
+            value={formatNumber(kpi?.documentsMissingVersion ?? 0, locale)}
+            icon={FileWarning}
+            tone="destructive"
+            loading={dashboard.isPending}
+          />
+        </div>
+      </AnalyticsPanel>
     </div>
   );
 }

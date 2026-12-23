@@ -10,7 +10,7 @@ import { Button, Field, FieldError, Input, Label, Skeleton } from '@p01/ui';
 import { Link, useRouter } from '@/i18n/navigation';
 import { useAuthErrorMessage } from '@/lib/auth-errors';
 import { authClient } from '@/lib/auth-client';
-import { safeNextPath } from '@/lib/redirect';
+import { safeNextPath, splitLocalePath } from '@/lib/redirect';
 
 const signInSchema = z.object({
   email: z.email(),
@@ -25,6 +25,7 @@ function SignInForm() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const next = safeNextPath(searchParams.get('next'), '/');
+  const target = splitLocalePath(next);
   const [authError, setAuthError] = useState<{ code?: string; status?: number } | null>(null);
   const [submitting, setSubmitting] = useState(false);
   const messageFor = useAuthErrorMessage();
@@ -36,6 +37,8 @@ function SignInForm() {
   } = useForm<SignInValues>({
     resolver: zodResolver(signInSchema),
     defaultValues: { email: '', password: '' },
+    shouldFocusError: true,
+    shouldUnregister: false,
   });
 
   const onSubmit = handleSubmit(async (values) => {
@@ -56,7 +59,7 @@ function SignInForm() {
         router.push(`/two-factor?next=${encodeURIComponent(next)}`);
         return;
       }
-      router.replace(next);
+      router.replace(target.href, target.locale ? { locale: target.locale } : undefined);
       router.refresh();
     } catch {
       setAuthError({ code: 'NETWORK_ERROR' });
@@ -78,6 +81,7 @@ function SignInForm() {
         }}
         className="space-y-4"
         noValidate
+        aria-busy={submitting}
       >
         <Field>
           <Label htmlFor="email">{t('email')}</Label>
@@ -85,12 +89,14 @@ function SignInForm() {
             id="email"
             type="email"
             autoComplete="email"
+            inputMode="email"
+            enterKeyHint="next"
             autoFocus
             aria-invalid={errors.email ? true : undefined}
             aria-describedby={errors.email ? 'email-error' : undefined}
             {...register('email')}
           />
-          <FieldError id="email-error">{errors.email ? common('required') : null}</FieldError>
+          <FieldError id="email-error">{errors.email ? t('emailHint') : null}</FieldError>
         </Field>
 
         <Field>
@@ -99,34 +105,48 @@ function SignInForm() {
             id="password"
             type="password"
             autoComplete="current-password"
+            enterKeyHint="done"
             aria-invalid={errors.password ? true : undefined}
             aria-describedby={errors.password ? 'password-error' : undefined}
             {...register('password')}
           />
-          <FieldError id="password-error">{errors.password ? common('required') : null}</FieldError>
+          <FieldError id="password-error">
+            {errors.password ? common('required') : null}
+          </FieldError>
         </Field>
 
         {authError ? (
-          <p
+          <div
             role="alert"
             className="rounded-md bg-destructive/10 px-3 py-2 text-sm text-destructive"
           >
-            {messageFor(authError)}
-          </p>
+            <p>{messageFor(authError)}</p>
+            <p className="mt-1 text-xs leading-5 text-destructive/90">
+              {t('signInFailureHint')}
+            </p>
+          </div>
         ) : null}
 
-        <Button type="submit" className="w-full" disabled={submitting}>
-          {submitting ? t('signingIn') : t('submitSignIn')}
-        </Button>
+        <div className="space-y-1.5">
+          <Button type="submit" className="w-full" disabled={submitting}>
+            {submitting ? t('signingIn') : t('submitSignIn')}
+          </Button>
+          <p role="status" aria-live="polite" className="min-h-4 text-xs text-muted-foreground">
+            {submitting ? t('signInWaiting') : ''}
+          </p>
+        </div>
       </form>
 
-      <p className="text-sm text-muted-foreground">
-        {t('noAccount')}{' '}
-        <Link href="/sign-up" className="font-medium text-primary hover:underline">
-          {t('createAccount')}
-        </Link>
-      </p>
-      <p className="text-xs text-muted-foreground">{t('signUpDisabledHint')}</p>
+      <div className="space-y-2 border-t border-border pt-4">
+        <p className="text-sm text-muted-foreground">
+          {t('noAccount')}{' '}
+          <Link href="/sign-up" className="font-medium text-primary hover:underline">
+            {t('createAccount')}
+          </Link>
+        </p>
+        <p className="text-xs leading-5 text-muted-foreground">{t('recoveryHint')}</p>
+        <p className="text-xs leading-5 text-muted-foreground">{t('signUpDisabledHint')}</p>
+      </div>
     </div>
   );
 }

@@ -15,7 +15,8 @@ import {
   Users,
 } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
-import { useEffect, useState } from 'react';
+import { useSearchParams } from 'next/navigation';
+import { Suspense, useEffect, useState } from 'react';
 import {
   Badge,
   Button,
@@ -32,6 +33,7 @@ import {
   SelectItem,
   SelectTrigger,
   SelectValue,
+  Skeleton,
   Table,
   TableBody,
   TableCell,
@@ -50,6 +52,7 @@ import {
   TASK_PRIORITIES,
   TASK_STATUSES,
 } from '@p01/shared';
+import { useRouter } from '@/i18n/navigation';
 import { formatDate, formatDateTime } from '@/lib/format';
 import { hasPermission } from '@/lib/permissions';
 import { useDecisions, useMeetings, useProjectMembers, useTasks } from '@/lib/queries';
@@ -65,6 +68,7 @@ import {
   TaskFormDialog,
 } from '@/components/p2/collaboration-dialogs';
 import { ExportMenu } from '@/components/p2/export-menu';
+import { MobileRecordCard, MobileRecordList } from '@/components/p2/record-list';
 import { statusTone } from '@/components/p2/status';
 
 const PAGE_SIZE = 20;
@@ -121,15 +125,17 @@ function Pagination({
 function MeetingsTab({
   tenantId,
   projectId,
+  initialSearch,
 }: {
   readonly tenantId: string;
   readonly projectId: string;
+  readonly initialSearch?: string;
 }) {
   const t = useTranslations('meetings');
   const common = useTranslations('common');
   const locale = useLocale();
   const { permissions } = useWorkspace();
-  const [search, setSearch] = useState('');
+  const [search, setSearch] = useState(initialSearch ?? '');
   const [status, setStatus] = useState('');
   const [type, setType] = useState('');
   const [page, setPage] = useState(1);
@@ -148,6 +154,12 @@ function MeetingsTab({
   useEffect(() => {
     setPage(1);
   }, [debouncedSearch, status, type]);
+
+  useEffect(() => {
+    if (initialSearch !== undefined) {
+      setSearch(initialSearch);
+    }
+  }, [initialSearch]);
 
   const canManage = hasPermission(permissions, 'meeting:manage');
   const total = meetings.data?.total ?? 0;
@@ -225,7 +237,9 @@ function MeetingsTab({
         </div>
       </Card>
 
-      {meetings.isError ? (
+      {meetings.isPending && !meetings.data ? (
+        <Skeleton className="h-72 w-full" />
+      ) : meetings.isError ? (
         <ErrorState
           title={common('errorTitle')}
           description={common('errorBody')}
@@ -249,7 +263,8 @@ function MeetingsTab({
           }
         />
       ) : (
-        <Card>
+        <>
+        <Card className="hidden md:block">
           <Table>
             <TableHeader>
               <TableRow>
@@ -310,6 +325,50 @@ function MeetingsTab({
             </TableBody>
           </Table>
         </Card>
+        <MobileRecordList label={t('tabs.meetings')}>
+          {items.map((meeting) => (
+            <MobileRecordCard
+              key={meeting.id}
+              reference={meeting.reference}
+              status={
+                <Badge variant={statusTone(meeting.status)}>
+                  {t(`statuses.${meeting.status}`)}
+                </Badge>
+              }
+              actions={
+                canManage ? (
+                  <DropdownMenu>
+                    <DropdownMenuTrigger asChild>
+                      <Button variant="ghost" size="icon" aria-label={common('actions')}>
+                        <MoreHorizontal aria-hidden="true" />
+                      </Button>
+                    </DropdownMenuTrigger>
+                    <DropdownMenuContent align="end">
+                      <DropdownMenuItem onSelect={() => setEditing(meeting)}>
+                        <Pencil aria-hidden="true" />
+                        {common('edit')}
+                      </DropdownMenuItem>
+                      <DropdownMenuItem onSelect={() => setDecisionFor(meeting)}>
+                        <Gavel aria-hidden="true" />
+                        {t('addDecision')}
+                      </DropdownMenuItem>
+                    </DropdownMenuContent>
+                  </DropdownMenu>
+                ) : undefined
+              }
+              title={meeting.title}
+              subtitle={meeting.location ?? undefined}
+              meta={[
+                { label: t('table.type'), value: t(`types.${meeting.type}`) },
+                {
+                  label: t('table.scheduledAt'),
+                  value: formatDateTime(meeting.scheduledAt, locale),
+                },
+              ]}
+            />
+          ))}
+        </MobileRecordList>
+        </>
       )}
 
       <Pagination page={page} pages={pages} total={total} onChange={setPage} />
@@ -345,15 +404,18 @@ function MeetingsTab({
 function DecisionsTab({
   tenantId,
   projectId,
+  initialSearch,
 }: {
   readonly tenantId: string;
   readonly projectId: string;
+  readonly initialSearch?: string;
 }) {
   const t = useTranslations('decisions');
+  const meetingsT = useTranslations('meetings');
   const common = useTranslations('common');
   const locale = useLocale();
   const { permissions } = useWorkspace();
-  const [search, setSearch] = useState('');
+  const [search, setSearch] = useState(initialSearch ?? '');
   const [status, setStatus] = useState('');
   const [page, setPage] = useState(1);
   const debouncedSearch = useDebouncedValue(search, 300);
@@ -371,6 +433,12 @@ function DecisionsTab({
   useEffect(() => {
     setPage(1);
   }, [debouncedSearch, status]);
+
+  useEffect(() => {
+    if (initialSearch !== undefined) {
+      setSearch(initialSearch);
+    }
+  }, [initialSearch]);
 
   const canManage = hasPermission(permissions, 'meeting:manage');
   const total = decisions.data?.total ?? 0;
@@ -438,7 +506,9 @@ function DecisionsTab({
         </div>
       </Card>
 
-      {decisions.isError ? (
+      {decisions.isPending && !decisions.data ? (
+        <Skeleton className="h-72 w-full" />
+      ) : decisions.isError ? (
         <ErrorState
           title={common('errorTitle')}
           description={common('errorBody')}
@@ -462,7 +532,8 @@ function DecisionsTab({
           }
         />
       ) : (
-        <Card>
+        <>
+        <Card className="hidden md:block">
           <Table>
             <TableHeader>
               <TableRow>
@@ -524,6 +595,47 @@ function DecisionsTab({
             </TableBody>
           </Table>
         </Card>
+        <MobileRecordList label={meetingsT('tabs.decisions')}>
+          {items.map((decision) => (
+            <MobileRecordCard
+              key={decision.id}
+              reference={decision.reference}
+              status={
+                <Badge variant={statusTone(decision.status)}>
+                  {t(`statuses.${decision.status}`)}
+                </Badge>
+              }
+              actions={
+                <DropdownMenu>
+                  <DropdownMenuTrigger asChild>
+                    <Button variant="ghost" size="icon" aria-label={common('actions')}>
+                      <MoreHorizontal aria-hidden="true" />
+                    </Button>
+                  </DropdownMenuTrigger>
+                  <DropdownMenuContent align="end">
+                    <DropdownMenuItem onSelect={() => setDetail(decision)}>
+                      <Eye aria-hidden="true" />
+                      {t('open')}
+                    </DropdownMenuItem>
+                    {canManage ? (
+                      <DropdownMenuItem onSelect={() => setEditing(decision)}>
+                        <Pencil aria-hidden="true" />
+                        {common('edit')}
+                      </DropdownMenuItem>
+                    ) : null}
+                  </DropdownMenuContent>
+                </DropdownMenu>
+              }
+              title={decision.title}
+              onTitleClick={() => setDetail(decision)}
+              meta={[
+                { label: t('table.owner'), value: memberName(decision.ownerId) },
+                { label: t('table.dueDate'), value: formatDate(decision.dueDate, locale) },
+              ]}
+            />
+          ))}
+        </MobileRecordList>
+        </>
       )}
 
       <Pagination page={page} pages={pages} total={total} onChange={setPage} />
@@ -559,15 +671,18 @@ function DecisionsTab({
 function TasksTab({
   tenantId,
   projectId,
+  initialSearch,
 }: {
   readonly tenantId: string;
   readonly projectId: string;
+  readonly initialSearch?: string;
 }) {
   const t = useTranslations('tasks');
+  const meetingsT = useTranslations('meetings');
   const common = useTranslations('common');
   const locale = useLocale();
   const { permissions } = useWorkspace();
-  const [search, setSearch] = useState('');
+  const [search, setSearch] = useState(initialSearch ?? '');
   const [status, setStatus] = useState('');
   const [priority, setPriority] = useState('');
   const [overdue, setOverdue] = useState(false);
@@ -588,6 +703,12 @@ function TasksTab({
   useEffect(() => {
     setPage(1);
   }, [debouncedSearch, status, priority, overdue]);
+
+  useEffect(() => {
+    if (initialSearch !== undefined) {
+      setSearch(initialSearch);
+    }
+  }, [initialSearch]);
 
   const canManage = hasPermission(permissions, 'task:manage');
   const total = tasks.data?.total ?? 0;
@@ -682,7 +803,9 @@ function TasksTab({
         </div>
       </Card>
 
-      {tasks.isError ? (
+      {tasks.isPending && !tasks.data ? (
+        <Skeleton className="h-72 w-full" />
+      ) : tasks.isError ? (
         <ErrorState
           title={common('errorTitle')}
           description={common('errorBody')}
@@ -706,7 +829,8 @@ function TasksTab({
           }
         />
       ) : (
-        <Card>
+        <>
+        <Card className="hidden md:block">
           <Table>
             <TableHeader>
               <TableRow>
@@ -769,6 +893,50 @@ function TasksTab({
             </TableBody>
           </Table>
         </Card>
+        <MobileRecordList label={meetingsT('tabs.tasks')}>
+          {items.map((task) => (
+            <MobileRecordCard
+              key={task.id}
+              reference={task.reference}
+              status={
+                <div className="flex flex-wrap gap-1.5">
+                  <Badge variant={statusTone(task.status)}>
+                    {t(`statuses.${task.status}`)}
+                  </Badge>
+                  <Badge variant={statusTone(task.priority)}>
+                    {t(`priorities.${task.priority}`)}
+                  </Badge>
+                </div>
+              }
+              actions={
+                <div className="flex items-center gap-1">
+                  <TaskCompleteButton tenantId={tenantId} projectId={projectId} task={task} />
+                  <DropdownMenu>
+                    <DropdownMenuTrigger asChild>
+                      <Button variant="ghost" size="icon" aria-label={common('actions')}>
+                        <MoreHorizontal aria-hidden="true" />
+                      </Button>
+                    </DropdownMenuTrigger>
+                    <DropdownMenuContent align="end">
+                      {canManage ? (
+                        <DropdownMenuItem onSelect={() => setEditing(task)}>
+                          <Pencil aria-hidden="true" />
+                          {common('edit')}
+                        </DropdownMenuItem>
+                      ) : null}
+                    </DropdownMenuContent>
+                  </DropdownMenu>
+                </div>
+              }
+              title={task.title}
+              meta={[
+                { label: t('table.assignee'), value: memberName(task.assigneeId) },
+                { label: t('table.dueDate'), value: formatDate(task.dueDate, locale) },
+              ]}
+            />
+          ))}
+        </MobileRecordList>
+        </>
       )}
 
       <Pagination page={page} pages={pages} total={total} onChange={setPage} />
@@ -789,10 +957,15 @@ function TasksTab({
   );
 }
 
-export default function MeetingsPage() {
+function MeetingsPageContent() {
   const t = useTranslations('meetings');
+  const router = useRouter();
+  const searchParams = useSearchParams();
   const { tenant } = useWorkspace();
   const { project } = useProjectContext();
+  const tabParam = searchParams.get('tab');
+  const activeTab = tabParam === 'decisions' || tabParam === 'tasks' ? tabParam : 'meetings';
+  const searchParam = searchParams.get('search') ?? undefined;
 
   return (
     <div className="space-y-5">
@@ -801,22 +974,48 @@ export default function MeetingsPage() {
         <p className="max-w-3xl text-sm text-muted-foreground">{t('subtitle')}</p>
       </div>
 
-      <Tabs defaultValue="meetings">
+      <Tabs
+        value={activeTab}
+        onValueChange={(value) => {
+          router.replace(
+            `/t/${tenant.slug}/p/${project.id}/meetings${value === 'meetings' ? '' : `?tab=${value}`}`,
+          );
+        }}
+      >
         <TabsList>
           <TabsTrigger value="meetings">{t('tabs.meetings')}</TabsTrigger>
           <TabsTrigger value="decisions">{t('tabs.decisions')}</TabsTrigger>
           <TabsTrigger value="tasks">{t('tabs.tasks')}</TabsTrigger>
         </TabsList>
         <TabsContent value="meetings">
-          <MeetingsTab tenantId={tenant.id} projectId={project.id} />
+          <MeetingsTab tenantId={tenant.id} projectId={project.id} initialSearch={searchParam} />
         </TabsContent>
         <TabsContent value="decisions">
-          <DecisionsTab tenantId={tenant.id} projectId={project.id} />
+          <DecisionsTab tenantId={tenant.id} projectId={project.id} initialSearch={searchParam} />
         </TabsContent>
         <TabsContent value="tasks">
-          <TasksTab tenantId={tenant.id} projectId={project.id} />
+          <TasksTab tenantId={tenant.id} projectId={project.id} initialSearch={searchParam} />
         </TabsContent>
       </Tabs>
     </div>
+  );
+}
+
+export default function MeetingsPage() {
+  return (
+    <Suspense
+      fallback={
+        <div className="space-y-4" aria-busy="true">
+          <div className="space-y-2">
+            <Skeleton className="h-8 w-56" />
+            <Skeleton className="h-4 w-96 max-w-full" />
+          </div>
+          <Skeleton className="h-10 w-72 max-w-full" />
+          <Skeleton className="h-72 w-full" />
+        </div>
+      }
+    >
+      <MeetingsPageContent />
+    </Suspense>
   );
 }

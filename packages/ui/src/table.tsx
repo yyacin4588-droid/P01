@@ -1,9 +1,22 @@
 import type * as React from 'react';
 import { cn } from './lib/cn';
 
-export function Table({ className, ...props }: React.ComponentProps<'table'>) {
+export function Table({
+  className,
+  containerClassName,
+  label,
+  ...props
+}: React.ComponentProps<'table'> & {
+  readonly containerClassName?: string;
+  readonly label?: string;
+}) {
   return (
-    <div className="relative w-full overflow-x-auto">
+    <div
+      role={label ? 'region' : undefined}
+      aria-label={label}
+      tabIndex={label ? 0 : undefined}
+      className={cn('relative w-full overflow-x-auto', containerClassName)}
+    >
       <table className={cn('w-full caption-bottom text-sm', className)} {...props} />
     </div>
   );

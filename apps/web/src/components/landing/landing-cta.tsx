@@ -27,7 +27,7 @@ export async function LandingCta() {
                 {t('cta.body')}
               </p>
             </div>
-            <div className="flex flex-wrap gap-3">
+            <div className="flex flex-col items-stretch gap-3 sm:flex-row sm:flex-wrap sm:items-center">
               <Link
                 href="/sign-up"
                 className={cn(
@@ -45,7 +45,7 @@ export async function LandingCta() {
                   'border-primary-foreground/35 bg-transparent text-primary-foreground hover:bg-primary-foreground/10 hover:text-primary-foreground',
                 )}
               >
-                {t('cta.secondary')}
+                {t('cta.existingAccount')}
               </Link>
             </div>
           </div>

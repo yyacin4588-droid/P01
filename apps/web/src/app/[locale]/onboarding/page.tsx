@@ -4,7 +4,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { createTenantSchema } from '@p01/schemas';
 import { ArrowRight, Building2 } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
-import { useEffect } from 'react';
+import { useEffect, useRef } from 'react';
 import { Controller, useForm } from 'react-hook-form';
 import { toast } from 'sonner';
 import type { z } from 'zod';
@@ -27,6 +27,7 @@ import {
   Skeleton,
 } from '@p01/ui';
 import { LanguageSwitcher } from '@/components/language-switcher';
+import { ThemeToggle } from '@/components/theme-toggle';
 import { Link, useRouter } from '@/i18n/navigation';
 import { routing, type AppLocale } from '@/i18n/routing';
 import { isAuthError } from '@/lib/api';
@@ -45,6 +46,7 @@ export default function OnboardingPage() {
   const me = useMe();
   const createTenant = useCreateTenant();
   const errorMessage = useErrorMessage();
+  const rootErrorRef = useRef<HTMLParagraphElement>(null);
 
   const {
     register,
@@ -61,6 +63,8 @@ export default function OnboardingPage() {
       currency: 'MAD',
       timezone: 'Africa/Casablanca',
     },
+    shouldFocusError: true,
+    shouldUnregister: false,
   });
 
   useEffect(() => {
@@ -77,6 +81,7 @@ export default function OnboardingPage() {
       router.refresh();
     } catch (error) {
       setError('root', { message: errorMessage(error) });
+      requestAnimationFrame(() => rootErrorRef.current?.focus());
     }
   });
 
@@ -104,15 +109,26 @@ export default function OnboardingPage() {
           </span>
           <span className="text-sm font-semibold">{common('appName')}</span>
         </Link>
-        <LanguageSwitcher compact />
+        <div className="flex items-center gap-1">
+          <LanguageSwitcher compact />
+          <ThemeToggle />
+        </div>
       </header>
 
       <div className="mx-auto w-full max-w-2xl space-y-6 p-4 py-10 sm:p-6">
+        <div className="space-y-1.5">
+          <p className="font-mono text-[11px] font-medium uppercase tracking-[0.16em] text-primary">
+            {t('eyebrow')}
+          </p>
+          <h1 className="text-2xl font-semibold tracking-tight">{t('title')}</h1>
+          <p className="text-sm leading-6 text-muted-foreground">{t('subtitle')}</p>
+        </div>
+
         {memberships.length > 0 ? (
           <Card>
             <CardHeader>
-              <CardTitle>{t('selectCompany')}</CardTitle>
-              <CardDescription>{t('welcome', { name: me.data?.user.name ?? '' })}</CardDescription>
+              <CardTitle>{t('joinWorkspace')}</CardTitle>
+              <CardDescription>{t('joinWorkspaceBody')}</CardDescription>
             </CardHeader>
             <CardContent className="space-y-2">
               {memberships.map((membership) => (
@@ -142,30 +158,37 @@ export default function OnboardingPage() {
 
         <Card>
           <CardHeader>
-            <CardTitle>{t('title')}</CardTitle>
-            <CardDescription>{t('subtitle')}</CardDescription>
+            <CardTitle>{t('createWorkspace')}</CardTitle>
+            <CardDescription>{t('createWorkspaceBody')}</CardDescription>
           </CardHeader>
-          <CardContent>
+          <CardContent className="space-y-4">
+            <div className="rounded-lg border border-primary/25 bg-primary/5 p-3 text-xs leading-5">
+              <p className="font-medium text-foreground">{t('destinationTitle')}</p>
+              <p className="mt-1 text-muted-foreground">{t('destinationBody')}</p>
+            </div>
+
             <form
               onSubmit={(event) => {
                 void onSubmit(event);
               }}
               className="space-y-4"
               noValidate
+              aria-busy={createTenant.isPending}
             >
               <Field>
                 <Label htmlFor="tenant-name">{t('name')}</Label>
                 <Input
                   id="tenant-name"
-                  autoFocus
+                  autoFocus={memberships.length === 0}
                   autoComplete="organization"
+                  enterKeyHint="next"
                   placeholder={t('namePlaceholder')}
                   aria-invalid={errors.name ? true : undefined}
                   aria-describedby={errors.name ? 'tenant-name-error' : undefined}
                   {...register('name')}
                 />
                 <FieldError id="tenant-name-error">
-                  {errors.name ? common('required') : null}
+                  {errors.name ? t('nameRequired') : null}
                 </FieldError>
               </Field>
 
@@ -175,9 +198,12 @@ export default function OnboardingPage() {
                   id="tenant-slug"
                   dir="ltr"
                   autoComplete="off"
+                  enterKeyHint="next"
                   placeholder="my-company"
                   aria-invalid={errors.slug ? true : undefined}
-                  aria-describedby="tenant-slug-hint"
+                  aria-describedby={
+                    errors.slug ? 'tenant-slug-hint tenant-slug-error' : 'tenant-slug-hint'
+                  }
                   {...register('slug', {
                     setValueAs: (value: string) => (value.trim() === '' ? undefined : value.trim()),
                   })}
@@ -185,7 +211,9 @@ export default function OnboardingPage() {
                 <p id="tenant-slug-hint" className="text-xs text-muted-foreground">
                   {t('slugHint')}
                 </p>
-                <FieldError>{errors.slug ? t('slugHint') : null}</FieldError>
+                <FieldError id="tenant-slug-error">
+                  {errors.slug ? t('slugInvalid') : null}
+                </FieldError>
               </Field>
 
               <div className="grid gap-4 sm:grid-cols-2">
@@ -222,12 +250,16 @@ export default function OnboardingPage() {
                     dir="ltr"
                     maxLength={3}
                     className="uppercase"
+                    enterKeyHint="next"
                     aria-invalid={errors.currency ? true : undefined}
+                    aria-describedby={errors.currency ? 'tenant-currency-error' : undefined}
                     {...register('currency', {
                       setValueAs: (value: string) => value.trim().toUpperCase(),
                     })}
                   />
-                  <FieldError>{errors.currency ? t('currency') : null}</FieldError>
+                  <FieldError id="tenant-currency-error">
+                    {errors.currency ? t('currencyInvalid') : null}
+                  </FieldError>
                 </Field>
               </div>
 
@@ -237,24 +269,39 @@ export default function OnboardingPage() {
                   id="tenant-timezone"
                   dir="ltr"
                   autoComplete="off"
+                  enterKeyHint="done"
                   aria-invalid={errors.timezone ? true : undefined}
+                  aria-describedby={errors.timezone ? 'tenant-timezone-error' : undefined}
                   {...register('timezone')}
                 />
-                <FieldError>{errors.timezone ? t('timezone') : null}</FieldError>
+                <FieldError id="tenant-timezone-error">
+                  {errors.timezone ? t('timezoneInvalid') : null}
+                </FieldError>
               </Field>
 
               {errors.root?.message ? (
                 <p
+                  ref={rootErrorRef}
                   role="alert"
-                  className="rounded-md bg-destructive/10 px-3 py-2 text-sm text-destructive"
+                  tabIndex={-1}
+                  className="rounded-md bg-destructive/10 px-3 py-2 text-sm text-destructive focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                 >
                   {errors.root.message}
                 </p>
               ) : null}
 
-              <Button type="submit" className="w-full" disabled={createTenant.isPending}>
-                {createTenant.isPending ? t('creating') : t('create')}
-              </Button>
+              <div className="space-y-1.5">
+                <Button type="submit" className="w-full" disabled={createTenant.isPending}>
+                  {createTenant.isPending ? t('creating') : t('create')}
+                </Button>
+                <p
+                  role="status"
+                  aria-live="polite"
+                  className="min-h-4 text-xs text-muted-foreground"
+                >
+                  {createTenant.isPending ? t('creating') : ''}
+                </p>
+              </div>
             </form>
           </CardContent>
         </Card>

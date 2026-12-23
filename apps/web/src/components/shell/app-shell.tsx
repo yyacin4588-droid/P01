@@ -1,7 +1,7 @@
 'use client';
 
 import { useParams } from 'next/navigation';
-import { useCallback, useEffect, useState, type ReactNode } from 'react';
+import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 import { useTranslations } from 'next-intl';
 import { Dialog, DialogContent, DialogTitle, cn } from '@p01/ui';
 import { SearchPalette } from './search-palette';
@@ -17,6 +17,7 @@ export function AppShell({ children }: { readonly children: ReactNode }) {
   const [collapsed, setCollapsed] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
+  const menuTriggerRef = useRef<HTMLButtonElement | null>(null);
 
   useEffect(() => {
     try {
@@ -66,7 +67,13 @@ export function AppShell({ children }: { readonly children: ReactNode }) {
           collapsed ? 'lg:ps-16' : 'lg:ps-64',
         )}
       >
-        <Topbar onOpenMenu={() => setMobileOpen(true)} onOpenSearch={() => setSearchOpen(true)} />
+        <Topbar
+          onOpenMenu={(trigger) => {
+            menuTriggerRef.current = trigger;
+            setMobileOpen(true);
+          }}
+          onOpenSearch={() => setSearchOpen(true)}
+        />
         <main id="main-content" className="mx-auto w-full max-w-[1600px] flex-1 p-4 lg:p-6">
           <div className="animate-fade-in">{children}</div>
         </main>
@@ -74,8 +81,13 @@ export function AppShell({ children }: { readonly children: ReactNode }) {
 
       <Dialog open={mobileOpen} onOpenChange={setMobileOpen}>
         <DialogContent
+          animation="drawer-start"
           className="inset-y-0 start-0 end-auto m-0 h-dvh w-72 max-w-[85vw] rounded-none border-0 p-0"
           closeLabel={t('menuTitle')}
+          onCloseAutoFocus={(event) => {
+            event.preventDefault();
+            menuTriggerRef.current?.focus();
+          }}
         >
           <DialogTitle className="sr-only">{t('menuTitle')}</DialogTitle>
           <SidebarNav onNavigate={() => setMobileOpen(false)} />

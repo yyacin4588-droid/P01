@@ -2,7 +2,7 @@
 
 import { zodResolver } from '@hookform/resolvers/zod';
 import { createQuantitySchema } from '@p01/schemas';
-import { CERTIFICATION_STATUSES, MATERIAL_UNITS, STATEMENT_STATUSES } from '@p01/shared';
+import { CERTIFICATION_FILTER_STATUSES, MATERIAL_UNITS, STATEMENT_STATUSES } from '@p01/shared';
 import { ChevronLeft, ChevronRight, FileSpreadsheet, Pencil, Plus, Search } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
 import { useEffect, useMemo, useState } from 'react';
@@ -541,7 +541,7 @@ export function QuantitiesTab({
         }
       >
         <div className="overflow-x-auto">
-          <Table>
+          <Table label={t('tabs.quantities')}>
             <TableHeader>
               <TableRow>
                 <TableHead>{t('fields.code')}</TableHead>
@@ -899,11 +899,17 @@ const CERTIFICATION_TRANSITIONS: Readonly<Record<string, readonly string[]>> = {
   certified: [],
 };
 
-export function CertificationsTab({ tenantId, projectId, structure, canManage }: FinanceTabProps) {
+export function CertificationsTab({
+  tenantId,
+  projectId,
+  structure,
+  canManage,
+  initialStatus,
+}: FinanceTabProps & { readonly initialStatus?: string }) {
   const t = useTranslations('finance');
   const locale = useLocale();
   const errorMessage = useErrorMessage();
-  const [status, setStatus] = useState('');
+  const [status, setStatus] = useState(initialStatus ?? '');
   const [page, setPage] = useState(1);
   const [dialogOpen, setDialogOpen] = useState(false);
   const certifications = useCertifications(tenantId, projectId, {
@@ -938,7 +944,7 @@ export function CertificationsTab({ tenantId, projectId, structure, canManage }:
           setStatus(value);
           setPage(1);
         }}
-        statuses={CERTIFICATION_STATUSES}
+        statuses={CERTIFICATION_FILTER_STATUSES}
         allLabel={t('allStatuses')}
         ariaLabel={t('filterStatus')}
         labels={(value) => t(`certificationStatuses.${value}`)}
@@ -961,7 +967,7 @@ export function CertificationsTab({ tenantId, projectId, structure, canManage }:
         }
       >
         <div className="overflow-x-auto">
-          <Table>
+          <Table label={t('tabs.certifications')}>
             <TableHeader>
               <TableRow>
                 <TableHead>{t('fields.reference')}</TableHead>
@@ -1321,7 +1327,7 @@ export function StatementsTab({ tenantId, projectId, canManage }: FinanceTabProp
         }
       >
         <div className="overflow-x-auto">
-          <Table>
+          <Table label={t('tabs.statements')}>
             <TableHeader>
               <TableRow>
                 <TableHead>{t('fields.reference')}</TableHead>

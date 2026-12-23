@@ -33,7 +33,9 @@ export async function startTestApp(): Promise<INestApplication> {
 }
 
 export function createAgent(app: INestApplication): TestAgent {
-  return request.agent(app.getHttpServer());
+  // Test agents emulate a same-origin browser session: Better Auth's origin
+  // check is always active and rejects cookie-bearing requests without Origin.
+  return request.agent(app.getHttpServer()).set('Origin', 'http://localhost:3000');
 }
 
 export function generateTotpCode(totpUri: string): string {

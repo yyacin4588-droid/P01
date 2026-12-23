@@ -11,7 +11,7 @@ import { LandingHeader } from '@/components/landing/landing-header';
 import { LandingHero } from '@/components/landing/landing-hero';
 import { LandingLifecycle } from '@/components/landing/landing-lifecycle';
 import { LandingSecurity } from '@/components/landing/landing-security';
-import { LandingShowcase } from '@/components/landing/landing-showcase';
+import { LandingRoles } from '@/components/landing/landing-roles';
 import { routing } from '@/i18n/routing';
 import { SESSION_COOKIE_PREFIX, SITE_URL } from '@/lib/config';
 
@@ -89,7 +89,7 @@ export default async function LandingPage({
         <LandingHero />
         <LandingCapabilities />
         <LandingLifecycle />
-        <LandingShowcase />
+        <LandingRoles />
         <LandingSecurity />
         <LandingCta />
       </main>

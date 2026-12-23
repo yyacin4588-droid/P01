@@ -17,7 +17,7 @@ import { hasPermission } from '@/lib/permissions';
 import { useProjectDirectory } from '@/lib/queries';
 import { useWorkspace } from '@/components/workspace/workspace-context';
 
-export function ProjectSwitcher() {
+export function ProjectSwitcher({ compact = false }: { readonly compact?: boolean } = {}) {
   const t = useTranslations('topbar');
   const projectsT = useTranslations('projects');
   const router = useRouter();
@@ -35,13 +35,19 @@ export function ProjectSwitcher() {
         <Button
           variant="ghost"
           size="sm"
-          className="hidden max-w-44 gap-1.5 md:inline-flex xl:max-w-56 2xl:max-w-64"
+          className={
+            compact
+              ? 'inline-flex h-11 min-w-0 flex-1 justify-start gap-1.5 px-2 text-xs font-medium'
+              : 'hidden max-w-44 gap-1.5 md:inline-flex xl:max-w-56 2xl:max-w-64'
+          }
           title={current?.name ?? t('projects')}
           aria-label={`${t('switchProject')}: ${current?.name ?? t('projects')}`}
         >
-          <FolderKanban aria-hidden="true" className="text-muted-foreground" />
-          <span className="max-w-32 truncate xl:max-w-44">{current?.name ?? t('projects')}</span>
-          <ChevronsUpDown aria-hidden="true" className="text-muted-foreground" />
+          <FolderKanban aria-hidden="true" className="shrink-0 text-muted-foreground" />
+          <span className={compact ? 'min-w-0 flex-1 truncate' : 'max-w-32 truncate xl:max-w-44'}>
+            {current?.name ?? t('projects')}
+          </span>
+          <ChevronsUpDown aria-hidden="true" className="shrink-0 text-muted-foreground" />
         </Button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="start" className="w-72">

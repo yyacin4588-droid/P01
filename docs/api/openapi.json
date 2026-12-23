@@ -16,6 +16,54 @@
         ]
       }
     },
+    "/api/v1/tenants/{tenantId}/search": {
+      "get": {
+        "operationId": "SearchController_search",
+        "parameters": [
+          {
+            "name": "projectId",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "q",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "minLength": 2,
+              "maxLength": 100
+            }
+          },
+          {
+            "name": "tenantId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Search permitted tenant and project resources",
+        "tags": [
+          "search"
+        ]
+      }
+    },
     "/api/v1/me": {
       "get": {
         "operationId": "MeController_me",
@@ -797,7 +845,21 @@
     "/api/v1/tenants/{tenantId}/projects/{projectId}/documents": {
       "get": {
         "operationId": "DocumentsController_list",
-        "parameters": [],
+        "parameters": [
+          {
+            "name": "missingVersion",
+            "required": false,
+            "in": "query",
+            "description": "Filter documents that have no current version when true",
+            "schema": {
+              "enum": [
+                "true",
+                "false"
+              ],
+              "type": "string"
+            }
+          }
+        ],
         "responses": {
           "200": {
             "description": ""

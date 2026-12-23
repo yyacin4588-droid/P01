@@ -1,3 +1,4 @@
+import { requireOptionalNativeModule } from 'expo';
 import { useEffect, useState } from 'react';
 
 interface SpeechSubscription {
@@ -39,6 +40,13 @@ export function useSpeechModule(): SpeechModuleLike | null | undefined {
 
   useEffect(() => {
     let active = true;
+    // The package evaluates requireNativeModule at import time, which throws in
+    // Expo Go because that binary does not ship the speech native module. Check
+    // for the module first so the screen stays usable and dictation is hidden.
+    if (!requireOptionalNativeModule('ExpoSpeechRecognition')) {
+      setModule(null);
+      return;
+    }
     import('expo-speech-recognition')
       .then((loaded) => {
         if (active) setModule(loaded.ExpoSpeechRecognitionModule);

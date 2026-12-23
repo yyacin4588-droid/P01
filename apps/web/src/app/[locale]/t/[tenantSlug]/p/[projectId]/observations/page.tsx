@@ -14,7 +14,8 @@ import {
   TriangleAlert,
 } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
-import { useEffect, useState } from 'react';
+import { useSearchParams } from 'next/navigation';
+import { Suspense, useEffect, useState } from 'react';
 import {
   Badge,
   Button,
@@ -49,6 +50,7 @@ import {
   SNAG_PRIORITIES,
   SNAG_STATUSES,
 } from '@p01/shared';
+import { useRouter } from '@/i18n/navigation';
 import { formatDate, formatNumber } from '@/lib/format';
 import { hasPermission } from '@/lib/permissions';
 import { useDashboardStream } from '@/lib/dashboard-stream';
@@ -58,6 +60,8 @@ import type { ObservationRecord, SnagRecord } from '@/lib/types';
 import { useProjectContext } from '@/components/projects/project-context';
 import { useWorkspace } from '@/components/workspace/workspace-context';
 import { KpiCard } from '@/components/p2/kpi';
+import { AnalyticsPanel } from '@/components/p2/analytics-panel';
+import { MobileRecordCard, MobileRecordList } from '@/components/p2/record-list';
 import { ExportMenu } from '@/components/p2/export-menu';
 import {
   ObservationFormDialog,
@@ -87,20 +91,24 @@ function PageSkeleton() {
 function ObservationsTab({
   tenantId,
   projectId,
+  initialSearch,
+  initialCreateOpen,
 }: {
   readonly tenantId: string;
   readonly projectId: string;
+  readonly initialSearch?: string;
+  readonly initialCreateOpen?: boolean;
 }) {
   const t = useTranslations('observations');
   const common = useTranslations('common');
   const locale = useLocale();
   const { permissions } = useWorkspace();
-  const [search, setSearch] = useState('');
+  const [search, setSearch] = useState(initialSearch ?? '');
   const [status, setStatus] = useState('');
   const [severity, setSeverity] = useState('');
   const [page, setPage] = useState(1);
   const debouncedSearch = useDebouncedValue(search, 300);
-  const [createOpen, setCreateOpen] = useState(false);
+  const [createOpen, setCreateOpen] = useState(Boolean(initialCreateOpen));
   const [editing, setEditing] = useState<ObservationRecord | null>(null);
 
   const observations = useObservations(tenantId, projectId, {
@@ -113,6 +121,18 @@ function ObservationsTab({
   useEffect(() => {
     setPage(1);
   }, [debouncedSearch, status, severity]);
+
+  useEffect(() => {
+    if (initialSearch !== undefined) {
+      setSearch(initialSearch);
+    }
+  }, [initialSearch]);
+
+  useEffect(() => {
+    if (initialCreateOpen) {
+      setCreateOpen(true);
+    }
+  }, [initialCreateOpen]);
 
   const canCreate = hasPermission(permissions, 'observation:create');
   const canUpdate = hasPermission(permissions, 'observation:update');
@@ -215,7 +235,8 @@ function ObservationsTab({
           }
         />
       ) : (
-        <Card>
+        <>
+        <Card className="hidden md:block">
           <Table>
             <TableHeader>
               <TableRow>
@@ -276,6 +297,47 @@ function ObservationsTab({
             </TableBody>
           </Table>
         </Card>
+        <MobileRecordList label={t('table.label')}>
+          {items.map((observation) => (
+            <MobileRecordCard
+              key={observation.id}
+              reference={observation.reference}
+              status={
+                <div className="flex flex-wrap gap-1.5">
+                  <Badge variant={statusTone(observation.severity)}>
+                    {t(`severities.${observation.severity}`)}
+                  </Badge>
+                  <Badge variant={statusTone(observation.status)}>
+                    {t(`statuses.${observation.status}`)}
+                  </Badge>
+                </div>
+              }
+              actions={
+                <DropdownMenu>
+                  <DropdownMenuTrigger asChild>
+                    <Button variant="ghost" size="icon" aria-label={common('actions')}>
+                      <MoreHorizontal aria-hidden="true" />
+                    </Button>
+                  </DropdownMenuTrigger>
+                  <DropdownMenuContent align="end">
+                    {canUpdate ? (
+                      <DropdownMenuItem onSelect={() => setEditing(observation)}>
+                        <Pencil aria-hidden="true" />
+                        {common('edit')}
+                      </DropdownMenuItem>
+                    ) : null}
+                  </DropdownMenuContent>
+                </DropdownMenu>
+              }
+              title={observation.title}
+              subtitle={observation.description ?? undefined}
+              meta={[
+                { label: t('table.dueDate'), value: formatDate(observation.dueDate, locale) },
+              ]}
+            />
+          ))}
+        </MobileRecordList>
+        </>
       )}
 
       {total > 0 ? (
@@ -330,21 +392,27 @@ function ObservationsTab({
 function SnagsTab({
   tenantId,
   projectId,
+  initialSearch,
+  initialCreateOpen,
+  initialOverdue = false,
 }: {
   readonly tenantId: string;
   readonly projectId: string;
+  readonly initialSearch?: string;
+  readonly initialCreateOpen?: boolean;
+  readonly initialOverdue?: boolean;
 }) {
   const t = useTranslations('snags');
   const common = useTranslations('common');
   const locale = useLocale();
   const { permissions } = useWorkspace();
-  const [search, setSearch] = useState('');
+  const [search, setSearch] = useState(initialSearch ?? '');
   const [status, setStatus] = useState('');
   const [priority, setPriority] = useState('');
-  const [overdue, setOverdue] = useState(false);
+  const [overdue, setOverdue] = useState(Boolean(initialOverdue));
   const [page, setPage] = useState(1);
   const debouncedSearch = useDebouncedValue(search, 300);
-  const [createOpen, setCreateOpen] = useState(false);
+  const [createOpen, setCreateOpen] = useState(Boolean(initialCreateOpen));
   const [editing, setEditing] = useState<SnagRecord | null>(null);
   const [detail, setDetail] = useState<SnagRecord | null>(null);
 
@@ -359,6 +427,24 @@ function SnagsTab({
   useEffect(() => {
     setPage(1);
   }, [debouncedSearch, status, priority, overdue]);
+
+  useEffect(() => {
+    if (initialSearch !== undefined) {
+      setSearch(initialSearch);
+    }
+  }, [initialSearch]);
+
+  useEffect(() => {
+    if (initialCreateOpen) {
+      setCreateOpen(true);
+    }
+  }, [initialCreateOpen]);
+
+  useEffect(() => {
+    if (initialOverdue) {
+      setOverdue(true);
+    }
+  }, [initialOverdue]);
 
   const canCreate = hasPermission(permissions, 'snag:create');
   const canUpdate = hasPermission(permissions, 'snag:update');
@@ -474,7 +560,8 @@ function SnagsTab({
           }
         />
       ) : (
-        <Card>
+        <>
+        <Card className="hidden md:block">
           <Table>
             <TableHeader>
               <TableRow>
@@ -538,6 +625,48 @@ function SnagsTab({
             </TableBody>
           </Table>
         </Card>
+        <MobileRecordList label={t('table.label')}>
+          {items.map((snag) => (
+            <MobileRecordCard
+              key={snag.id}
+              reference={snag.reference}
+              status={
+                <div className="flex flex-wrap gap-1.5">
+                  <Badge variant={statusTone(snag.priority)}>
+                    {t(`priorities.${snag.priority}`)}
+                  </Badge>
+                  <Badge variant={statusTone(snag.status)}>{t(`statuses.${snag.status}`)}</Badge>
+                </div>
+              }
+              actions={
+                <DropdownMenu>
+                  <DropdownMenuTrigger asChild>
+                    <Button variant="ghost" size="icon" aria-label={common('actions')}>
+                      <MoreHorizontal aria-hidden="true" />
+                    </Button>
+                  </DropdownMenuTrigger>
+                  <DropdownMenuContent align="end">
+                    <DropdownMenuItem onSelect={() => setDetail(snag)}>
+                      <Eye aria-hidden="true" />
+                      {t('open')}
+                    </DropdownMenuItem>
+                    {canUpdate ? (
+                      <DropdownMenuItem onSelect={() => setEditing(snag)}>
+                        <Pencil aria-hidden="true" />
+                        {common('edit')}
+                      </DropdownMenuItem>
+                    ) : null}
+                  </DropdownMenuContent>
+                </DropdownMenu>
+              }
+              title={snag.title}
+              subtitle={snag.description ?? undefined}
+              meta={[{ label: t('table.dueDate'), value: formatDate(snag.dueDate, locale) }]}
+              onTitleClick={() => setDetail(snag)}
+            />
+          ))}
+        </MobileRecordList>
+        </>
       )}
 
       {total > 0 ? (
@@ -603,17 +732,31 @@ function SnagsTab({
   );
 }
 
-export default function ObservationsPage() {
+function ObservationsPageContent() {
   const t = useTranslations('observations');
   const locale = useLocale();
+  const router = useRouter();
+  const searchParams = useSearchParams();
   const { tenant } = useWorkspace();
   const { project } = useProjectContext();
+  const initialTab = searchParams.get('tab') === 'snags' ? 'snags' : 'observations';
+  const [tab, setTab] = useState(initialTab);
+  const searchParam = searchParams.get('search') ?? undefined;
+  const overdueParam = searchParams.get('overdue') === '1';
+  const openNew = searchParams.get('new') === '1';
+  const [createForTab, setCreateForTab] = useState<string | null>(openNew ? initialTab : null);
+
+  useEffect(() => {
+    setTab(initialTab);
+  }, [initialTab]);
+
+  useEffect(() => {
+    if (openNew) {
+      setCreateForTab(initialTab);
+    }
+  }, [openNew, initialTab]);
   const dashboard = useQualityDashboard(tenant.id, project.id);
   useDashboardStream({ tenantId: tenant.id, projectId: project.id });
-
-  if (dashboard.isPending && !dashboard.data) {
-    return <PageSkeleton />;
-  }
 
   const kpi = dashboard.data?.dashboard;
 
@@ -624,49 +767,79 @@ export default function ObservationsPage() {
         <p className="max-w-3xl text-sm text-muted-foreground">{t('subtitle')}</p>
       </div>
 
-      <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
-        <KpiCard
-          label={t('kpi.openSnags')}
-          value={formatNumber(kpi?.snagsOpen ?? 0, locale)}
-          icon={ShieldAlert}
-          tone="warning"
-          loading={dashboard.isPending}
-        />
-        <KpiCard
-          label={t('kpi.overdueSnags')}
-          value={formatNumber(kpi?.snagsOverdue ?? 0, locale)}
-          icon={Clock3}
-          tone="destructive"
-          loading={dashboard.isPending}
-        />
-        <KpiCard
-          label={t('kpi.closedSnags')}
-          value={formatNumber(kpi?.snagsClosed ?? 0, locale)}
-          icon={CheckCircle2}
-          tone="success"
-          loading={dashboard.isPending}
-        />
-        <KpiCard
-          label={t('kpi.closureRate')}
-          value={`${formatNumber(kpi?.snagClosureRate ?? 0, locale)}%`}
-          icon={TriangleAlert}
-          tone="info"
-          loading={dashboard.isPending}
-        />
-      </div>
-
-      <Tabs defaultValue="observations">
+      <Tabs
+        value={tab}
+        onValueChange={(value) => {
+          setTab(value);
+          setCreateForTab(null);
+          router.replace(
+            `/t/${tenant.slug}/p/${project.id}/observations${value === 'snags' ? '?tab=snags' : ''}`,
+          );
+        }}
+      >
         <TabsList>
           <TabsTrigger value="observations">{t('tabs.observations')}</TabsTrigger>
           <TabsTrigger value="snags">{t('tabs.snags')}</TabsTrigger>
         </TabsList>
         <TabsContent value="observations">
-          <ObservationsTab tenantId={tenant.id} projectId={project.id} />
+          <ObservationsTab
+            tenantId={tenant.id}
+            projectId={project.id}
+            initialSearch={searchParam}
+            initialCreateOpen={createForTab === 'observations'}
+          />
         </TabsContent>
         <TabsContent value="snags">
-          <SnagsTab tenantId={tenant.id} projectId={project.id} />
+          <SnagsTab
+            tenantId={tenant.id}
+            projectId={project.id}
+            initialSearch={searchParam}
+            initialCreateOpen={createForTab === 'snags'}
+            initialOverdue={overdueParam}
+          />
         </TabsContent>
       </Tabs>
+
+      <AnalyticsPanel id="g05-analytics">
+        <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+          <KpiCard
+            label={t('kpi.openSnags')}
+            value={formatNumber(kpi?.snagsOpen ?? 0, locale)}
+            icon={ShieldAlert}
+            tone="warning"
+            loading={dashboard.isPending}
+          />
+          <KpiCard
+            label={t('kpi.overdueSnags')}
+            value={formatNumber(kpi?.snagsOverdue ?? 0, locale)}
+            icon={Clock3}
+            tone="destructive"
+            loading={dashboard.isPending}
+          />
+          <KpiCard
+            label={t('kpi.closedSnags')}
+            value={formatNumber(kpi?.snagsClosed ?? 0, locale)}
+            icon={CheckCircle2}
+            tone="success"
+            loading={dashboard.isPending}
+          />
+          <KpiCard
+            label={t('kpi.closureRate')}
+            value={`${formatNumber(kpi?.snagClosureRate ?? 0, locale)}%`}
+            icon={TriangleAlert}
+            tone="info"
+            loading={dashboard.isPending}
+          />
+        </div>
+      </AnalyticsPanel>
     </div>
+  );
+}
+
+export default function ObservationsPage() {
+  return (
+    <Suspense fallback={<PageSkeleton />}>
+      <ObservationsPageContent />
+    </Suspense>
   );
 }

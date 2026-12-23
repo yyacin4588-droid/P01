@@ -11,6 +11,7 @@ import {
   CardContent,
   EmptyState,
   ErrorState,
+  Label,
   Select,
   SelectContent,
   SelectItem,
@@ -102,44 +103,50 @@ export function BimClashesTab({
     <div className="space-y-4">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div className="flex flex-wrap items-end gap-3">
-          <Select
-            value={status || 'all'}
-            onValueChange={(value) => {
-              setStatus(value === 'all' ? '' : value);
-              setPage(1);
-            }}
-          >
-            <SelectTrigger aria-label={t('clashes.status')} className="w-44">
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="all">{common('all')}</SelectItem>
-              {BIM_CLASH_STATUSES.map((value) => (
-                <SelectItem key={value} value={value}>
-                  {t(`clashes.statuses.${value}`)}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-          <Select
-            value={severity || 'all'}
-            onValueChange={(value) => {
-              setSeverity(value === 'all' ? '' : value);
-              setPage(1);
-            }}
-          >
-            <SelectTrigger aria-label={t('clashes.severity')} className="w-44">
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="all">{common('all')}</SelectItem>
-              {BIM_CLASH_SEVERITIES.map((value) => (
-                <SelectItem key={value} value={value}>
-                  {t(`clashes.severities.${value}`)}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
+          <div className="w-44 space-y-1">
+            <Label>{t('clashes.status')}</Label>
+            <Select
+              value={status || 'all'}
+              onValueChange={(value) => {
+                setStatus(value === 'all' ? '' : value);
+                setPage(1);
+              }}
+            >
+              <SelectTrigger aria-label={t('clashes.status')}>
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="all">{common('all')}</SelectItem>
+                {BIM_CLASH_STATUSES.map((value) => (
+                  <SelectItem key={value} value={value}>
+                    {t(`clashes.statuses.${value}`)}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </div>
+          <div className="w-44 space-y-1">
+            <Label>{t('clashes.severity')}</Label>
+            <Select
+              value={severity || 'all'}
+              onValueChange={(value) => {
+                setSeverity(value === 'all' ? '' : value);
+                setPage(1);
+              }}
+            >
+              <SelectTrigger aria-label={t('clashes.severity')}>
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="all">{common('all')}</SelectItem>
+                {BIM_CLASH_SEVERITIES.map((value) => (
+                  <SelectItem key={value} value={value}>
+                    {t(`clashes.severities.${value}`)}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </div>
         </div>
         {canManage ? (
           <Button onClick={() => setDetectOpen(true)}>

@@ -18,6 +18,7 @@ import {
 import { EMPTY_FIELD_CONTEXT } from '../../src/preferences/storage';
 import { removeCachedPlan } from '../../src/files/cache';
 import { LOCALES, useI18n, type Locale } from '../../src/i18n';
+import { formatRoles } from '../../src/lib/display';
 import { formatDateTime } from '../../src/lib/format';
 import { useSync } from '../../src/sync/context';
 import { useTheme, type ThemeMode } from '../../src/theme';
@@ -159,7 +160,7 @@ export default function ProjectSettingsRoute() {
         <KeyValueRow label={t('settings.account')} value={user?.email ?? t('common.unknown')} />
         <KeyValueRow
           label={t('settings.role')}
-          value={membership?.roles.join(', ') ?? t('common.none')}
+          value={formatRoles(membership?.roles ?? [], t)}
         />
       </Card>
 

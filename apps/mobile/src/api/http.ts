@@ -84,6 +84,9 @@ export async function apiRequest<T>(
   const timeout = setTimeout(() => controller.abort(), options.timeoutMs ?? REQUEST_TIMEOUT_MS);
   const headers: Record<string, string> = {
     Accept: 'application/json',
+    // React Native strips the forbidden Origin header. The API uses this
+    // custom header to apply its trusted origin only to native requests.
+    'X-P01-Client': 'mobile',
     ...options.headers,
   };
   if (options.body !== undefined) {

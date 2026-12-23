@@ -8,6 +8,7 @@ export interface DocumentFilters {
   readonly search?: string;
   readonly type?: string;
   readonly status?: string;
+  readonly missingVersion?: boolean;
   readonly page?: number;
   readonly pageSize?: number;
 }
@@ -242,6 +243,8 @@ export const queryKeys = {
   projects: (tenantId: string, filters: ProjectFilters = {}) =>
     ['projects', tenantId, filters.search ?? '', filters.status ?? '', filters.page ?? 1] as const,
   projectDirectory: (tenantId: string) => ['projects', tenantId, 'directory'] as const,
+  globalSearch: (tenantId: string, projectId: string, query: string) =>
+    ['global-search', tenantId, projectId, query] as const,
   project: (tenantId: string, projectId: string) => ['project', tenantId, projectId] as const,
   structure: (tenantId: string, projectId: string) => ['structure', tenantId, projectId] as const,
   projectMembers: (tenantId: string, projectId: string) =>
@@ -257,6 +260,7 @@ export const queryKeys = {
       filters.search ?? '',
       filters.type ?? '',
       filters.status ?? '',
+      filters.missingVersion ? 'missing' : '',
       filters.page ?? 1,
       filters.pageSize ?? 20,
     ] as const,

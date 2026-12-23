@@ -48,7 +48,9 @@ import { useDebouncedValue } from '@/lib/use-debounced-value';
 import type { MaintenanceRecord } from '@/lib/types';
 import { useProjectContext } from '@/components/projects/project-context';
 import { useWorkspace } from '@/components/workspace/workspace-context';
+import { AnalyticsPanel } from '@/components/p2/analytics-panel';
 import { KpiCard } from '@/components/p2/kpi';
+import { MobileRecordCard, MobileRecordList } from '@/components/p2/record-list';
 import { statusTone } from '@/components/p2/status';
 import { EquipmentTab } from '@/components/p3/resource-tabs';
 import { Pagination, QueryState, SearchField, StatusFilter } from '@/components/p3/finance-tabs';
@@ -183,7 +185,7 @@ function MaintenanceTab({
         }
         onRetry={() => void maintenance.refetch()}
       >
-        <div className="overflow-x-auto">
+        <div className="hidden overflow-x-auto md:block">
           <Table>
             <TableHeader>
               <TableRow>
@@ -248,6 +250,60 @@ function MaintenanceTab({
             </TableBody>
           </Table>
         </div>
+        <MobileRecordList label={t('maintenance.title')}>
+          {(maintenance.data?.items ?? []).map((intervention) => (
+            <MobileRecordCard
+              key={intervention.id}
+              reference={intervention.reference}
+              status={
+                <div className="flex flex-wrap gap-1.5">
+                  <Badge variant={statusTone(intervention.status)}>
+                    {t(`maintenanceStatuses.${intervention.status}`)}
+                  </Badge>
+                  <Badge variant="outline">
+                    {t(`maintenanceTypes.${intervention.type}`)}
+                  </Badge>
+                </div>
+              }
+              actions={
+                <DropdownMenu>
+                  <DropdownMenuTrigger asChild>
+                    <Button variant="ghost" size="icon" aria-label={common('actions')}>
+                      <MoreHorizontal aria-hidden="true" />
+                    </Button>
+                  </DropdownMenuTrigger>
+                  <DropdownMenuContent align="end">
+                    <DropdownMenuItem onSelect={() => openEdit(intervention)}>
+                      <Pencil aria-hidden="true" />
+                      {common('edit')}
+                    </DropdownMenuItem>
+                    {canManage ? (
+                      <DropdownMenuItem
+                        className="text-destructive"
+                        onSelect={() => setDeleteTarget(intervention)}
+                      >
+                        <Trash2 aria-hidden="true" />
+                        {common('delete')}
+                      </DropdownMenuItem>
+                    ) : null}
+                  </DropdownMenuContent>
+                </DropdownMenu>
+              }
+              title={intervention.title}
+              meta={[
+                {
+                  label: t('fields.scheduledDate'),
+                  value: formatDate(intervention.scheduledDate, locale),
+                },
+                { label: t('fields.technician'), value: intervention.technician ?? '—' },
+                {
+                  label: t('fields.cost'),
+                  value: formatCurrency(intervention.cost, intervention.currency, locale),
+                },
+              ]}
+            />
+          ))}
+        </MobileRecordList>
         <Pagination page={page} total={maintenance.data?.total ?? 0} onPage={setPage} />
       </QueryState>
 
@@ -372,39 +428,6 @@ export default function OperationsPage() {
         <p className="text-sm text-muted-foreground">{t('subtitle')}</p>
       </div>
 
-      {canReadMaintenance ? (
-        <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
-          <KpiCard
-            label={t('kpi.total')}
-            value={formatNumber(all.data?.total, locale)}
-            icon={Wrench}
-            tone="primary"
-            loading={all.isLoading}
-          />
-          <KpiCard
-            label={t('kpi.planned')}
-            value={formatNumber(planned.data?.total, locale)}
-            icon={CalendarClock}
-            tone="info"
-            loading={planned.isLoading}
-          />
-          <KpiCard
-            label={t('kpi.inProgress')}
-            value={formatNumber(inProgress.data?.total, locale)}
-            icon={Wrench}
-            tone="warning"
-            loading={inProgress.isLoading}
-          />
-          <KpiCard
-            label={t('kpi.completed')}
-            value={formatNumber(completed.data?.total, locale)}
-            icon={CheckCircle2}
-            tone="success"
-            loading={completed.isLoading}
-          />
-        </div>
-      ) : null}
-
       <Tabs value={current} onValueChange={setActiveTab}>
         <div className="overflow-x-auto">
           <TabsList className="w-max">
@@ -423,6 +446,41 @@ export default function OperationsPage() {
           </TabsContent>
         ))}
       </Tabs>
+
+      {canReadMaintenance ? (
+        <AnalyticsPanel id="g-operations-analytics">
+          <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+            <KpiCard
+              label={t('kpi.total')}
+              value={formatNumber(all.data?.total, locale)}
+              icon={Wrench}
+              tone="primary"
+              loading={all.isLoading}
+            />
+            <KpiCard
+              label={t('kpi.planned')}
+              value={formatNumber(planned.data?.total, locale)}
+              icon={CalendarClock}
+              tone="info"
+              loading={planned.isLoading}
+            />
+            <KpiCard
+              label={t('kpi.inProgress')}
+              value={formatNumber(inProgress.data?.total, locale)}
+              icon={Wrench}
+              tone="warning"
+              loading={inProgress.isLoading}
+            />
+            <KpiCard
+              label={t('kpi.completed')}
+              value={formatNumber(completed.data?.total, locale)}
+              icon={CheckCircle2}
+              tone="success"
+              loading={completed.isLoading}
+            />
+          </div>
+        </AnalyticsPanel>
+      ) : null}
     </div>
   );
 }

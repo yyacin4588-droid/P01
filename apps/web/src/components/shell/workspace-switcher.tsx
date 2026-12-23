@@ -14,7 +14,7 @@ import {
 import { useRouter } from '@/i18n/navigation';
 import { useWorkspace } from '@/components/workspace/workspace-context';
 
-export function WorkspaceSwitcher() {
+export function WorkspaceSwitcher({ compact = false }: { readonly compact?: boolean } = {}) {
   const t = useTranslations('topbar');
   const onboarding = useTranslations('onboarding');
   const router = useRouter();
@@ -26,13 +26,25 @@ export function WorkspaceSwitcher() {
         <Button
           variant="ghost"
           size="sm"
-          className="max-w-44 gap-1.5 xl:max-w-56"
+          className={
+            compact
+              ? 'h-11 min-w-0 flex-1 justify-start gap-1.5 px-2 text-xs font-medium'
+              : 'max-w-44 gap-1.5 xl:max-w-56'
+          }
           title={tenant.name}
           aria-label={`${t('switchTenant')}: ${tenant.name}`}
         >
-          <Building2 aria-hidden="true" className="text-muted-foreground" />
-          <span className="hidden max-w-36 truncate xl:inline 2xl:max-w-44">{tenant.name}</span>
-          <ChevronsUpDown aria-hidden="true" className="text-muted-foreground" />
+          <Building2 aria-hidden="true" className="shrink-0 text-muted-foreground" />
+          <span
+            className={
+              compact
+                ? 'min-w-0 flex-1 truncate'
+                : 'hidden max-w-36 truncate xl:inline 2xl:max-w-44'
+            }
+          >
+            {tenant.name}
+          </span>
+          <ChevronsUpDown aria-hidden="true" className="shrink-0 text-muted-foreground" />
         </Button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="start" className="w-64">

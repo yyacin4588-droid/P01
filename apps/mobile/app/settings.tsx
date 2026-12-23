@@ -15,6 +15,7 @@ import {
 } from '../src/components/ui';
 import { API_URL } from '../src/config';
 import { LOCALES, useI18n, type Locale } from '../src/i18n';
+import { formatRoles } from '../src/lib/display';
 import { useTheme, type ThemeMode } from '../src/theme';
 import { useWorkspace } from '../src/workspace/context';
 
@@ -86,7 +87,7 @@ export default function GlobalSettingsRoute() {
         />
         <KeyValueRow
           label={t('settings.role')}
-          value={membership?.roles.join(', ') ?? t('common.none')}
+          value={formatRoles(membership?.roles ?? [], t)}
         />
         <KeyValueRow
           label={t('common.project')}

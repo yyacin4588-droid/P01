@@ -1800,3 +1800,35 @@ export interface AdminSystemStatus {
 export interface AdminSystemResponse {
   readonly system: AdminSystemStatus;
 }
+
+export type GlobalSearchGroupKey =
+  | 'projects'
+  | 'documents'
+  | 'plans'
+  | 'snags'
+  | 'tasks'
+  | 'meetings'
+  | 'members';
+
+export interface GlobalSearchItem {
+  readonly id: string;
+  readonly title: string;
+  readonly reference: string;
+  readonly excerpt: string | null;
+  readonly status: string | null;
+  readonly type: string | null;
+  readonly projectId: string | null;
+  readonly projectName: string | null;
+  readonly projectCode: string | null;
+}
+
+export interface GlobalSearchGroup {
+  readonly items: readonly GlobalSearchItem[];
+  readonly total: number;
+}
+
+export interface GlobalSearchResponse {
+  readonly query: string;
+  readonly projectId: string | null;
+  readonly groups: Partial<Record<GlobalSearchGroupKey, GlobalSearchGroup>>;
+}

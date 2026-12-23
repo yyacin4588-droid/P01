@@ -11,25 +11,27 @@
     "nav": {
       "features": "Capabilities",
       "lifecycle": "Lifecycle",
+      "preview": "Preview",
+      "roles": "Roles",
       "security": "Security",
       "signIn": "Sign in",
-      "getStarted": "Get started",
+      "getStarted": "Create an account",
       "menu": "Menu",
       "closeMenu": "Close menu",
       "home": "Home"
     },
     "hero": {
-      "badge": "Multi-tenant platform for design offices, contractors and site supervision",
-      "title": "Run construction projects",
-      "titleAccent": "from design to handover with engineering precision.",
-      "subtitle": "P01 brings projects, documents, quality, planning, finance, BIM and an AI assistant into one workspace, with strict data isolation and permissions by role and project.",
-      "primaryCta": "Sign in",
-      "secondaryCta": "Create an account",
-      "trustOne": "Strict data isolation (RLS)",
-      "trustTwo": "Multi-factor authentication",
+      "badge": "Construction and engineering project management platform",
+      "title": "From the first drawing",
+      "titleAccent": "to project handover.",
+      "subtitle": "Approve drawings, track site progress, quantities, and costs, and prepare handover documents with your team in one workspace.",
+      "primaryCta": "Create an account",
+      "secondaryCta": "See how it works",
+      "trustOne": "Strict company data isolation",
+      "trustTwo": "Permissions by role and project",
       "trustThree": "Tamper-evident audit trail",
-      "visualLabel": "Structural drawing",
-      "visualCaption": "From concept to operations: one traced workflow."
+      "visualLabel": "Floor plan on a measurement grid",
+      "visualCaption": "From the first drawing to handover: every stage traced in one place."
     },
     "capabilities": {
       "eyebrow": "Capabilities",
@@ -65,73 +67,151 @@
     "lifecycle": {
       "eyebrow": "Project lifecycle",
       "title": "One flow from studies to operations",
-      "subtitle": "Each stage builds on the previous one with linked data: the same building, floor and lot follow design, execution and handover.",
+      "subtitle": "Choose a stage to see the preview change: the same building, floor and lot follow design, execution, quality and handover.",
       "stepLabel": "Step {number}",
+      "previewHint": "Choose a stage to show its records and next action.",
       "steps": {
         "design": {
-          "title": "Studies and planning",
+          "title": "Design and planning",
           "body": "Architectural and technical drawings, versions and visas, initial quantities and schedule."
         },
         "execution": {
-          "title": "Execution and follow-up",
+          "title": "Site progress",
           "body": "Site visits, photos, observations and snags, daily reports and 4D model links."
         },
         "control": {
           "title": "Quality and finance",
-          "body": "Quality checks and non-conformities, attachements, situations, invoices, payments and retentions."
+          "body": "Quality checks and non-conformities, work certifications, statements, invoices and payments."
         },
         "handover": {
-          "title": "Handover and operations",
+          "title": "Handover",
           "body": "Partial, provisional and final acceptance, snag clearance, DOE, warranties, building passport and maintenance."
         }
       }
     },
     "showcase": {
-      "eyebrow": "Platform preview",
-      "title": "Dense but calm, Arabic first",
-      "subtitle": "Dashboards, filterable tables and Gantt charts — full RTL, light and dark themes.",
-      "imageAlt": "Screenshot of the P01 projects dashboard in Arabic",
-      "caption": "A real screenshot from the development environment with demo data.",
+      "eyebrow": "Product preview",
+      "title": "See how it works inside the workspace",
+      "subtitle": "A live preview that follows the project stage, with translated content matching the current language and theme.",
+      "imageAlt": "Preview of the P01 interface",
+      "caption": "Product preview with demo data.",
+      "demoLabel": "Demo data — no real actions",
+      "windowTitle": "P01 · workspace preview",
+      "sidebar": {
+        "dashboard": "Dashboard",
+        "documents": "Documents",
+        "site": "Site",
+        "quality": "Quality",
+        "finance": "Finance"
+      },
+      "record": "Record",
+      "status": "Status",
+      "owner": "Owner",
+      "nextAction": "Next action",
+      "openAction": "Open workflow",
+      "stageTag": "Stage {number}",
       "points": {
         "dashboards": "Live indicators over SSE",
         "planning": "Gantt chart and critical path",
         "bim": "In-browser 3D/4D viewer",
         "assistant": "Assistant answering with clickable sources"
+      },
+      "stages": {
+        "design": {
+          "heading": "Drawings and approvals",
+          "summary": "Floor plans and calculation notes are ready for review.",
+          "record": "Floor R3 plan — architectural",
+          "status": "Pending approval",
+          "owner": "Design office",
+          "action": "Review the approval and issue the approved version.",
+          "kpiLabel": "Pending approvals",
+          "kpiValue": "2"
+        },
+        "execution": {
+          "heading": "Site visit and observations",
+          "summary": "Record what happens on site and link it to the floor and owner.",
+          "record": "Site visit — Building B / Floor R3",
+          "status": "In progress",
+          "owner": "Site engineer",
+          "action": "Add an observation and photo, then set the owner and due date.",
+          "kpiLabel": "Open snags",
+          "kpiValue": "5"
+        },
+        "control": {
+          "heading": "Quality and finance",
+          "summary": "Track snags, certifications and statements before payment.",
+          "record": "Snag — R3 facade / architectural package",
+          "status": "Overdue",
+          "owner": "Quality lead",
+          "action": "Assign an owner and update the clearance date.",
+          "kpiLabel": "Statements to review",
+          "kpiValue": "3"
+        },
+        "handover": {
+          "heading": "Handover and delivery",
+          "summary": "Prepare the snag list and the final handover file.",
+          "record": "Provisional acceptance — Building B",
+          "status": "Ready for handover",
+          "owner": "Project manager",
+          "action": "Review open snags and issue the acceptance minutes.",
+          "kpiLabel": "Handover files ready",
+          "kpiValue": "4"
+        }
       }
     },
     "security": {
       "eyebrow": "Security and trust",
-      "title": "Built for sensitive data from the first line",
-      "subtitle": "Isolation at database level, deny by default, and every sensitive action logged.",
+      "title": "Your company’s data and your team’s access",
+      "subtitle": "Know who sees what, with the confidence that every sensitive action is kept and traceable.",
       "items": {
-        "rls": {
-          "title": "Row-level isolation",
-          "body": "RLS policies with FORCE ROW LEVEL SECURITY and a non-owner app role, automatically verified on every table."
+        "tenancy": {
+          "title": "Company data isolation",
+          "body": "Each company works in an isolated space: your team never reaches another company’s data or an unauthorised project."
         },
-        "mfa": {
-          "title": "Strong authentication",
-          "body": "Argon2id, mandatory TOTP for admin and finance roles, secure sessions and device management."
+        "roles": {
+          "title": "Permissions by role and project",
+          "body": "Define what each member can do in their company and projects, with multi-factor authentication for sensitive roles."
         },
         "audit": {
-          "title": "Hash-chained audit trail",
-          "body": "Append-only log of every create, update, visa and download, chained in SHA-256 and exported periodically."
+          "title": "Trusted audit log",
+          "body": "Every create, update, approval or download is time-stamped and attributed in a tamper-evident log."
         },
         "backup": {
           "title": "Tested backup and restore",
-          "body": "Full and differential backups with continuous WAL, plus documented restore drills."
+          "body": "Regular backups and documented restore drills protect your project data and documents."
         }
       }
     },
     "cta": {
-      "title": "Ready to bring your projects together?",
-      "body": "Sign in to your workspace or create your account and first company in minutes.",
+      "title": "Create an account and start your first project",
+      "body": "Create your account, open your company workspace or join an existing one, then start your first project.",
       "primary": "Create an account",
-      "secondary": "Sign in"
+      "secondary": "Create an account",
+      "existingAccount": "Already have an account? Sign in"
     },
     "footer": {
       "tagline": "Multi-tenant platform for construction and engineering project management.",
       "rights": "© {year} P01. All rights reserved.",
       "note": "Overview page — demo data is available after signing in."
+    },
+    "roles": {
+      "eyebrow": "Who is it for?",
+      "title": "Every team knows what to do next",
+      "subtitle": "Dashboards and actions adapt to role and project, from the design office to the site team and management.",
+      "items": {
+        "manager": {
+          "title": "Project manager",
+          "body": "Sees progress, costs, critical snags and overdue tasks, and follows decisions through to closure."
+        },
+        "design": {
+          "title": "Design office",
+          "body": "Manages drawings, versions, approvals and quantities, and links every decision to a building, floor and package."
+        },
+        "site": {
+          "title": "Site team",
+          "body": "Records visits, observations, photos, snags and checks from the phone, even offline."
+        }
+      }
     }
   },
   "common": {
@@ -194,13 +274,18 @@
     "loadingShort": "…",
     "noProjectMembers": "No project members available. Add members to the project first.",
     "totalItems": "{count, plural, =0 {No items} one {# item} other {# items}}",
-    "delete": "Delete"
+    "delete": "Delete",
+    "discardTitle": "Unsaved changes",
+    "discardBody": "You have unsaved changes. Do you want to discard them?",
+    "discardConfirm": "Discard changes",
+    "keepEditing": "Keep editing",
+    "analyticsToggle": "Analytics and indicators"
   },
   "auth": {
     "signInTitle": "Sign in",
     "signInSubtitle": "Enter your account details to continue to your workspace.",
     "signUpTitle": "Create account",
-    "signUpSubtitle": "Create your account, then create your first company.",
+    "signUpSubtitle": "Create your account to access your team’s workspace.",
     "email": "Email address",
     "password": "Password",
     "name": "Full name",
@@ -231,7 +316,22 @@
     "mfaInvalid": "Incorrect or expired code.",
     "signUpDisabledHint": "If registration is closed, ask your company administrator to create your account.",
     "signedInAs": "Signed in as {name}",
-    "backToHome": "Back to home"
+    "backToHome": "Back to home",
+    "signUpNextTitle": "What happens after creating your account?",
+    "signUpNextBody": "You go to onboarding to create your company workspace or join a company linked to your account, then reach your project list. No project is created automatically.",
+    "nameHint": "Enter your full name (at least 2 characters).",
+    "emailHint": "Enter a valid email address.",
+    "signInWaiting": "Checking your sign-in details…",
+    "signInFailureHint": "Check your email address and password, then try again.",
+    "recoveryHint": "Self-service recovery is not available yet; contact your company administrator to reset your password.",
+    "signUpFailureHint": "Review the details you entered. If the email is already in use, sign in instead of creating a new account.",
+    "mfaWaiting": "Verifying the code…",
+    "mfaFailureHint": "Enter the current 6-digit code from your authenticator app and make sure your device clock is correct.",
+    "mfaRecoveryHint": "If you have lost access to your authenticator app, contact your company administrator to reset verification.",
+    "mfaCodeHint": "Enter a 6-digit code.",
+    "signUpStepAccount": "Account",
+    "signUpStepWorkspace": "Workspace",
+    "signUpStepProjects": "Projects"
   },
   "nav": {
     "groups": {
@@ -310,13 +410,29 @@
       "openSecurity": "Security and two-factor authentication",
       "toggleTheme": "Toggle theme",
       "signOut": "Sign out",
-      "close": "Close"
+      "close": "Close",
+      "newDocument": "Upload a document",
+      "newSnag": "Record a reserve",
+      "openVisits": "Open visits"
     },
     "shortcuts": {
       "navigate": "Navigate",
       "select": "Select",
       "close": "Close"
-    }
+    },
+    "openBreadcrumb": "Show full breadcrumb",
+    "fullBreadcrumbTitle": "Full breadcrumb trail",
+    "fullBreadcrumbBody": "Jump to any level of the current page path.",
+    "documentsGroup": "Documents",
+    "plansGroup": "Plans",
+    "snagsGroup": "Reserves",
+    "tasksGroup": "Tasks",
+    "meetingsGroup": "Meetings",
+    "membersGroup": "Users",
+    "searchLoading": "Searching the workspace…",
+    "searchError": "Could not load search results.",
+    "searchRetry": "Retry",
+    "searchResultsCount": "{shown} of {total} results"
   },
   "notifications": {
     "title": "Notifications",
@@ -482,7 +598,100 @@
       "deliveriesExpected": "Deliveries expected",
       "open": "Open resources",
       "unavailable": "Resources data is unavailable."
-    }
+    },
+    "priority": {
+      "title": "Priority indicators",
+      "period": "Period: current moment",
+      "updatedAt": "Updated {time}",
+      "open": "Open record",
+      "retry": "Retry",
+      "refreshError": "Could not refresh the indicator.",
+      "stale": "Refresh failed; showing the last known value.",
+      "noData": "No data",
+      "kpi": {
+        "progress": "Physical progress",
+        "progressHint": "{inProgress} in progress · {stopped} stopped",
+        "budgetUsed": "Budget consumption",
+        "budgetUsedHint": "Executed {executed} of {budget}",
+        "paidRatio": "Paid share",
+        "paidHint": "Paid {paid}",
+        "pendingCerts": "Pending certifications",
+        "verifiedHint": "Verified: {count}",
+        "position": "Financial position",
+        "overdueSnags": "Overdue snags",
+        "openSnagsHint": "Open: {open} · Overdue: {overdue}",
+        "openSnags": "Open snags",
+        "qualityIndexHint": "Quality index: {value}/100",
+        "failedChecks": "Open non-conformities",
+        "checksPendingHint": "Checks pending: {count}",
+        "equipmentReadiness": "Equipment readiness",
+        "equipmentHint": "{available} of {total} equipment available",
+        "workforcePresent": "Workforce present",
+        "workforceHint": "{present} of {expected} expected",
+        "materialsMissing": "Materials missing",
+        "structureCompletion": "Structure completeness",
+        "structureHint": "{done} of {total} essential items",
+        "members": "Team members",
+        "membersHint": "Assigned to the project"
+      }
+    },
+    "exceptions": {
+      "title": "Needs action",
+      "subtitle": "Open items requiring team follow-up.",
+      "empty": "No open exceptions right now.",
+      "unavailable": "Some data could not be refreshed; the list may be incomplete.",
+      "overdueSnags": "{count} overdue snags",
+      "pendingCerts": "{count} pending work certifications",
+      "failedChecks": "{count} open non-conformities",
+      "stoppedActivities": "{count} stopped activities",
+      "materialsMissing": "{count} materials below minimum",
+      "open": "Open register",
+      "priorityHigh": "Urgent",
+      "priorityNormal": "Follow up"
+    },
+    "chart": {
+      "title": "One clear question",
+      "questionField": "Where is progress stalling? Physical progress by lot",
+      "questionProject": "What is the project physical progress?",
+      "questionBudget": "How much of the budget is consumed?",
+      "questionResources": "What is resource readiness?",
+      "questionStructure": "How much of the structure is complete?",
+      "summaryField": "Physical progress {value}% across {count} lots.",
+      "summaryProject": "Physical progress {value}%.",
+      "summaryBudget": "{value}% of the budget consumed ({executed} of {budget}).",
+      "summaryResources": "Equipment readiness {value}% and workforce present {present} of {expected}.",
+      "summaryStructure": "{value}% of structure items complete ({done} of {total}).",
+      "noActivities": "No activities recorded yet.",
+      "empty": "Not enough data to draw the chart.",
+      "unavailable": "Chart data is unavailable.",
+      "viewTable": "Show alternative table",
+      "hideTable": "Hide alternative table",
+      "tableCaption": "Chart values",
+      "columnLabel": "Item",
+      "columnValue": "Value",
+      "unitPercent": "Unit: %",
+      "periodCurrent": "Period: current moment",
+      "projectTotal": "Project total",
+      "executed": "Executed",
+      "paid": "Paid",
+      "activitiesCount": "Activities: {count}"
+    },
+    "allIndicators": {
+      "title": "All indicator groups",
+      "subtitle": "The ten groups and one hundred indicators remain available with their approved definitions.",
+      "indicators": "{count} indicators",
+      "g01": "General steering",
+      "g02": "Architectural dashboard",
+      "g03": "Technical dashboard",
+      "g04": "Site dashboard",
+      "g05": "Quality dashboard",
+      "g06": "Document dashboard",
+      "g07": "Financial dashboard",
+      "g08": "Resources dashboard",
+      "g09": "Intelligent dashboard",
+      "g10": "3D/4D and digital twin"
+    },
+    "staleWarning": "Some indicators could not be refreshed; the last known value is shown."
   },
   "structure": {
     "title": "Project structure",
@@ -636,7 +845,18 @@
     "selectCompany": "Choose a company",
     "welcome": "Welcome, {name}",
     "switchCompany": "Switch company",
-    "tenantSlugTaken": "This identifier is already used."
+    "tenantSlugTaken": "This identifier is already used.",
+    "eyebrow": "Setup",
+    "joinWorkspace": "Join an existing workspace",
+    "joinWorkspaceBody": "Choose a company linked to your account to go directly to its projects.",
+    "createWorkspace": "Create a new workspace",
+    "createWorkspaceBody": "Enter your company details. After saving you go to the company project list, where you add your first project yourself.",
+    "destinationTitle": "Where will you land?",
+    "destinationBody": "Creating a workspace takes you to the new company’s project list, not to an automatically created project.",
+    "nameRequired": "Enter the company name.",
+    "slugInvalid": "Use lowercase letters, digits and dashes only.",
+    "currencyInvalid": "Enter a 3-letter currency code.",
+    "timezoneInvalid": "Enter a valid time zone, such as Africa/Casablanca."
   },
   "security": {
     "title": "Security",
@@ -700,7 +920,8 @@
       "type": "Type",
       "status": "Status",
       "confidentiality": "Confidentiality",
-      "updatedAt": "Last update"
+      "updatedAt": "Last update",
+      "label": "Documents list"
     },
     "types": {
       "plan": "Plan",
@@ -807,6 +1028,20 @@
       "decision": "Decision",
       "comment": "Comment",
       "archiveReason": "Archiving reason"
+    },
+    "context": "Project: {project} ({code})",
+    "refreshing": "Refreshing list…",
+    "rowActions": "Actions for document {code}",
+    "summary": {
+      "label": "Quick summary and filter shortcuts"
+    },
+    "analytics": {
+      "toggle": "Architecture analytics G02"
+    },
+    "exportNote": {
+      "all": "Exports all project documents as Excel or PDF.",
+      "type": "Exports only documents of type “{type}”.",
+      "ignored": "The export ignores search, status and “Without version” filters."
     }
   },
   "visits": {
@@ -1547,7 +1782,8 @@
       "submitted": "Submitted",
       "verified": "Verified",
       "rejected": "Rejected",
-      "certified": "Certified"
+      "certified": "Certified",
+      "pending": "Pending"
     },
     "certifications": {
       "addLine": "Add line",
@@ -1758,7 +1994,25 @@
       "hour": "hour",
       "day": "day"
     },
-    "updated": "Updated"
+    "updated": "Updated",
+    "groupsLabel": "Destination groups",
+    "viewsLabel": "Group destinations",
+    "summaryTitle": "Finance summary",
+    "groups": {
+      "quantities": "Quantities & contracts",
+      "finance": "Finance",
+      "resources": "Resources"
+    },
+    "groupHints": {
+      "quantities": "Project quantities and contracts.",
+      "finance": "Certifications, statements, invoices and payments.",
+      "resources": "Materials, stock, equipment and workforce."
+    },
+    "unavailable": {
+      "title": "This destination is unavailable",
+      "body": "The link is unknown or you don’t have permission to access it.",
+      "back": "Go to an available destination"
+    }
   },
   "resources": {
     "actions": "Actions",
@@ -2102,7 +2356,31 @@
       "expressId": "IFC id",
       "globalId": "Global id",
       "statusLabel": "Status",
-      "activities": "Activities"
+      "activities": "Activities",
+      "importTitle": "No model imported yet",
+      "importBody": "Import your first IFC model from the Models tab, then return to the viewer to review it.",
+      "importAction": "Go to models",
+      "processingTitle": "Model is processing",
+      "processingBody": "Waiting for IFC model processing to finish. You can refresh the status or track models in their tab.",
+      "failedTitle": "Model processing failed",
+      "failedBody": "Review the error details in the Models tab, then import the model again.",
+      "pendingNote": "Some models are still processing or failed. Review them in the Models tab.",
+      "openModels": "Manage models",
+      "retry": "Retry",
+      "fileErrorTitle": "Could not prepare the model file",
+      "modelPanel": "Model filters",
+      "propertiesPanel": "Element properties",
+      "statusFilter": "Element status",
+      "allStatuses": "All statuses",
+      "storeyFilter": "Storey",
+      "allStoreys": "All storeys",
+      "filterSummary": "{shown} of {total} elements",
+      "noFilteredElements": "No elements match the filters.",
+      "webglTitle": "3D viewer unavailable on this device",
+      "webglBody": "WebGL could not start. You can review the element list below and use the other BIM sections.",
+      "fallbackTitle": "Available elements",
+      "fallbackEmpty": "No elements are linked to this model.",
+      "fallbackHint": "Select an element from the list to view its properties."
     },
     "fourD": {
       "title": "4D planning",
@@ -2305,7 +2583,9 @@
       "snagCreated": "Snag created",
       "updated": "Updated",
       "deleted": "Deleted"
-    }
+    },
+    "noAccessTitle": "BIM access required",
+    "noAccessBody": "Viewing BIM and 4D models requires BIM read access. Ask your workspace administrator to grant it."
   },
   "assistant": {
     "title": "Smart assistant",
@@ -2411,7 +2691,12 @@
       "citations": "Sources",
       "toolCalls": "{count, plural, =0 {No tool calls} one {# tool call} other {# tool calls}}",
       "placeholder": "Ask a question about the project…",
-      "thinking": "The assistant is analysing project data…"
+      "thinking": "The assistant is analysing project data…",
+      "history": "History",
+      "historyHint": "Open previous project conversations or switch between them without leaving the page.",
+      "sendFailedTitle": "Question could not be sent",
+      "sendFailedHint": "Your question is kept in the field. Try again or edit the wording.",
+      "editQuestion": "Edit question"
     },
     "citationSources": {
       "document": "Document",

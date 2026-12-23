@@ -34,6 +34,18 @@ export async function LandingFooter() {
             {t('nav.lifecycle')}
           </a>
           <a
+            href="#preview"
+            className="text-muted-foreground transition-colors hover:text-foreground"
+          >
+            {t('nav.preview')}
+          </a>
+          <a
+            href="#roles"
+            className="text-muted-foreground transition-colors hover:text-foreground"
+          >
+            {t('nav.roles')}
+          </a>
+          <a
             href="#security"
             className="text-muted-foreground transition-colors hover:text-foreground"
           >

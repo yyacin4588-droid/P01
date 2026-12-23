@@ -74,6 +74,7 @@ import type {
   FourDTimeline,
   PlannedActualComparison,
   GeneralDashboard,
+  GlobalSearchResponse,
   InvoiceRecord,
   LabTestRecord,
   LibraryResourceRecord,
@@ -182,6 +183,29 @@ export function useProjectDirectory(tenantId: string | undefined): UseQueryResul
   });
 }
 
+export function useGlobalSearch(
+  tenantId: string | undefined,
+  projectId: string | undefined,
+  query: string,
+  enabled = true,
+): UseQueryResult<GlobalSearchResponse> {
+  const trimmed = query.trim();
+  return useQuery({
+    queryKey: queryKeys.globalSearch(tenantId ?? 'none', projectId ?? '', trimmed),
+    queryFn: ({ signal }) =>
+      apiFetch<GlobalSearchResponse>(
+        `/api/v1/tenants/${tenantId}/search${buildQuery({
+          q: trimmed,
+          projectId,
+        })}`,
+        { signal },
+      ),
+    enabled: Boolean(tenantId && trimmed.length >= 2 && enabled),
+    staleTime: 5_000,
+    retry: shouldRetry,
+  });
+}
+
 export function useProject(
   tenantId: string | undefined,
   projectId: string | undefined,
@@ -274,6 +298,7 @@ export function useDocuments(
           search: filters.search,
           type: filters.type,
           status: filters.status,
+          missingVersion: filters.missingVersion ? 'true' : undefined,
         })}`,
       ),
     enabled: Boolean(tenantId && projectId),
@@ -528,6 +553,7 @@ export function useTasks(
 export function useQualityDashboard(
   tenantId: string | undefined,
   projectId: string | undefined,
+  enabled = true,
 ): UseQueryResult<{ dashboard: QualityDashboard }> {
   return useQuery({
     queryKey: queryKeys.qualityDashboard(tenantId ?? 'none', projectId ?? 'none'),
@@ -535,7 +561,7 @@ export function useQualityDashboard(
       apiFetch<{ dashboard: QualityDashboard }>(
         `/api/v1/tenants/${tenantId}/projects/${projectId}/dashboard/quality`,
       ),
-    enabled: Boolean(tenantId && projectId),
+    enabled: Boolean(tenantId && projectId) && enabled,
     retry: shouldRetry,
   });
 }

@@ -64,6 +64,7 @@ import {
 import { useDebouncedValue } from '@/lib/use-debounced-value';
 import type { InvoiceRecord, PenaltyRecord, RetentionRecord } from '@/lib/types';
 import { statusTone } from '@/components/p2/status';
+import { MobileRecordCard, MobileRecordList } from '@/components/p2/record-list';
 import { dateInputValue, nullIfEmpty } from '@/components/p2/form-fields';
 import {
   Pagination,
@@ -365,8 +366,8 @@ export function InvoicesTab({ tenantId, projectId, canManage }: FinanceTabProps)
           ) : undefined
         }
       >
-        <div className="overflow-x-auto">
-          <Table>
+        <div className="hidden md:block">
+          <Table label={t('tabs.invoices')}>
             <TableHeader>
               <TableRow>
                 <TableHead>{t('fields.reference')}</TableHead>
@@ -415,6 +416,47 @@ export function InvoicesTab({ tenantId, projectId, canManage }: FinanceTabProps)
             </TableBody>
           </Table>
         </div>
+        <MobileRecordList label={t('tabs.invoices')}>
+          {(invoices.data?.items ?? []).map((invoice) => (
+            <MobileRecordCard
+              key={invoice.id}
+              reference={<span dir="ltr">{invoice.reference}</span>}
+              status={
+                <Badge variant={statusTone(invoice.status)}>
+                  {t(`invoiceStatuses.${invoice.status}`)}
+                </Badge>
+              }
+              actions={
+                canManage ? (
+                  <Button
+                    variant="ghost"
+                    size="icon"
+                    aria-label={common('edit')}
+                    onClick={() => {
+                      setEditing(invoice);
+                      setDialogOpen(true);
+                    }}
+                  >
+                    <Pencil className="size-4" aria-hidden />
+                  </Button>
+                ) : undefined
+              }
+              title={invoice.title}
+              meta={[
+                {
+                  label: t('fields.amount'),
+                  value: (
+                    <span dir="ltr">{formatCurrency(invoice.amount, invoice.currency, locale)}</span>
+                  ),
+                },
+                {
+                  label: t('fields.dueDate'),
+                  value: <span dir="ltr">{formatDate(invoice.dueDate, locale)}</span>,
+                },
+              ]}
+            />
+          ))}
+        </MobileRecordList>
         <Pagination page={page} total={invoices.data?.total ?? 0} onPage={setPage} />
       </QueryState>
       <InvoiceDialog
@@ -665,7 +707,7 @@ export function PaymentsTab({ tenantId, projectId, canManage }: FinanceTabProps)
         }
       >
         <div className="overflow-x-auto">
-          <Table>
+          <Table label={t('tabs.payments')}>
             <TableHeader>
               <TableRow>
                 <TableHead>{t('fields.reference')}</TableHead>
@@ -818,7 +860,7 @@ export function RetentionsTab({ tenantId, projectId, canManage }: FinanceTabProp
         onRetry={() => void retentions.refetch()}
       >
         <div className="overflow-x-auto">
-          <Table>
+          <Table label={t('tabs.retentions')}>
             <TableHeader>
               <TableRow>
                 <TableHead>{t('fields.statement')}</TableHead>
@@ -1162,7 +1204,7 @@ export function PenaltiesTab({ tenantId, projectId, canManage }: FinanceTabProps
         }
       >
         <div className="overflow-x-auto">
-          <Table>
+          <Table label={t('tabs.penalties')}>
             <TableHeader>
               <TableRow>
                 <TableHead>{t('fields.reference')}</TableHead>

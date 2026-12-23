@@ -11,3 +11,34 @@ body {
 #app-root {
   min-height: 100dvh;
 }
+
+/* Welcome page drafting surface: warm paper in light, graphite with teal grid in dark */
+.landing-drafting-surface {
+  background-color: var(--surface);
+  background-image:
+    radial-gradient(
+      ellipse 80% 60% at 50% 0%,
+      color-mix(in oklch, var(--primary) 9%, transparent),
+      transparent 70%
+    ),
+    linear-gradient(
+      180deg,
+      color-mix(in oklch, var(--chart-3) 5%, var(--surface)) 0%,
+      var(--surface) 55%
+    );
+}
+
+.dark .landing-drafting-surface {
+  background-color: var(--background);
+  background-image:
+    radial-gradient(
+      ellipse 75% 55% at 50% 0%,
+      color-mix(in oklch, var(--primary) 14%, transparent),
+      transparent 72%
+    ),
+    linear-gradient(
+      180deg,
+      color-mix(in oklch, var(--primary) 6%, var(--background)) 0%,
+      var(--background) 60%
+    );
+}

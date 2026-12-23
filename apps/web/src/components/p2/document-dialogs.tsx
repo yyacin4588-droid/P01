@@ -10,7 +10,7 @@ import {
 } from '@p01/shared';
 import { Download, FileCheck2, FileUp, ShieldCheck } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Controller, useForm } from 'react-hook-form';
 import { toast } from 'sonner';
 import type { z } from 'zod';
@@ -38,6 +38,14 @@ import {
 } from '@p01/ui';
 import { apiFetch } from '@/lib/api';
 import { useErrorMessage } from '@/lib/errors';
+import { DiscardChangesDialog } from '@/components/forms/discard-changes-dialog';
+import {
+  clearFormDraft,
+  focusFirstInvalidField,
+  readFormDraft,
+  scopedDraftKey,
+  writeFormDraft,
+} from '@/lib/forms';
 import { formatDate, formatDateTime } from '@/lib/format';
 import {
   useArchiveDocument,
@@ -127,6 +135,15 @@ export function DocumentFormDialog({
   const createDocument = useCreateDocument(tenantId, projectId);
   const updateDocument = useUpdateDocument(tenantId, projectId, document?.id ?? '');
   const isEdit = Boolean(document);
+  const [confirmDiscardOpen, setConfirmDiscardOpen] = useState(false);
+  const formRef = useRef<HTMLFormElement>(null);
+  const submittingRef = useRef(false);
+  const draftKey = scopedDraftKey([
+    'document',
+    tenantId,
+    projectId,
+    document?.id ?? `new-${defaultType ?? 'any'}`,
+  ]);
 
   const {
     register,
@@ -135,275 +152,349 @@ export function DocumentFormDialog({
     reset,
     setError,
     watch,
-    formState: { errors },
+    formState: { errors, isDirty },
   } = useForm<DocumentFormInput, unknown, DocumentFormOutput>({
     resolver: zodResolver(createDocumentSchema),
     defaultValues: buildDefaults(document),
   });
 
   useEffect(() => {
-    if (open) {
-      reset(buildDefaults(document, defaultType));
+    if (!open) {
+      return;
     }
-  }, [open, document, defaultType, reset]);
+    const defaults = buildDefaults(document, defaultType);
+    const draft = readFormDraft<DocumentFormInput>(draftKey, defaults);
+    reset(defaults);
+    if (draft) {
+      reset({ ...defaults, ...draft }, { keepDefaultValues: true });
+    }
+  }, [open, document, defaultType, reset, draftKey]);
+
+  useEffect(() => {
+    if (!open) {
+      return;
+    }
+    const subscription = watch((values, info) => {
+      if (info.type === 'change') {
+        writeFormDraft(draftKey, values);
+      }
+    });
+    return () => subscription.unsubscribe();
+  }, [open, watch, draftKey]);
 
   const type = watch('type');
   const buildings = structure.data?.structure.buildings ?? [];
   const lots = structure.data?.structure.lots ?? [];
   const pending = createDocument.isPending || updateDocument.isPending;
 
-  const onSubmit = handleSubmit(async (values) => {
-    const payload = {
-      code: values.code,
-      title: values.title,
-      description: nullIfEmpty(values.description),
-      type: values.type,
-      confidentiality: values.confidentiality,
-      discipline: nullIfEmpty(values.discipline),
-      category: nullIfEmpty(values.category),
-      planType: values.type === 'plan' ? nullIfEmpty(values.planType) : null,
-      direction: values.type === 'correspondence' ? (values.direction ?? null) : null,
-      counterparty: values.type === 'correspondence' ? nullIfEmpty(values.counterparty) : null,
-      reference: values.type === 'correspondence' ? nullIfEmpty(values.reference) : null,
-      correspondenceDate:
-        values.type === 'correspondence' ? (values.correspondenceDate ?? null) : null,
-      buildingId: values.buildingId ?? null,
-      lotId: values.lotId ?? null,
-      issuedAt: values.issuedAt ?? null,
-    };
-    try {
-      if (document) {
-        await updateDocument.mutateAsync(payload);
-        toast.success(t('updated'));
-      } else {
-        await createDocument.mutateAsync(payload);
-        toast.success(t('created'));
-      }
-      onOpenChange(false);
-    } catch (error) {
-      setError('root', { message: errorMessage(error) });
+  const handleDialogOpenChange = (nextOpen: boolean) => {
+    if (nextOpen) {
+      onOpenChange(true);
+      return;
     }
-  });
+    if (pending) {
+      return;
+    }
+    if (isDirty) {
+      setConfirmDiscardOpen(true);
+      return;
+    }
+    clearFormDraft(draftKey);
+    onOpenChange(false);
+  };
+
+  const discardChanges = () => {
+    setConfirmDiscardOpen(false);
+    clearFormDraft(draftKey);
+    reset(buildDefaults(document, defaultType));
+    onOpenChange(false);
+  };
+
+  const onSubmit = handleSubmit(
+    async (values) => {
+      if (submittingRef.current) {
+        return;
+      }
+      submittingRef.current = true;
+      const payload = {
+        code: values.code,
+        title: values.title,
+        description: nullIfEmpty(values.description),
+        type: values.type,
+        confidentiality: values.confidentiality,
+        discipline: nullIfEmpty(values.discipline),
+        category: nullIfEmpty(values.category),
+        planType: values.type === 'plan' ? nullIfEmpty(values.planType) : null,
+        direction: values.type === 'correspondence' ? (values.direction ?? null) : null,
+        counterparty: values.type === 'correspondence' ? nullIfEmpty(values.counterparty) : null,
+        reference: values.type === 'correspondence' ? nullIfEmpty(values.reference) : null,
+        correspondenceDate:
+          values.type === 'correspondence' ? (values.correspondenceDate ?? null) : null,
+        buildingId: values.buildingId ?? null,
+        lotId: values.lotId ?? null,
+        issuedAt: values.issuedAt ?? null,
+      };
+      try {
+        if (document) {
+          await updateDocument.mutateAsync(payload);
+          toast.success(t('updated'));
+        } else {
+          await createDocument.mutateAsync(payload);
+          toast.success(t('created'));
+        }
+        clearFormDraft(draftKey);
+        onOpenChange(false);
+      } catch (error) {
+        setError('root', { message: errorMessage(error) });
+      } finally {
+        submittingRef.current = false;
+      }
+    },
+    (invalidErrors) => {
+      focusFirstInvalidField(
+        formRef.current,
+        Object.keys(invalidErrors).filter((key) => key !== 'root'),
+      );
+    },
+  );
 
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-3xl" closeLabel={common('close')}>
-        <DialogHeader>
-          <DialogTitle>{isEdit ? t('editTitle') : t('createTitle')}</DialogTitle>
-          <DialogDescription>
-            {isEdit ? t('editDescription') : t('createDescription')}
-          </DialogDescription>
-        </DialogHeader>
+    <>
+      <Dialog open={open} onOpenChange={handleDialogOpenChange}>
+        <DialogContent className="max-w-3xl" closeLabel={common('close')}>
+          <DialogHeader>
+            <DialogTitle>{isEdit ? t('editTitle') : t('createTitle')}</DialogTitle>
+            <DialogDescription>
+              {isEdit ? t('editDescription') : t('createDescription')}
+            </DialogDescription>
+          </DialogHeader>
 
-        <form
-          onSubmit={(event) => {
-            void onSubmit(event);
-          }}
-          className="space-y-4"
-          noValidate
-        >
-          <div className="grid gap-4 sm:grid-cols-2">
-            <Field>
-              <Label htmlFor="document-code">{t('fields.code')}</Label>
-              <Input id="document-code" dir="ltr" autoComplete="off" {...register('code')} />
-              <FieldError>{errors.code ? t('fields.codeHint') : null}</FieldError>
-            </Field>
-            <Field>
-              <Label htmlFor="document-title">{t('fields.title')}</Label>
-              <Input id="document-title" {...register('title')} />
-              <FieldError>{errors.title ? common('required') : null}</FieldError>
-            </Field>
-          </div>
-
-          <div className="grid gap-4 sm:grid-cols-2">
-            <Field>
-              <Label>{t('fields.type')}</Label>
-              <Controller
-                control={control}
-                name="type"
-                render={({ field }) => (
-                  <Select value={field.value} onValueChange={field.onChange}>
-                    <SelectTrigger aria-label={t('fields.type')}>
-                      <SelectValue />
-                    </SelectTrigger>
-                    <SelectContent>
-                      {DOCUMENT_TYPES.map((option) => (
-                        <SelectItem key={option} value={option}>
-                          {t(`types.${option}`)}
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
-                )}
-              />
-            </Field>
-            <Field>
-              <Label>{t('fields.confidentiality')}</Label>
-              <Controller
-                control={control}
-                name="confidentiality"
-                render={({ field }) => (
-                  <Select value={field.value} onValueChange={field.onChange}>
-                    <SelectTrigger aria-label={t('fields.confidentiality')}>
-                      <SelectValue />
-                    </SelectTrigger>
-                    <SelectContent>
-                      {DOCUMENT_CONFIDENTIALITIES.map((option) => (
-                        <SelectItem key={option} value={option}>
-                          {t(`confidentialities.${option}`)}
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
-                )}
-              />
-            </Field>
-          </div>
-
-          {type === 'plan' ? (
-            <Field>
-              <Label htmlFor="document-plan-type">{t('fields.planType')}</Label>
-              <Input
-                id="document-plan-type"
-                placeholder={t('fields.planTypePlaceholder')}
-                {...register('planType')}
-              />
-            </Field>
-          ) : null}
-
-          {type === 'correspondence' ? (
-            <div className="grid gap-4 rounded-md border border-border bg-muted/30 p-3 sm:grid-cols-2">
+          <form
+            ref={formRef}
+            onSubmit={(event) => {
+              void onSubmit(event);
+            }}
+            className="space-y-4"
+            noValidate
+          >
+            <div className="grid gap-4 sm:grid-cols-2">
               <Field>
-                <Label>{t('fields.direction')}</Label>
+                <Label htmlFor="document-code">{t('fields.code')}</Label>
+                <Input
+                  id="document-code"
+                  dir="ltr"
+                  autoComplete="off"
+                  aria-invalid={errors.code ? true : undefined}
+                  {...register('code')}
+                />
+                <FieldError>{errors.code ? t('fields.codeHint') : null}</FieldError>
+              </Field>
+              <Field>
+                <Label htmlFor="document-title">{t('fields.title')}</Label>
+                <Input
+                  id="document-title"
+                  aria-invalid={errors.title ? true : undefined}
+                  {...register('title')}
+                />
+                <FieldError>{errors.title ? common('required') : null}</FieldError>
+              </Field>
+            </div>
+
+            <div className="grid gap-4 sm:grid-cols-2">
+              <Field>
+                <Label>{t('fields.type')}</Label>
                 <Controller
                   control={control}
-                  name="direction"
+                  name="type"
+                  render={({ field }) => (
+                    <Select value={field.value} onValueChange={field.onChange}>
+                      <SelectTrigger aria-label={t('fields.type')}>
+                        <SelectValue />
+                      </SelectTrigger>
+                      <SelectContent>
+                        {DOCUMENT_TYPES.map((option) => (
+                          <SelectItem key={option} value={option}>
+                            {t(`types.${option}`)}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                  )}
+                />
+              </Field>
+              <Field>
+                <Label>{t('fields.confidentiality')}</Label>
+                <Controller
+                  control={control}
+                  name="confidentiality"
+                  render={({ field }) => (
+                    <Select value={field.value} onValueChange={field.onChange}>
+                      <SelectTrigger aria-label={t('fields.confidentiality')}>
+                        <SelectValue />
+                      </SelectTrigger>
+                      <SelectContent>
+                        {DOCUMENT_CONFIDENTIALITIES.map((option) => (
+                          <SelectItem key={option} value={option}>
+                            {t(`confidentialities.${option}`)}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                  )}
+                />
+              </Field>
+            </div>
+
+            {type === 'plan' ? (
+              <Field>
+                <Label htmlFor="document-plan-type">{t('fields.planType')}</Label>
+                <Input
+                  id="document-plan-type"
+                  placeholder={t('fields.planTypePlaceholder')}
+                  {...register('planType')}
+                />
+              </Field>
+            ) : null}
+
+            {type === 'correspondence' ? (
+              <div className="grid gap-4 rounded-md border border-border bg-muted/30 p-3 sm:grid-cols-2">
+                <Field>
+                  <Label>{t('fields.direction')}</Label>
+                  <Controller
+                    control={control}
+                    name="direction"
+                    render={({ field }) => (
+                      <Select
+                        value={field.value ?? 'none'}
+                        onValueChange={(value) => field.onChange(value === 'none' ? null : value)}
+                      >
+                        <SelectTrigger aria-label={t('fields.direction')}>
+                          <SelectValue />
+                        </SelectTrigger>
+                        <SelectContent>
+                          <SelectItem value="none">{t('fields.directionNone')}</SelectItem>
+                          <SelectItem value="incoming">{t('directions.incoming')}</SelectItem>
+                          <SelectItem value="outgoing">{t('directions.outgoing')}</SelectItem>
+                        </SelectContent>
+                      </Select>
+                    )}
+                  />
+                  <FieldError>{errors.direction ? t('fields.directionRequired') : null}</FieldError>
+                </Field>
+                <Field>
+                  <Label htmlFor="document-counterparty">{t('fields.counterparty')}</Label>
+                  <Input id="document-counterparty" {...register('counterparty')} />
+                </Field>
+                <Field>
+                  <Label htmlFor="document-reference">{t('fields.reference')}</Label>
+                  <Input id="document-reference" dir="ltr" {...register('reference')} />
+                </Field>
+                <Field>
+                  <Label htmlFor="document-correspondence-date">
+                    {t('fields.correspondenceDate')}
+                  </Label>
+                  <Input
+                    id="document-correspondence-date"
+                    type="date"
+                    {...register('correspondenceDate')}
+                  />
+                </Field>
+              </div>
+            ) : null}
+
+            <div className="grid gap-4 sm:grid-cols-2">
+              <Field>
+                <Label htmlFor="document-discipline">{t('fields.discipline')}</Label>
+                <Input id="document-discipline" {...register('discipline')} />
+              </Field>
+              <Field>
+                <Label htmlFor="document-category">{t('fields.category')}</Label>
+                <Input id="document-category" {...register('category')} />
+              </Field>
+            </div>
+
+            <div className="grid gap-4 sm:grid-cols-2">
+              <Field>
+                <Label>{t('fields.building')}</Label>
+                <Controller
+                  control={control}
+                  name="buildingId"
                   render={({ field }) => (
                     <Select
                       value={field.value ?? 'none'}
                       onValueChange={(value) => field.onChange(value === 'none' ? null : value)}
                     >
-                      <SelectTrigger aria-label={t('fields.direction')}>
-                        <SelectValue />
+                      <SelectTrigger aria-label={t('fields.building')}>
+                        <SelectValue placeholder={t('fields.none')} />
                       </SelectTrigger>
                       <SelectContent>
-                        <SelectItem value="none">{t('fields.directionNone')}</SelectItem>
-                        <SelectItem value="incoming">{t('directions.incoming')}</SelectItem>
-                        <SelectItem value="outgoing">{t('directions.outgoing')}</SelectItem>
+                        <SelectItem value="none">{t('fields.none')}</SelectItem>
+                        {buildings.map((building) => (
+                          <SelectItem key={building.id} value={building.id}>
+                            {building.name}
+                          </SelectItem>
+                        ))}
                       </SelectContent>
                     </Select>
                   )}
                 />
-                <FieldError>{errors.direction ? t('fields.directionRequired') : null}</FieldError>
               </Field>
               <Field>
-                <Label htmlFor="document-counterparty">{t('fields.counterparty')}</Label>
-                <Input id="document-counterparty" {...register('counterparty')} />
-              </Field>
-              <Field>
-                <Label htmlFor="document-reference">{t('fields.reference')}</Label>
-                <Input id="document-reference" dir="ltr" {...register('reference')} />
-              </Field>
-              <Field>
-                <Label htmlFor="document-correspondence-date">
-                  {t('fields.correspondenceDate')}
-                </Label>
-                <Input
-                  id="document-correspondence-date"
-                  type="date"
-                  {...register('correspondenceDate')}
+                <Label>{t('fields.lot')}</Label>
+                <Controller
+                  control={control}
+                  name="lotId"
+                  render={({ field }) => (
+                    <Select
+                      value={field.value ?? 'none'}
+                      onValueChange={(value) => field.onChange(value === 'none' ? null : value)}
+                    >
+                      <SelectTrigger aria-label={t('fields.lot')}>
+                        <SelectValue placeholder={t('fields.none')} />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="none">{t('fields.none')}</SelectItem>
+                        {lots.map((lot) => (
+                          <SelectItem key={lot.id} value={lot.id}>
+                            {lot.code} — {lot.name}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                  )}
                 />
               </Field>
             </div>
-          ) : null}
 
-          <div className="grid gap-4 sm:grid-cols-2">
             <Field>
-              <Label htmlFor="document-discipline">{t('fields.discipline')}</Label>
-              <Input id="document-discipline" {...register('discipline')} />
+              <Label htmlFor="document-description">{t('fields.description')}</Label>
+              <Textarea id="document-description" rows={3} {...register('description')} />
             </Field>
+
             <Field>
-              <Label htmlFor="document-category">{t('fields.category')}</Label>
-              <Input id="document-category" {...register('category')} />
+              <Label htmlFor="document-issued-at">{t('fields.issuedAt')}</Label>
+              <Input id="document-issued-at" type="date" {...register('issuedAt')} />
             </Field>
-          </div>
 
-          <div className="grid gap-4 sm:grid-cols-2">
-            <Field>
-              <Label>{t('fields.building')}</Label>
-              <Controller
-                control={control}
-                name="buildingId"
-                render={({ field }) => (
-                  <Select
-                    value={field.value ?? 'none'}
-                    onValueChange={(value) => field.onChange(value === 'none' ? null : value)}
-                  >
-                    <SelectTrigger aria-label={t('fields.building')}>
-                      <SelectValue placeholder={t('fields.none')} />
-                    </SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value="none">{t('fields.none')}</SelectItem>
-                      {buildings.map((building) => (
-                        <SelectItem key={building.id} value={building.id}>
-                          {building.name}
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
-                )}
-              />
-            </Field>
-            <Field>
-              <Label>{t('fields.lot')}</Label>
-              <Controller
-                control={control}
-                name="lotId"
-                render={({ field }) => (
-                  <Select
-                    value={field.value ?? 'none'}
-                    onValueChange={(value) => field.onChange(value === 'none' ? null : value)}
-                  >
-                    <SelectTrigger aria-label={t('fields.lot')}>
-                      <SelectValue placeholder={t('fields.none')} />
-                    </SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value="none">{t('fields.none')}</SelectItem>
-                      {lots.map((lot) => (
-                        <SelectItem key={lot.id} value={lot.id}>
-                          {lot.code} — {lot.name}
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
-                )}
-              />
-            </Field>
-          </div>
+            <FieldError>{errors.root?.message}</FieldError>
 
-          <Field>
-            <Label htmlFor="document-description">{t('fields.description')}</Label>
-            <Textarea id="document-description" rows={3} {...register('description')} />
-          </Field>
-
-          <Field>
-            <Label htmlFor="document-issued-at">{t('fields.issuedAt')}</Label>
-            <Input id="document-issued-at" type="date" {...register('issuedAt')} />
-          </Field>
-
-          <FieldError>{errors.root?.message}</FieldError>
-
-          <DialogFooter>
-            <Button type="button" variant="ghost" onClick={() => onOpenChange(false)}>
-              {common('cancel')}
-            </Button>
-            <Button type="submit" disabled={pending}>
-              {isEdit ? common('save') : common('create')}
-            </Button>
-          </DialogFooter>
-        </form>
-      </DialogContent>
-    </Dialog>
+            <DialogFooter>
+              <Button type="button" variant="ghost" onClick={() => handleDialogOpenChange(false)}>
+                {common('cancel')}
+              </Button>
+              <Button type="submit" disabled={pending}>
+                {isEdit ? common('save') : common('create')}
+              </Button>
+            </DialogFooter>
+          </form>
+        </DialogContent>
+      </Dialog>
+      <DiscardChangesDialog
+        open={confirmDiscardOpen}
+        onOpenChange={setConfirmDiscardOpen}
+        onDiscard={discardChanges}
+      />
+    </>
   );
 }
 

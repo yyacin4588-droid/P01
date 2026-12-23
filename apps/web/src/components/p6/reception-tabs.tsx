@@ -46,6 +46,7 @@ import { useDeleteAcceptance, useDeleteWarranty } from '@/lib/mutations';
 import { useAcceptances, useBuildingPassport, useWarranties } from '@/lib/queries';
 import { useDebouncedValue } from '@/lib/use-debounced-value';
 import type { AcceptanceRecord, ProjectStructure, WarrantyRecord } from '@/lib/types';
+import { MobileRecordCard, MobileRecordList } from '@/components/p2/record-list';
 import { statusTone } from '@/components/p2/status';
 import { Pagination, QueryState, SearchField, StatusFilter } from '@/components/p3/finance-tabs';
 import { ConfirmDeleteDialog } from './confirm-delete-dialog';
@@ -179,7 +180,7 @@ export function AcceptancesTab({ tenantId, projectId, structure, canManage }: Re
         }
         onRetry={() => void acceptances.refetch()}
       >
-        <div className="overflow-x-auto">
+        <div className="hidden overflow-x-auto md:block">
           <Table>
             <TableHeader>
               <TableRow>
@@ -244,6 +245,61 @@ export function AcceptancesTab({ tenantId, projectId, structure, canManage }: Re
             </TableBody>
           </Table>
         </div>
+        <MobileRecordList label={t('acceptances.title')}>
+          {(acceptances.data?.items ?? []).map((acceptance) => (
+            <MobileRecordCard
+              key={acceptance.id}
+              reference={acceptance.reference}
+              status={
+                <div className="flex flex-wrap gap-1.5">
+                  <Badge variant={statusTone(acceptance.status)}>
+                    {t(`acceptanceStatuses.${acceptance.status}`)}
+                  </Badge>
+                  <Badge variant="outline">{t(`acceptanceTypes.${acceptance.type}`)}</Badge>
+                </div>
+              }
+              actions={
+                <DropdownMenu>
+                  <DropdownMenuTrigger asChild>
+                    <Button variant="ghost" size="icon" aria-label={common('actions')}>
+                      <MoreHorizontal aria-hidden="true" />
+                    </Button>
+                  </DropdownMenuTrigger>
+                  <DropdownMenuContent align="end">
+                    <DropdownMenuItem onSelect={() => openEdit(acceptance)}>
+                      <Pencil aria-hidden="true" />
+                      {common('edit')}
+                    </DropdownMenuItem>
+                    {canManage ? (
+                      <DropdownMenuItem
+                        className="text-destructive"
+                        onSelect={() => setDeleteTarget(acceptance)}
+                      >
+                        <Trash2 aria-hidden="true" />
+                        {common('delete')}
+                      </DropdownMenuItem>
+                    ) : null}
+                  </DropdownMenuContent>
+                </DropdownMenu>
+              }
+              title={acceptance.title}
+              meta={[
+                {
+                  label: t('fields.plannedDate'),
+                  value: formatDate(acceptance.plannedDate, locale),
+                },
+                {
+                  label: t('fields.actualDate'),
+                  value: formatDate(acceptance.actualDate, locale),
+                },
+                {
+                  label: t('fields.snags'),
+                  value: formatNumber(acceptance.snagCount, locale),
+                },
+              ]}
+            />
+          ))}
+        </MobileRecordList>
         <Pagination page={page} total={acceptances.data?.total ?? 0} onPage={setPage} />
       </QueryState>
 
@@ -395,7 +451,7 @@ export function WarrantiesTab({ tenantId, projectId, structure, canManage }: Rec
         }
         onRetry={() => void warranties.refetch()}
       >
-        <div className="overflow-x-auto">
+        <div className="hidden overflow-x-auto md:block">
           <Table>
             <TableHeader>
               <TableRow>
@@ -470,6 +526,69 @@ export function WarrantiesTab({ tenantId, projectId, structure, canManage }: Rec
             </TableBody>
           </Table>
         </div>
+        <MobileRecordList label={t('warranties.title')}>
+          {(warranties.data?.items ?? []).map((warranty) => (
+            <MobileRecordCard
+              key={warranty.id}
+              reference={warranty.reference}
+              status={
+                <div className="flex flex-wrap gap-1.5">
+                  <Badge variant={statusTone(warranty.status)}>
+                    {t(`warrantyStatuses.${warranty.status}`)}
+                  </Badge>
+                  <Badge
+                    variant={
+                      warranty.status !== 'active'
+                        ? 'outline'
+                        : warranty.daysRemaining <= 0
+                          ? 'destructive'
+                          : warranty.daysRemaining <= 90
+                            ? 'warning'
+                            : 'success'
+                    }
+                  >
+                    {t('warranties.daysRemaining', {
+                      days: formatNumber(warranty.daysRemaining, locale),
+                    })}
+                  </Badge>
+                </div>
+              }
+              actions={
+                <DropdownMenu>
+                  <DropdownMenuTrigger asChild>
+                    <Button variant="ghost" size="icon" aria-label={common('actions')}>
+                      <MoreHorizontal aria-hidden="true" />
+                    </Button>
+                  </DropdownMenuTrigger>
+                  <DropdownMenuContent align="end">
+                    <DropdownMenuItem onSelect={() => openEdit(warranty)}>
+                      <Pencil aria-hidden="true" />
+                      {common('edit')}
+                    </DropdownMenuItem>
+                    {canManage ? (
+                      <DropdownMenuItem
+                        className="text-destructive"
+                        onSelect={() => setDeleteTarget(warranty)}
+                      >
+                        <Trash2 aria-hidden="true" />
+                        {common('delete')}
+                      </DropdownMenuItem>
+                    ) : null}
+                  </DropdownMenuContent>
+                </DropdownMenu>
+              }
+              title={warranty.title}
+              meta={[
+                { label: t('fields.type'), value: t(`warrantyTypes.${warranty.type}`) },
+                {
+                  label: t('fields.startDate'),
+                  value: formatDate(warranty.startDate, locale),
+                },
+                { label: t('fields.endDate'), value: formatDate(warranty.endDate, locale) },
+              ]}
+            />
+          ))}
+        </MobileRecordList>
         <Pagination page={page} total={warranties.data?.total ?? 0} onPage={setPage} />
       </QueryState>
 
@@ -534,6 +653,7 @@ export function BuildingPassportTab({
   const t = useTranslations('reception');
   const projectsT = useTranslations('projects');
   const resourcesT = useTranslations('resources');
+  const operationsT = useTranslations('operations');
   const locale = useLocale();
   const passport = useBuildingPassport(tenantId, projectId);
 
@@ -645,19 +765,41 @@ export function BuildingPassportTab({
                 {passport.data.passport.warranties.length === 0 ? (
                   <p className="text-sm text-muted-foreground">{t('passport.noWarranties')}</p>
                 ) : (
-                  <ul className="space-y-2">
-                    {passport.data.passport.warranties.map((warranty) => (
-                      <li
-                        key={warranty.id}
-                        className="flex items-center justify-between gap-2 text-sm"
-                      >
-                        <span className="min-w-0 truncate">{warranty.title}</span>
-                        <span className="shrink-0 text-xs text-muted-foreground">
-                          {formatDate(warranty.endDate, locale)}
-                        </span>
-                      </li>
-                    ))}
-                  </ul>
+                  <>
+                    <ul className="hidden space-y-2 md:block">
+                      {passport.data.passport.warranties.map((warranty) => (
+                        <li
+                          key={warranty.id}
+                          className="flex items-center justify-between gap-2 text-sm"
+                        >
+                          <span className="min-w-0 truncate">{warranty.title}</span>
+                          <span className="shrink-0 text-xs text-muted-foreground">
+                            {formatDate(warranty.endDate, locale)}
+                          </span>
+                        </li>
+                      ))}
+                    </ul>
+                    <MobileRecordList label={t('passport.activeWarranties')}>
+                      {passport.data.passport.warranties.map((warranty) => (
+                        <MobileRecordCard
+                          key={warranty.id}
+                          reference={warranty.reference}
+                          status={
+                            <Badge variant={statusTone(warranty.status)}>
+                              {t(`warrantyStatuses.${warranty.status}`)}
+                            </Badge>
+                          }
+                          title={warranty.title}
+                          meta={[
+                            {
+                              label: t('fields.endDate'),
+                              value: formatDate(warranty.endDate, locale),
+                            },
+                          ]}
+                        />
+                      ))}
+                    </MobileRecordList>
+                  </>
                 )}
               </section>
 
@@ -669,19 +811,41 @@ export function BuildingPassportTab({
                 {passport.data.passport.maintenance.length === 0 ? (
                   <p className="text-sm text-muted-foreground">{t('passport.noMaintenance')}</p>
                 ) : (
-                  <ul className="space-y-2">
-                    {passport.data.passport.maintenance.map((intervention) => (
-                      <li
-                        key={intervention.id}
-                        className="flex items-center justify-between gap-2 text-sm"
-                      >
-                        <span className="min-w-0 truncate">{intervention.title}</span>
-                        <span className="shrink-0 text-xs text-muted-foreground">
-                          {formatDate(intervention.scheduledDate, locale)}
-                        </span>
-                      </li>
-                    ))}
-                  </ul>
+                  <>
+                    <ul className="hidden space-y-2 md:block">
+                      {passport.data.passport.maintenance.map((intervention) => (
+                        <li
+                          key={intervention.id}
+                          className="flex items-center justify-between gap-2 text-sm"
+                        >
+                          <span className="min-w-0 truncate">{intervention.title}</span>
+                          <span className="shrink-0 text-xs text-muted-foreground">
+                            {formatDate(intervention.scheduledDate, locale)}
+                          </span>
+                        </li>
+                      ))}
+                    </ul>
+                    <MobileRecordList label={t('passport.upcomingMaintenance')}>
+                      {passport.data.passport.maintenance.map((intervention) => (
+                        <MobileRecordCard
+                          key={intervention.id}
+                          reference={intervention.reference}
+                          status={
+                            <Badge variant={statusTone(intervention.status)}>
+                              {operationsT(`maintenanceStatuses.${intervention.status}`)}
+                            </Badge>
+                          }
+                          title={intervention.title}
+                          meta={[
+                            {
+                              label: operationsT('fields.scheduledDate'),
+                              value: formatDate(intervention.scheduledDate, locale),
+                            },
+                          ]}
+                        />
+                      ))}
+                    </MobileRecordList>
+                  </>
                 )}
               </section>
 
@@ -693,19 +857,45 @@ export function BuildingPassportTab({
                 {passport.data.passport.acceptances.length === 0 ? (
                   <p className="text-sm text-muted-foreground">{t('passport.noAcceptances')}</p>
                 ) : (
-                  <ul className="space-y-2">
-                    {passport.data.passport.acceptances.map((acceptance) => (
-                      <li
-                        key={acceptance.id}
-                        className="flex items-center justify-between gap-2 text-sm"
-                      >
-                        <span className="min-w-0 truncate">{acceptance.title}</span>
-                        <Badge variant={statusTone(acceptance.status)}>
-                          {t(`acceptanceStatuses.${acceptance.status}`)}
-                        </Badge>
-                      </li>
-                    ))}
-                  </ul>
+                  <>
+                    <ul className="hidden space-y-2 md:block">
+                      {passport.data.passport.acceptances.map((acceptance) => (
+                        <li
+                          key={acceptance.id}
+                          className="flex items-center justify-between gap-2 text-sm"
+                        >
+                          <span className="min-w-0 truncate">{acceptance.title}</span>
+                          <Badge variant={statusTone(acceptance.status)}>
+                            {t(`acceptanceStatuses.${acceptance.status}`)}
+                          </Badge>
+                        </li>
+                      ))}
+                    </ul>
+                    <MobileRecordList label={t('passport.acceptances')}>
+                      {passport.data.passport.acceptances.map((acceptance) => (
+                        <MobileRecordCard
+                          key={acceptance.id}
+                          reference={acceptance.reference}
+                          status={
+                            <Badge variant={statusTone(acceptance.status)}>
+                              {t(`acceptanceStatuses.${acceptance.status}`)}
+                            </Badge>
+                          }
+                          title={acceptance.title}
+                          meta={[
+                            {
+                              label: t('fields.plannedDate'),
+                              value: formatDate(acceptance.plannedDate, locale),
+                            },
+                            {
+                              label: t('fields.actualDate'),
+                              value: formatDate(acceptance.actualDate, locale),
+                            },
+                          ]}
+                        />
+                      ))}
+                    </MobileRecordList>
+                  </>
                 )}
               </section>
 
@@ -717,18 +907,38 @@ export function BuildingPassportTab({
                 {passport.data.passport.equipment.length === 0 ? (
                   <p className="text-sm text-muted-foreground">{t('passport.noEquipment')}</p>
                 ) : (
-                  <ul className="space-y-2">
-                    {passport.data.passport.equipment.map((item) => (
-                      <li key={item.id} className="flex items-center justify-between gap-2 text-sm">
-                        <span className="min-w-0 truncate">
-                          {item.code} — {item.name}
-                        </span>
-                        <Badge variant={statusTone(item.status)}>
-                          {resourcesT(`equipmentStatuses.${item.status}`)}
-                        </Badge>
-                      </li>
-                    ))}
-                  </ul>
+                  <>
+                    <ul className="hidden space-y-2 md:block">
+                      {passport.data.passport.equipment.map((item) => (
+                        <li
+                          key={item.id}
+                          className="flex items-center justify-between gap-2 text-sm"
+                        >
+                          <span className="min-w-0 truncate">
+                            {item.code} — {item.name}
+                          </span>
+                          <Badge variant={statusTone(item.status)}>
+                            {resourcesT(`equipmentStatuses.${item.status}`)}
+                          </Badge>
+                        </li>
+                      ))}
+                    </ul>
+                    <MobileRecordList label={t('passport.equipment')}>
+                      {passport.data.passport.equipment.map((item) => (
+                        <MobileRecordCard
+                          key={item.id}
+                          reference={item.code}
+                          status={
+                            <Badge variant={statusTone(item.status)}>
+                              {resourcesT(`equipmentStatuses.${item.status}`)}
+                            </Badge>
+                          }
+                          title={item.name}
+                          subtitle={item.location ?? undefined}
+                        />
+                      ))}
+                    </MobileRecordList>
+                  </>
                 )}
               </section>
             </div>
