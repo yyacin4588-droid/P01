@@ -47,37 +47,40 @@
 
 ### 2.1 المكوّنات الرئيسية
 
-| المكوّن | الموقع | الوظيفة الحالية |
-| --- | --- | --- |
-| إعداد Better Auth | `apps/api/src/auth/auth.ts` | email/password، sessions، twoFactor، bearer، rateLimit |
-| خدمة المصادقة | `apps/api/src/auth/auth.service.ts` | تهيئة Better Auth عبر Drizzle adapter واستدعاء `getSession` |
-| تحكم المصادقة | `apps/api/src/auth/auth.controller.ts` | تركيب كل مسارات `/api/auth/*` عبر Better Auth handler |
-| تجزئة كلمة المرور | `apps/api/src/auth/password.ts` | Argon2id: `m=19456 KiB, t=2, p=1` |
-| حارس الجلسة/API Key | `apps/api/src/auth/session.guard.ts` | جلسة Better Auth أو مفتاح API |
-| حارس المستأجر والصلاحيات | `apps/api/src/auth/tenant-access.guard.ts` | التحقق من العضوية والصلاحيات و`MFA_REQUIRED` |
-| كيانات Identity | `packages/db/src/schema/identity.ts` | `users`, `tenants`, `memberships`, `roles`, `permissions`, ... |
-| كيانات Auth | `packages/db/src/schema/auth.ts` | `auth.sessions`, `auth.accounts`, `auth.verifications`, `auth.two_factors`, `auth.rate_limits` |
-| عميل الويب | `apps/web/src/lib/auth-client.ts` | `better-auth/react` + `twoFactorClient` |
-| صفحة الأمان | `apps/web/src/app/[locale]/account/security/page.tsx` | TOTP + قائمة الجلسات + إلغاء جلسة |
-| صفحة الدخول/التسجيل/2FA | `apps/web/src/app/[locale]/(auth)/...` | تسجيل الدخول/التسجيل/تحقق TOTP |
-| إعدادات البيئة | `apps/api/src/config/env.ts`, `.env.example` | أسرار المصادقة والتخزين والتكاملات |
-| هجرة RLS | `packages/db/drizzle/0000_init.sql` | أدوار `app_user`/`app_auth` وسياسات RLS |
+| المكوّن                  | الموقع                                                | الوظيفة الحالية                                                                                |
+| ------------------------ | ----------------------------------------------------- | ---------------------------------------------------------------------------------------------- |
+| إعداد Better Auth        | `apps/api/src/auth/auth.ts`                           | email/password، sessions، twoFactor، bearer، rateLimit                                         |
+| خدمة المصادقة            | `apps/api/src/auth/auth.service.ts`                   | تهيئة Better Auth عبر Drizzle adapter واستدعاء `getSession`                                    |
+| تحكم المصادقة            | `apps/api/src/auth/auth.controller.ts`                | تركيب كل مسارات `/api/auth/*` عبر Better Auth handler                                          |
+| تجزئة كلمة المرور        | `apps/api/src/auth/password.ts`                       | Argon2id: `m=19456 KiB, t=2, p=1`                                                              |
+| حارس الجلسة/API Key      | `apps/api/src/auth/session.guard.ts`                  | جلسة Better Auth أو مفتاح API                                                                  |
+| حارس المستأجر والصلاحيات | `apps/api/src/auth/tenant-access.guard.ts`            | التحقق من العضوية والصلاحيات و`MFA_REQUIRED`                                                   |
+| كيانات Identity          | `packages/db/src/schema/identity.ts`                  | `users`, `tenants`, `memberships`, `roles`, `permissions`, ...                                 |
+| كيانات Auth              | `packages/db/src/schema/auth.ts`                      | `auth.sessions`, `auth.accounts`, `auth.verifications`, `auth.two_factors`, `auth.rate_limits` |
+| عميل الويب               | `apps/web/src/lib/auth-client.ts`                     | `better-auth/react` + `twoFactorClient`                                                        |
+| صفحة الأمان              | `apps/web/src/app/[locale]/account/security/page.tsx` | TOTP + قائمة الجلسات + إلغاء جلسة                                                              |
+| صفحة الدخول/التسجيل/2FA  | `apps/web/src/app/[locale]/(auth)/...`                | تسجيل الدخول/التسجيل/تحقق TOTP                                                                 |
+| إعدادات البيئة           | `apps/api/src/config/env.ts`, `.env.example`          | أسرار المصادقة والتخزين والتكاملات                                                             |
+| هجرة RLS                 | `packages/db/drizzle/0000_init.sql`                   | أدوار `app_user`/`app_auth` وسياسات RLS                                                        |
 
 ### 2.2 تدفق المصادقة الحالي
 
 **التسجيل** (`POST /api/auth/sign-up/email`):
+
 - ينشئ صفًا في `public.users` مع `emailVerified=false` افتراضيًا.
 - ينشئ حساب credentials في `auth.accounts` مع كلمة مرور Argon2id.
 - ينشئ جلسة فورية ويعيد كوكي الجلسة.
 - **لا يرسل بريد تحقق**، والواجهة تنقل مباشرة إلى `/onboarding`.
 
 **تسجيل الدخول** (`POST /api/auth/sign-in/email`):
+
 - يتحقق من البريد وكلمة المرور.
 - إذا كان `twoFactorEnabled=true` يعيد `twoFactorRedirect: true` ويتطلب خطوة TOTP/backup code.
 - إذا لم يكن مفعّلًا يُنشئ الجلسة مباشرة.
 - `emailVerified` **لا يُفحص** حاليًا لأن `requireEmailVerification` غير مفعّل في الإعدادات.
 
 **TOTP** (إضافة Better Auth):
+
 - `two-factor/enable` يتطلب كلمة المرور الحالية، ويعيد `totpURI` و10 backup codes.
 - `two-factor/verify-totp` يؤكد التفعيل أو يكمل تسجيل الدخول.
 - `two-factor/disable` يتطلب كلمة المرور الحالية.
@@ -85,18 +88,21 @@
 - قفل TOTP: 10 محاولات فاشلة → 15 دقيقة.
 
 **الجلسات**:
+
 - الويب: كوكي opaque (`better-auth.session_token`) مع `HttpOnly`, `Secure` في الإنتاج, `SameSite=Lax`, `Path=/`.
 - المدة 7 أيام، تحديث كل يوم (`updateAge`)، وكاش كوكي 5 دقائق (`cookieCache`).
 - المحمول: إضافة `bearer()` تقبل رمز الجلسة في `Authorization: Bearer`، ويُعاد الرمز في ترويسة `set-auth-token` بعد الدخول/التحقق.
 - **لا يوجد حاليًا** access token قصير + refresh token دوّار (كما ذكر ADR-0003 كهدف لاحق).
 
 **الحماية من CSRF/Origin**:
+
 - `disableOriginCheck: false` مثبّت صراحة حتى في بيئة الاختبار.
 - `trustedOrigins` = `WEB_ORIGIN` + `API_PUBLIC_URL`.
 - طلبات المحمول الأصلية بدون `Origin/Referer` تُحقن لها قيمة `API_PUBLIC_URL` فقط عند وجود رأس `X-P01-Client: mobile`.
 - CORS في Nest يحدد الأصول من `CORS_ORIGINS` مع `credentials: true` وليس `*`.
 
 **تحديد المعدل**:
+
 - Better Auth rate limit مفعّل ومخزّنه قاعدة البيانات (`auth.rate_limits`).
 - عام: 100/دقيقة.
 - مسارات خاصة: `sign-in/email` 5/دقيقة، `sign-up/email` 5/5 دقائق، مسارات TOTP 5/دقيقة.
@@ -139,19 +145,21 @@
 
 **جداول المصادقة الحالية** (`auth` schema):
 
-| الجدول | الأعمدة المهمة | ملاحظات |
-| --- | --- | --- |
-| `auth.sessions` | `id`, `token`, `user_id`, `expires_at`, `ip_address`, `user_agent`, `created_at`, `updated_at` | الرمز مخزّن كنص خام؛ لا `tenant_id` لأن الجلسة على مستوى المستخدم العالمي |
-| `auth.accounts` | `id`, `account_id`, `provider_id`, `user_id`, `password`, ... | `provider_id='credential'` لكلمات المرور |
-| `auth.verifications` | `id`, `identifier`, `value`, `expires_at`, ... | جدول تحقق عام من Better Auth |
-| `auth.two_factors` | `user_id`, `secret` (مشفّر), `backup_codes` (مشفّرة), `verified`, `failed_verification_count`, `locked_until` | TOTP والرموز الاحتياطية |
-| `auth.rate_limits` | `id`, `key`, `count`, `last_request`, `created_at` | تحديد المعدل |
+| الجدول               | الأعمدة المهمة                                                                                                | ملاحظات                                                                   |
+| -------------------- | ------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------- |
+| `auth.sessions`      | `id`, `token`, `user_id`, `expires_at`, `ip_address`, `user_agent`, `created_at`, `updated_at`                | الرمز مخزّن كنص خام؛ لا `tenant_id` لأن الجلسة على مستوى المستخدم العالمي |
+| `auth.accounts`      | `id`, `account_id`, `provider_id`, `user_id`, `password`, ...                                                 | `provider_id='credential'` لكلمات المرور                                  |
+| `auth.verifications` | `id`, `identifier`, `value`, `expires_at`, ...                                                                | جدول تحقق عام من Better Auth                                              |
+| `auth.two_factors`   | `user_id`, `secret` (مشفّر), `backup_codes` (مشفّرة), `verified`, `failed_verification_count`, `locked_until` | TOTP والرموز الاحتياطية                                                   |
+| `auth.rate_limits`   | `id`, `key`, `count`, `last_request`, `created_at`                                                            | تحديد المعدل                                                              |
 
 **جدول المستخدمين** (`public.users`):
+
 - يحتوي `emailVerified`, `twoFactorEnabled`, `locale`, `phoneNumber`, `deletedAt`.
 - فهرس فريد على `lower(email)`.
 
 **الأدوار والعزل**:
+
 - اتصال التطبيق: `app_user` (غير مالك) لعمليات المجال.
 - اتصال المصادقة: `app_auth` منفصل، له صلاحية `USAGE ON SCHEMA auth` وDML على جداول `auth.*`.
 - `app_user` ليس لديه وصول لمخطط `auth` (أُزيلت صلاحياته).
@@ -164,6 +172,7 @@
 ### 2.6 مزود البريد الإلكتروني
 
 **لا يوجد مزود بريد إلكتروني في المستودع**:
+
 - لا مكتبة `nodemailer` أو `resend` أو ما يعادلها في `package.json`.
 - لا متغيرات `SMTP_*` أو `EMAIL_*` في `.env.example` أو `env.ts`.
 - لا إعداد `emailVerification` أو `sendResetPassword` أو `sendVerificationEmail` في `auth.ts`.
@@ -175,6 +184,7 @@
 ### 2.7 الواجهة الحالية
 
 موجود:
+
 - `/sign-in`: بريد + كلمة مرور، يعيد التوجيه إلى `/two-factor` عند `twoFactorRedirect`.
 - `/sign-up`: إنشاء حساب ثم الانتقال إلى `/onboarding`.
 - `/two-factor`: إدخال رمز TOTP.
@@ -186,6 +196,7 @@
   - إشعار بصري إذا كان الدور يتطلب MFA والمستخدم لم يفعّله.
 
 غير موجود:
+
 - رابط/نموذج "نسيت كلمة المرور".
 - تغيير كلمة المرور من داخل الحساب.
 - تغيير البريد الإلكتروني.
@@ -201,14 +212,14 @@
 
 ### 2.8 الاختبارات الحالية ذات الصلة
 
-| الملف | ما يغطيه | نقاط ضعف مقابل الخارطة |
-| --- | --- | --- |
-| `apps/api/test/auth-flow.test.ts` | تسجيل → تفعيل TOTP → خروج → دخول مع TOTP؛ رفض رمز خاطئ؛ تدفق جوال مع `X-P01-Client` وBearer | لا يغطي البريد، reset password، OTP جهاز جديد، إلغاء جلسات، backup codes، انتهاء الجلسة |
-| `apps/api/test/tenants.test.ts` | عزل مستأجرين عبر HTTP؛ 401 بدون جلسة؛ `MFA_REQUIRED` للمالك قبل التفعيل ثم السماح بعده | لا يختبر منع تعطيل TOTP الإداري، ولا إعادة المصادقة للعمليات الحساسة |
-| `apps/api/test/sync.test.ts` | قبول Bearer صالح ورفض رمز مُعدّل؛ مزامنة offline | لا يختبر انتهاء الرمز أو إلغاء الجلسة أو تدوير الرموز |
-| `apps/api/test/members-roles.test.ts` | CRUD الأعضاء والأدوار المخصصة، رفض تعديل الأدوار النظامية | لا يختبر ربط الأدوار بسياسة MFA أو Super Admin |
-| `packages/db/test/rls*.test.ts` | فشل مغلق، عزل مستأجرين، عدم كتابة عبر المستأجرين، RLS على كل جداول public، فهارس، سلسلة audit | لا يغطي جداول `auth.*` أو أحداث أمان جديدة (لأنها غير موجودة) |
-| اختبارات E2E (`apps/web/e2e/*`) | مسارات واجهة عامة/داخلية حسب الموجود | لا توجد E2E لـreset/verification/security center |
+| الملف                                 | ما يغطيه                                                                                      | نقاط ضعف مقابل الخارطة                                                                  |
+| ------------------------------------- | --------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------- |
+| `apps/api/test/auth-flow.test.ts`     | تسجيل → تفعيل TOTP → خروج → دخول مع TOTP؛ رفض رمز خاطئ؛ تدفق جوال مع `X-P01-Client` وBearer   | لا يغطي البريد، reset password، OTP جهاز جديد، إلغاء جلسات، backup codes، انتهاء الجلسة |
+| `apps/api/test/tenants.test.ts`       | عزل مستأجرين عبر HTTP؛ 401 بدون جلسة؛ `MFA_REQUIRED` للمالك قبل التفعيل ثم السماح بعده        | لا يختبر منع تعطيل TOTP الإداري، ولا إعادة المصادقة للعمليات الحساسة                    |
+| `apps/api/test/sync.test.ts`          | قبول Bearer صالح ورفض رمز مُعدّل؛ مزامنة offline                                              | لا يختبر انتهاء الرمز أو إلغاء الجلسة أو تدوير الرموز                                   |
+| `apps/api/test/members-roles.test.ts` | CRUD الأعضاء والأدوار المخصصة، رفض تعديل الأدوار النظامية                                     | لا يختبر ربط الأدوار بسياسة MFA أو Super Admin                                          |
+| `packages/db/test/rls*.test.ts`       | فشل مغلق، عزل مستأجرين، عدم كتابة عبر المستأجرين، RLS على كل جداول public، فهارس، سلسلة audit | لا يغطي جداول `auth.*` أو أحداث أمان جديدة (لأنها غير موجودة)                           |
+| اختبارات E2E (`apps/web/e2e/*`)       | مسارات واجهة عامة/داخلية حسب الموجود                                                          | لا توجد E2E لـreset/verification/security center                                        |
 
 خط الأساس الحالي أخضر حسب سجل `docs/PROGRESS.md`، لكن **لا يوجد أي اختبار للبريد أو OTP البريدي أو إدارة الأجهزة الموثوقة أو مركز الأمان** لأن الميزات نفسها غير موجودة.
 
@@ -216,15 +227,15 @@
 
 ## 3. مطابقة الفجوات مع M1–M7
 
-| المرحلة | الموجود القابل لإعادة الاستخدام | الفجوة | قرار التنفيذ المقترح |
-| --- | --- | --- | --- |
-| **M1** — المصادقة الأساسية | Better Auth email/password، Argon2id، جلسات، sign-up/sign-in/sign-out، `users.emailVerified` | لا بريد؛ `emailVerified` غير مفروض؛ لا reset password؛ لا change email/password في الواجهة؛ لا معالجة انتهاء جلسة في الواجهة | إضافة طبقة `Mailer` + مزود بريد + إعداد `emailVerification` و`sendResetPassword` في Better Auth، فرض التحقق، صفحات forgot/reset/verify، تغيير كلمة المرور/البريد مع إعادة تحقق |
-| **M2** — OTP بالبريد للجهاز الجديد | جلسات + rate limit + `auth.verifications` + TOTP plugin (لا يستخدم OTP بريدي) | لا OTP بريدي، لا مفهوم "جهاز جديد"، لا موافقة جهاز | إضافة `email_verification_challenges` (رمز Hash، 5 دقائق، استخدام مرة واحدة، محاولات/إعادة إرسال) وربطه بتسجيل الدخول من جهاز جديد |
-| **M3** — الأجهزة والجلسات | `auth.sessions` + صفحة أمان + إلغاء جلسة واحدة + Better Auth revoke APIs | لا logout all، لا أجهزة موثوقة 30 يومًا، لا إلغاء ثقة، لا إدارة أجهزة، مخاوف cookieCache/token | إضافة `trusted_devices` (رمز Hash لا خام)، تفعيل/إبطال الثقة، "خروج من كل الأجهزة"، وتقييم إلغاء cookieCache أو تقصيرها لضمان الإلغاء الفوري |
-| **M4** — مركز الأمان والإشعارات | `audit_log` للمجال (غير مناسب لأحداث pre-tenant) | لا `security_events`، لا محاولات فاشلة، لا إشعارات أمنية، لا سجل دخول | إضافة `security_events` (بلا أسرار)، تسجيل نجاح/فشل الدخول والأجهزة الجديدة وتغييرات الأمان، إشعارات بريدية، صفحة Security Center |
-| **M5** — وسائل الحماية الإضافية | twoFactor plugin + TOTP + backup codes + الواجهة | لا Passkeys/WebAuthn، لا إدارة موحدة للمصادقة، لا إعادة تحقق قبل التعديل/الحذف | الإبقاء على TOTP + backup codes، إضافة passkey plugin عند الحاجة، فرض إعادة التحقق، توحيد شاشة إدارة وسائل المصادقة |
-| **M6** — حماية الحسابات الإدارية | `roleRequiresMfa` + `TenantAccessGuard` + `DEFAULT_ROLES` | الفرض حاليًا عبر 403 على نقاط المجال فقط؛ `two-factor/disable` مفتوح؛ لا إعادة مصادقة للعمليات الحساسة؛ لا تطابق تام مع أسماء Admin/Super Admin | نقل سياسة MFA إلى تدفق الدخول/الخادم، منع تعطيل MFA الإلزامي، إعادة مصادقة للعمليات الحساسة، تسجيل العمليات الإدارية، حسم مطابقة الأدوار |
-| **M7** — الاختبارات والإطلاق | بنية اختبارات Vitest/Testcontainers/Playwright | غياب اختبارات البريد/OTP/إعادة الاستخدام/التخمين/إلغاء الجلسات/صلاحيات Admin/E2E | حزمة اختبارات أمان شاملة + مراجعة API/DB + E2E + توثيق تشغيلي |
+| المرحلة                            | الموجود القابل لإعادة الاستخدام                                                              | الفجوة                                                                                                                                          | قرار التنفيذ المقترح                                                                                                                                                           |
+| ---------------------------------- | -------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| **M1** — المصادقة الأساسية         | Better Auth email/password، Argon2id، جلسات، sign-up/sign-in/sign-out، `users.emailVerified` | لا بريد؛ `emailVerified` غير مفروض؛ لا reset password؛ لا change email/password في الواجهة؛ لا معالجة انتهاء جلسة في الواجهة                    | إضافة طبقة `Mailer` + مزود بريد + إعداد `emailVerification` و`sendResetPassword` في Better Auth، فرض التحقق، صفحات forgot/reset/verify، تغيير كلمة المرور/البريد مع إعادة تحقق |
+| **M2** — OTP بالبريد للجهاز الجديد | جلسات + rate limit + `auth.verifications` + TOTP plugin (لا يستخدم OTP بريدي)                | لا OTP بريدي، لا مفهوم "جهاز جديد"، لا موافقة جهاز                                                                                              | إضافة `email_verification_challenges` (رمز Hash، 5 دقائق، استخدام مرة واحدة، محاولات/إعادة إرسال) وربطه بتسجيل الدخول من جهاز جديد                                             |
+| **M3** — الأجهزة والجلسات          | `auth.sessions` + صفحة أمان + إلغاء جلسة واحدة + Better Auth revoke APIs                     | لا logout all، لا أجهزة موثوقة 30 يومًا، لا إلغاء ثقة، لا إدارة أجهزة، مخاوف cookieCache/token                                                  | إضافة `trusted_devices` (رمز Hash لا خام)، تفعيل/إبطال الثقة، "خروج من كل الأجهزة"، وتقييم إلغاء cookieCache أو تقصيرها لضمان الإلغاء الفوري                                   |
+| **M4** — مركز الأمان والإشعارات    | `audit_log` للمجال (غير مناسب لأحداث pre-tenant)                                             | لا `security_events`، لا محاولات فاشلة، لا إشعارات أمنية، لا سجل دخول                                                                           | إضافة `security_events` (بلا أسرار)، تسجيل نجاح/فشل الدخول والأجهزة الجديدة وتغييرات الأمان، إشعارات بريدية، صفحة Security Center                                              |
+| **M5** — وسائل الحماية الإضافية    | twoFactor plugin + TOTP + backup codes + الواجهة                                             | لا Passkeys/WebAuthn، لا إدارة موحدة للمصادقة، لا إعادة تحقق قبل التعديل/الحذف                                                                  | الإبقاء على TOTP + backup codes، إضافة passkey plugin عند الحاجة، فرض إعادة التحقق، توحيد شاشة إدارة وسائل المصادقة                                                            |
+| **M6** — حماية الحسابات الإدارية   | `roleRequiresMfa` + `TenantAccessGuard` + `DEFAULT_ROLES`                                    | الفرض حاليًا عبر 403 على نقاط المجال فقط؛ `two-factor/disable` مفتوح؛ لا إعادة مصادقة للعمليات الحساسة؛ لا تطابق تام مع أسماء Admin/Super Admin | نقل سياسة MFA إلى تدفق الدخول/الخادم، منع تعطيل MFA الإلزامي، إعادة مصادقة للعمليات الحساسة، تسجيل العمليات الإدارية، حسم مطابقة الأدوار                                       |
+| **M7** — الاختبارات والإطلاق       | بنية اختبارات Vitest/Testcontainers/Playwright                                               | غياب اختبارات البريد/OTP/إعادة الاستخدام/التخمين/إلغاء الجلسات/صلاحيات Admin/E2E                                                                | حزمة اختبارات أمان شاملة + مراجعة API/DB + E2E + توثيق تشغيلي                                                                                                                  |
 
 ---
 
@@ -256,15 +267,15 @@
 
 ### 4.3 يُضاف جديدًا (مقترح مبدئي قابل للمراجعة)
 
-| الكيان/المكوّن | المسؤولية | ملاحظات تصميمية |
-| --- | --- | --- |
-| `Mailer` module | إرسال بريد موحد + قوالب ar/fr/en | يهيأ عبر مزود قابل للتبديل؛ يمنع إرسال أسرار في السجلات؛ يدعم retry |
-| `user_security_settings` | تفضيلات الحماية لكل مستخدم (OTP للأجهزة الجديدة، إشعارات) | القيم الافتراضية من الخادم؛ سياسات الأدوار تتغلب على تفضيل المستخدم |
-| `trusted_devices` | بصمة جهاز + انتهاء 30 يومًا + آخر استخدام + إلغاء | **يُخزّن hash للرمز/البصمة وليس الرمز الخام** |
-| `security_events` | سجل أحداث أمنية: دخول ناجح/فاشل، جهاز جديد، تغيير بريد/كلمة مرور، تغييرات أمان | لا يحتوي كلمات مرور أو OTP أو tokens؛ حذف/احتفاظ محكوم |
-| `email_verification_challenges` | OTP 6 أرقام (Hash)، صلاحية 5 دقائق، استخدام مرة واحدة، عدد المحاولات، إعادة إرسال | قيود فريدة/فهارس حسب `user_id` ونوع الغرض |
-| `user_authenticators` | توحيد وسائل المصادقة (TOTP/Passkey) عند M5 | يمكن البدء بالاعتماد على `auth.two_factors` ثم إضافة Passkeys عند تفعيلها |
-| صفحات ونقاط API للبريد والجلسات | forgot/reset/verify/change email/password، إدارة الجلسات، مركز الأمان | تبقى ضمن نطاق Better Auth أو API محمي بـ`SessionGuard` |
+| الكيان/المكوّن                  | المسؤولية                                                                         | ملاحظات تصميمية                                                           |
+| ------------------------------- | --------------------------------------------------------------------------------- | ------------------------------------------------------------------------- |
+| `Mailer` module                 | إرسال بريد موحد + قوالب ar/fr/en                                                  | يهيأ عبر مزود قابل للتبديل؛ يمنع إرسال أسرار في السجلات؛ يدعم retry       |
+| `user_security_settings`        | تفضيلات الحماية لكل مستخدم (OTP للأجهزة الجديدة، إشعارات)                         | القيم الافتراضية من الخادم؛ سياسات الأدوار تتغلب على تفضيل المستخدم       |
+| `trusted_devices`               | بصمة جهاز + انتهاء 30 يومًا + آخر استخدام + إلغاء                                 | **يُخزّن hash للرمز/البصمة وليس الرمز الخام**                             |
+| `security_events`               | سجل أحداث أمنية: دخول ناجح/فاشل، جهاز جديد، تغيير بريد/كلمة مرور، تغييرات أمان    | لا يحتوي كلمات مرور أو OTP أو tokens؛ حذف/احتفاظ محكوم                    |
+| `email_verification_challenges` | OTP 6 أرقام (Hash)، صلاحية 5 دقائق، استخدام مرة واحدة، عدد المحاولات، إعادة إرسال | قيود فريدة/فهارس حسب `user_id` ونوع الغرض                                 |
+| `user_authenticators`           | توحيد وسائل المصادقة (TOTP/Passkey) عند M5                                        | يمكن البدء بالاعتماد على `auth.two_factors` ثم إضافة Passkeys عند تفعيلها |
+| صفحات ونقاط API للبريد والجلسات | forgot/reset/verify/change email/password، إدارة الجلسات، مركز الأمان             | تبقى ضمن نطاق Better Auth أو API محمي بـ`SessionGuard`                    |
 
 > ملاحظة: اقتراح الجداول مبدئي ولا يُنفّذ قبل الموافقة على التقرير. أي Migration يجب أن تكون مستقلة وقابلة للتطبيق على قاعدة قائمة.
 
